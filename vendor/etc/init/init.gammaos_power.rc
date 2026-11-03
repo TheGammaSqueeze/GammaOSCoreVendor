@@ -95,3 +95,14 @@ on property:debug.tracing.battery_stats.charging=1
 on property:sys.gammaos.usb.connected=1
     stop force_sleep
     start force_wake
+
+# Charger mode safeguard. A powered-off RG DS Plus that sees a cable is booted by u-boot into
+# charger mode, where only the charger service should run. If that service ever stops
+# (crash, or it could not take the display), nothing would draw, handle the power key or
+# shut down on unplug, and the device would stay awake with the screen dark, draining the
+# battery while it looks switched off. Power off instead. Booting from the charger (power
+# key hold) either sets sys.boot_from_charger_mode, after which init stops the charger and
+# carries on booting, or asks for a reboot through sys.powerctl; both stop the service too,
+# so the trigger only fires while neither has happened (init matches unset as empty).
+on property:ro.bootmode=charger && property:init.svc.vendor.charger-rockchip=stopped && property:sys.boot_from_charger_mode= && property:sys.powerctl=
+    setprop sys.powerctl shutdown,charger-stopped
