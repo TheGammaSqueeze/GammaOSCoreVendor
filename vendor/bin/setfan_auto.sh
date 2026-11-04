@@ -1,10 +1,10 @@
 #!/system/bin/sh
 # GammaOS RP Duo fan, auto mode: a continuous curve from the hottest CPU or GPU zone to
 # the PWM duty, with hysteresis at the bottom and a rate limit so the fan never jumps.
-# The fan is the gpio5_pwm driver at /sys/class/gpio5_pwm2: state 0/1, duty 0..10000
-# (there is no period node; 10000 = full speed) and speed, the tach in rpm. Measured on the
-# RP Duo: duty 2500 starts it from a stop (660 rpm), 5000 gives 1770, 10000 3750 rpm;
-# 2000 and below does not start it.
+# The fan is the gpio5_pwm driver at /sys/class/gpio5_pwm2: state 0/1, duty and speed (the
+# tach in rpm). There is no period node; full speed is duty 30000, the stock firmware's
+# maximum (RPSettings, the Duo fan class: 15000 quiet, 30000 max). Measured on the RP Duo:
+# 10000 gives 3090 rpm, 15000 4770, 20000 6450, 30000 9540.
 #
 # Curve (degrees C on the smoothed hottest zone):
 #   below T_OFF           fan off
@@ -17,12 +17,13 @@
 # target, so a brief load spike raises the fan slowly and a drop lets it wind down
 # slowly. The Duo runs about 10 C cooler than the Duo Lite: 43 to 46 C idle and 52 to 57 C
 # in Super Mario 3D Land at 6x in max mode after 90 s, so the Lite's curve (on at 68 C) never
-# started the fan in play. On at 55 C, off at 50 C, full at 75 C. MIN_PCT is 30: 25 percent
-# started the fan from a stop only at 390 to 930 rpm, too close to the stall point.
+# started the fan in play. On at 55 C, off at 50 C, full at 75 C. MIN_PCT is 50, duty 15000:
+# the stock quiet level and the cool mode, a clean start well above the stall point. With
+# STEP_PCT 2 every 2 s the fan takes 50 s to ramp from there to full.
 T_OFF=${T_OFF:-50}
 T_ON=${T_ON:-55}
 T_FULL=${T_FULL:-75}
-MIN_PCT=${MIN_PCT:-30}
+MIN_PCT=${MIN_PCT:-50}
 STEP_PCT=${STEP_PCT:-2}
 AVG_SAMPLES=${AVG_SAMPLES:-5}
 SLEEP_SECS=${SLEEP_SECS:-2}
@@ -66,7 +67,7 @@ hottest_c() {
   echo "$max"
 }
 
-period=10000   # duty full scale (no period node on this driver)
+period=30000   # duty at full speed (the stock maximum; no period node on this driver)
 
 set_duty_pct() {
   pct="$1"
