@@ -18,7 +18,7 @@ $ADB shell "cd /data/local/tmp && rm -rf sepol_out && mkdir sepol_out && args=''
            /system_ext/etc/selinux/mapping/$V.cil /system_ext/etc/selinux/mapping/$V.compat.cil \
            /product/etc/selinux/product_sepolicy.cil /product/etc/selinux/mapping/$V.cil \
            /vendor/etc/selinux/plat_pub_versioned.cil /vendor/etc/selinux/vendor_sepolicy.cil \
-           /odm/etc/selinux/odm_sepolicy.cil; do [ -e \$f ] && args=\"\$args \$f\"; done &&
+           /odm/etc/selinux/odm_sepolicy.cil; do if [ -e \$f ]; then args=\"\$args \$f\"; fi; done &&
   secilc /system/etc/selinux/plat_sepolicy.cil -m -M true -G -N -c 30 /system/etc/selinux/mapping/$V.cil \
          -o sepol_out/precompiled_sepolicy -f /dev/null \$args &&
   cp /system/etc/selinux/plat_sepolicy_and_mapping.sha256 sepol_out/precompiled_sepolicy.plat_sepolicy_and_mapping.sha256 &&

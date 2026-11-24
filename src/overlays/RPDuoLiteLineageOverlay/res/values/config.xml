@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- An RGB battery LED that can pulse (LIGHTS_PULSATING_LED 8 + LIGHTS_RGB_BATTERY_LED 2 +
+         LIGHTS_BATTERY_LED 64): lit while charging, a slow fade on low battery, off otherwise. -->
+    <integer name="config_deviceLightCapabilities">74</integer>
+</resources>

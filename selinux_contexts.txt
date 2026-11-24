@@ -2614,6 +2614,7 @@
 /etc/init/init\.joypad_control\.rc u:object_r:vendor_configs_file:s0
 /overlay u:object_r:vendor_overlay_file:s0
 /overlay/RPDuoLiteFrameworkOverlay\.apk u:object_r:vendor_overlay_file:s0
+/overlay/RPDuoLiteLineageOverlay\.apk u:object_r:vendor_overlay_file:s0
 /lib/libdisplayconfig\.qti\.so u:object_r:vendor_file:s0
 /lib64/libdisplayconfig\.qti\.so u:object_r:vendor_file:s0
 /lib64/libwfddisplayconfig_vendor\.so u:object_r:vendor_file:s0

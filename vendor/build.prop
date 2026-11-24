@@ -593,6 +593,7 @@ ro.sensors.magnetometer_orientation=ORIENTATION_90
 ro.sensors.sysui_accelerometer_orientation=270
 
 # Quick settings tiles: default pages and the tiles hidden on this device
+persist.gammaos.qs.override_default_tiles=1
 persist.gammaos.qs.override_default_tiles_0=internet,bt,performance,fan,gammasplitbrightness
 persist.gammaos.qs.override_default_tiles_1=gammasecondarydisplay,gammashader,rotation,gammaeq,immersivemode
 persist.gammaos.qs.override_default_tiles_2=secondarydisplayapps,launchguard,gammadualfocus,abxy

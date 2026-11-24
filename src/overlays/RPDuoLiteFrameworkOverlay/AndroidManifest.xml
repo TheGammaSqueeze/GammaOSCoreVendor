@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.gammaos.rpduolite.frameworkres.overlay" android:versionCode="2" android:versionName="1.1">
+    <overlay android:targetPackage="android" android:priority="99" android:isStatic="true" />
+    <application android:label="RP Duo Lite Framework Overlay" android:hasCode="false" />
+</manifest>

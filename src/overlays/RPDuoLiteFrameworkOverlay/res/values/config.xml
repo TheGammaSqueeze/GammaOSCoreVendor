@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The two panels show their own content. -->
+    <bool name="config_localDisplaysMirrorContent">false</bool>
+    <!-- The one LED is the battery light: notifications never light it. -->
+    <bool name="config_intrusiveNotificationLight">false</bool>
+    <!-- Low battery: a slow fade, one second lit in every four. -->
+    <integer name="config_notificationsBatteryLedOn">1000</integer>
+    <integer name="config_notificationsBatteryLedOff">3000</integer>
+</resources>
