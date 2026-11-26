@@ -370,6 +370,12 @@ persist.gammaos.nano.drm_flip_h=1
 # nano's DRM dual-panel path) instead of the com.dsemu.drastic APK, whose Dual-Stack
 # tall-canvas mode assumes two identical stacked panels and goes blank here.
 persist.gammaos.nano.drastic_nano=1
+# Libretro games open in RetroArch Nano (native, on the DRM panels) instead of the
+# RetroArch app. Game Settings > RetroArch can switch back.
+persist.gammaos.nano.retroarch_nano=1
+# DS games open in melonds-nano on a fresh install or after a reset of the DS system.
+# Game Systems > Nintendo DS > Emulator can switch to drastic-nano.
+ro.gammaos.nano.ds_default=melonds
 # The DSI and DP panels run on unlocked vblank clocks: present each CRTC on its
 # own cadence (pace on the top DSI, flip the DP as soon as its previous flip
 # lands) instead of gating every frame on both vblanks.
