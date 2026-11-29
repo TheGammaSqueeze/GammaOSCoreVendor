@@ -1,0 +1,20 @@
+# GammaOS RP Duo Lite battery LED: lit only while charging, or never
+# (persist.gammaos.led_mode, see gammaos_led.sh).
+service gammaos_led /vendor/bin/gammaos_led.sh
+    class main
+    user root
+    group root system
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start gammaos_led
+
+on property:sys.screen.state=on
+    start gammaos_led
+
+on property:sys.screen.state=off
+    start gammaos_led
+
+on property:persist.gammaos.led_mode=*
+    start gammaos_led

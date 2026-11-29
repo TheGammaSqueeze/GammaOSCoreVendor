@@ -1,30 +1,40 @@
 #!/system/bin/sh
-# GammaOS RP Duo Lite fan, auto mode: a continuous curve from the hottest CPU or GPU
-# zone to the PWM duty, with hysteresis at the bottom and a rate limit so the fan never
-# jumps. The fan is a gpio5_pwm (TLMM gpio45 on the GP1 clock, gpio1 enable),
-# /sys/class/gpio5_pwm2: state 0/1, duty and period in ns (period 50000 = 20 kHz).
+# GammaOS RP Duo Lite fan, Auto profile: a continuous curve from the hottest CPU or GPU
+# zone to the fan speed, with hysteresis at the bottom and a rate limit so the fan never
+# jumps. See setfan_common.sh for the fan itself and the two speeds.
 #
 # Curve (degrees C on the smoothed hottest zone):
-#   below T_OFF           fan off
-#   T_ON .. T_FULL        duty rises linearly from MIN_PCT to 100
-#   above T_FULL          100
+#   below T_ON            fan off
+#   T_ON .. T_FULL        speed rises linearly from the Cool speed to the Max speed
+#   above T_FULL          the Max speed
+# Both temperatures are properties, in whole degrees:
+#   persist.gammaos.fan_auto_cool_temp   T_ON, where the fan starts at the Cool speed   (default 68)
+#   persist.gammaos.fan_auto_max_temp    T_FULL, where it reaches the Max speed         (default 85)
 # The fan starts once the temperature reaches T_ON and stops only when it has fallen
-# to T_OFF (hysteresis), and it starts at MIN_PCT, the lowest duty that spins it
-# reliably and the same level as the cool mode. The temperature is a moving average
-# over AVG_SAMPLES ticks and the duty moves at most STEP_PCT per tick towards its
-# target, so a brief load spike raises the fan slowly and a drop lets it wind down
-# slowly. With the thermal caps lifted the SoC sits at 55 to 62 C just navigating a
-# menu (the GPU clocks up for the UI) and 65 to 75 C in play, so the fan stays off
-# for menus and climbs through play.
-T_OFF=${T_OFF:-63}
-T_ON=${T_ON:-68}
-T_FULL=${T_FULL:-85}
-MIN_PCT=${MIN_PCT:-25}
+# HYST degrees below it (hysteresis). The temperature is a moving average over
+# AVG_SAMPLES ticks and the speed moves at most STEP_PCT per tick towards its target, so
+# a brief load spike raises the fan slowly and a drop lets it wind down slowly. With the
+# thermal caps lifted the SoC sits at 55 to 62 C just navigating a menu (the GPU clocks
+# up for the UI) and 65 to 75 C in play, so with the defaults the fan stays off for
+# menus and climbs through play.
+. /vendor/bin/setfan_common.sh
+HYST=${HYST:-5}
+# The two temperatures and the two speeds, read again on every tick so a change in the
+# settings is taken up by the running script.
+read_settings() {
+  T_ON="$(fan_int persist.gammaos.fan_auto_cool_temp 68 30 110)"
+  T_FULL="$(fan_int persist.gammaos.fan_auto_max_temp 85 30 120)"
+  [ "$T_FULL" -gt "$T_ON" ] || T_FULL=$((T_ON + 1))
+  T_OFF=$((T_ON - HYST))
+  MIN_PCT="$(fan_cool_pct)"
+  MAX_PCT="$(fan_max_pct)"
+  [ "$MAX_PCT" -ge "$MIN_PCT" ] || MAX_PCT=$MIN_PCT
+}
+read_settings
 STEP_PCT=${STEP_PCT:-2}
 AVG_SAMPLES=${AVG_SAMPLES:-5}
 SLEEP_SECS=${SLEEP_SECS:-2}
 PROP_NAME="persist.gammaos.fan_mode_auto"
-FAN=/sys/class/gpio5_pwm2
 MONITOR_ONLY="${MONITOR_ONLY:-0}"
 THERM_BASE="/sys/class/thermal"
 
@@ -64,21 +74,12 @@ hottest_c() {
   echo "$max"
 }
 
-period="$(cat "$FAN/period" 2>/dev/null)"
-[ -n "$period" ] || period=50000
-
 set_duty_pct() {
-  pct="$1"
   if [ "$MONITOR_ONLY" = "1" ]; then return 0; fi
-  if [ "$pct" -le 0 ]; then
-    echo 0 > "$FAN/state"
-  else
-    echo $(( period * pct / 100 )) > "$FAN/duty"
-    echo 1 > "$FAN/state"
-  fi
+  fan_set "$1"
 }
 
-# Target duty for a temperature, given whether the fan is currently running.
+# Target speed for a temperature, given whether the fan is currently running.
 target_pct() {
   t="$1"; running="$2"
   if [ "$running" = "1" ]; then
@@ -86,9 +87,10 @@ target_pct() {
   else
     [ "$t" -lt "$T_ON" ] && { echo 0; return; }
   fi
-  if [ "$t" -ge "$T_FULL" ]; then echo 100; return; fi
+  if [ "$MAX_PCT" -le 0 ]; then echo 0; return; fi
+  if [ "$t" -ge "$T_FULL" ]; then echo "$MAX_PCT"; return; fi
   if [ "$t" -le "$T_ON" ]; then echo "$MIN_PCT"; return; fi
-  echo $(( MIN_PCT + (100 - MIN_PCT) * (t - T_ON) / (T_FULL - T_ON) ))
+  echo $(( MIN_PCT + (MAX_PCT - MIN_PCT) * (t - T_ON) / (T_FULL - T_ON) ))
 }
 
 cur_pct=0
@@ -105,6 +107,7 @@ while true; do
     sleep "$SLEEP_SECS"
     continue
   fi
+  read_settings
   if t="$(hottest_c)"; then
     samples="${samples:+$samples }$t"
     nsamples=$((nsamples + 1))
@@ -117,12 +120,12 @@ while true; do
     avg=$(( (sum + nsamples / 2) / nsamples ))
     running=0; [ "$cur_pct" -gt 0 ] && running=1
     want="$(target_pct "$avg" "$running")"
-    # Rate limit: at most STEP_PCT per tick, except the start (straight to MIN_PCT so
-    # the fan spins up cleanly) and the stop.
+    # Rate limit: at most STEP_PCT per tick, except the start (straight to the Cool
+    # speed, or to the target when the Cool speed is 0) and the stop.
     if [ "$want" -eq 0 ]; then
       new=0
     elif [ "$cur_pct" -eq 0 ]; then
-      new=$MIN_PCT
+      new=$MIN_PCT; [ "$new" -gt 0 ] || new=$want
     elif [ "$want" -gt "$cur_pct" ]; then
       new=$((cur_pct + STEP_PCT)); [ "$new" -gt "$want" ] && new=$want
     elif [ "$want" -lt "$cur_pct" ]; then
@@ -131,11 +134,12 @@ while true; do
     else
       new=$cur_pct
     fi
+    [ "$new" -gt "$MAX_PCT" ] && new=$MAX_PCT
     if [ "$new" -ne "$cur_pct" ]; then
       set_duty_pct "$new"
       cur_pct=$new
     fi
-    if [ "$cur_pct" -eq 0 ]; then st=off; elif [ "$cur_pct" -ge 100 ]; then st=max; else st=cool; fi
+    if [ "$cur_pct" -eq 0 ]; then st=off; elif [ "$cur_pct" -ge "$MAX_PCT" ]; then st=max; else st=cool; fi
     if [ "$st" != "$prop_state" ]; then setprop "$PROP_NAME" "$st"; prop_state=$st; fi
     [ "$MONITOR_ONLY" = "1" ] && echo "t=$t avg=$avg want=$want duty=$cur_pct"
   fi

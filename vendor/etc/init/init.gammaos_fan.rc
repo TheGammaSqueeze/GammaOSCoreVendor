@@ -19,6 +19,13 @@ service setfan_off /vendor/bin/setfan_off.sh
     oneshot
     disabled
 
+service setfan_preview /vendor/bin/setfan_preview.sh
+    class main
+    user root
+    group root system
+    oneshot
+    disabled
+
 service setfan_auto /vendor/bin/setfan_auto.sh
     class main
     user root
@@ -60,8 +67,53 @@ on property:sys.screen.state=off
     stop setfan_max
     stop setfan_cool
     stop setfan_off
+    stop setfan_preview
     write /sys/class/gpio5_pwm2/state 0
 
 # Default the fan to auto when the user has never chosen a mode.
 on property:sys.boot_completed=1 && property:persist.gammaos.fan_mode=
     setprop persist.gammaos.fan_mode auto
+
+# The speeds and the Auto temperatures are properties (see setfan_common.sh and
+# setfan_auto.sh). The scripts read them as they run; a Cool or Max script that has already
+# finished is started again here so a new speed is applied.
+on property:persist.gammaos.fan_cool_pct=* && property:sys.screen.state=on && property:persist.gammaos.fan_mode=cool && property:sys.gammaos.fan_preview=none
+    start setfan_cool
+
+on property:persist.gammaos.fan_max_pct=* && property:sys.screen.state=on && property:persist.gammaos.fan_mode=max && property:sys.gammaos.fan_preview=none
+    start setfan_max
+
+# The home's fan speed rows: while one of them is the selected row, sys.gammaos.fan_preview
+# is cool or max and setfan_preview.sh runs the fan at that speed whatever the chosen mode
+# is. These come after the mode triggers above on purpose: when both match the same change
+# (the screen coming on), init runs them in this order and the preview is the one left
+# running. Back to none, the chosen mode takes over again.
+on property:sys.gammaos.fan_preview=cool && property:sys.screen.state=on
+    stop setfan_auto
+    stop setfan_max
+    stop setfan_cool
+    stop setfan_off
+    start setfan_preview
+
+on property:sys.gammaos.fan_preview=max && property:sys.screen.state=on
+    stop setfan_auto
+    stop setfan_max
+    stop setfan_cool
+    stop setfan_off
+    start setfan_preview
+
+on property:sys.gammaos.fan_preview=none && property:sys.screen.state=on && property:persist.gammaos.fan_mode=max
+    stop setfan_preview
+    start setfan_max
+
+on property:sys.gammaos.fan_preview=none && property:sys.screen.state=on && property:persist.gammaos.fan_mode=cool
+    stop setfan_preview
+    start setfan_cool
+
+on property:sys.gammaos.fan_preview=none && property:sys.screen.state=on && property:persist.gammaos.fan_mode=off
+    stop setfan_preview
+    start setfan_off
+
+on property:sys.gammaos.fan_preview=none && property:sys.screen.state=on && property:persist.gammaos.fan_mode=auto
+    stop setfan_preview
+    start setfan_auto

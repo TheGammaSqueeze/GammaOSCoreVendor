@@ -1,14 +1,11 @@
 #!/system/bin/sh
-# RP Duo Lite fan, quiet profile: 25 percent duty, the lowest that spins the fan
-# reliably ($1 overrides the percentage).
-C=/sys/class/gpio5_pwm2
-PCT="${1:-25}"
-P="$(cat $C/period 2>/dev/null)"; [ -n "$P" ] || P=50000
-D=$(( P * PCT / 100 ))
+# RP Duo Lite fan, Cool profile: the speed of persist.gammaos.fan_cool_pct (0 to 100,
+# default 25; $1 overrides it), read again on every pass so a change made while this runs
+# is taken up. See setfan_common.sh.
+. /vendor/bin/setfan_common.sh
 i=0
 while [ $i -lt 10 ]; do
-    echo "$D" > $C/duty
-    echo 1 > $C/state
+    fan_set "${1:-$(fan_cool_pct)}"
     i=$((i + 1))
     sleep 1
 done
