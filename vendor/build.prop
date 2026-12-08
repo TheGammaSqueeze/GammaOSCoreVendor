@@ -484,7 +484,7 @@ persist.gammaos.azahar_nano.light_max=0
 # thread with early interrupts (async_gpu=3), the native CPU core and its clock (nce,
 # nce_ns_per_kilotick), two pipeline build workers, unchanged panels not presented again
 # (same_panel), shaders compiled beside the game (hybrid), and the short vertex shaders the Mali
-# drivers compile fastest (vs_bool_spec on, vs_trace off).
+# drivers compile fastest (vs_bool_spec on, only the vertex programs with jumps traced).
 persist.gammaos.azahar_nano.async_gpu=3
 persist.gammaos.azahar_nano.nce=1
 persist.gammaos.azahar_nano.nce_ns_per_kilotick=3000
@@ -492,7 +492,7 @@ persist.gammaos.azahar_nano.pipe_workers=2
 persist.gammaos.azahar_nano.same_panel=1
 persist.gammaos.azahar_nano.hybrid=1
 persist.gammaos.azahar_nano.vs_bool_spec=1
-persist.gammaos.azahar_nano.vs_trace=0
+persist.gammaos.azahar_nano.vs_trace=2
 persist.gammaos.nano.ctr.zoom=2
 persist.gammaos.nano.ps3xmb=1
 persist.gammaos.nano.overlay=1
