@@ -473,6 +473,7 @@ persist.gammaos.azahar_nano.pipe_noopt=0
 persist.gammaos.azahar_nano.lut_ssbo=0
 persist.gammaos.azahar_nano.ubwc=0
 persist.gammaos.azahar_nano.uber_strip=0
+persist.gammaos.azahar_nano.vs_trace=1
 persist.gammaos.azahar_nano.stereo_skip=0
 persist.gammaos.azahar_nano.lcd_top=4
 persist.gammaos.azahar_nano.lcd_bottom=4
