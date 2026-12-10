@@ -115,6 +115,10 @@ on post-fs-data
     mkdir /config/usb_gadget/g1/functions/rmnet_bam.rmnet_bam_dmux
     mkdir /config/usb_gadget/g1/functions/rmnet_bam.dpl_bam_dmux
     mkdir /config/usb_gadget/g1/functions/ncm.0
+    # GammaOS: USB Ethernet. The RNDIS function of this kernel needs the IPA hardware driver,
+    # which never comes up on a console without a modem, so the gadget never attached. The
+    # request is served by this NCM function instead (vendor.usb.rndis.func.name=ncm).
+    mkdir /config/usb_gadget/g1/functions/ncm.rndis
     mkdir /config/usb_gadget/g1/functions/ccid.ccid
     mkdir /config/usb_gadget/g1/functions/hid.usb0
     mkdir /config/usb_gadget/g1/functions/uac2.0
