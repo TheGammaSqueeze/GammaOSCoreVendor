@@ -125,6 +125,10 @@ on load_bpf_programs
     chown system usb /config/usb_gadget/g1/functions/ncm.0/os_desc/interface.ncm/compatible_id
     chown system usb /config/usb_gadget/g1/functions/ncm.0/os_desc/interface.ncm/sub_compatible_id
     chown system usb /config/usb_gadget/g1/functions/ncm.0/qmult
+    # GammaOS: USB Ethernet. The RNDIS function of this kernel needs the IPA hardware driver,
+    # which never comes up on a console without a modem, so the gadget never attached. The
+    # request is served by this NCM function instead (vendor.usb.rndis.func.name=ncm).
+    mkdir /config/usb_gadget/g1/functions/ncm.rndis 0770 system usb
     mkdir /config/usb_gadget/g1/functions/ccid.ccid 0770 system usb
     mkdir /config/usb_gadget/g1/functions/uac2.0 0770 system usb
     mkdir /config/usb_gadget/g1/functions/uvc.0 0770 system usb
