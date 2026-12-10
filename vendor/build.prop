@@ -458,6 +458,9 @@ persist.gammaos.azahar_nano.fs_mediump=1
 persist.gammaos.azahar_nano.light_skip=1
 persist.gammaos.azahar_nano.shadow_gather=1
 persist.gammaos.azahar_nano.dynres=1
+# Frame skip off by default on this console (a value the player sets is kept; the titles that
+# need it to hold their speed, the Luigi's Mansion games, still start with it on).
+ro.gammaos.azahar_nano.default.frameskip=0
 # The internal resolution a fresh azahar-nano config starts at (a value the user has set is
 # kept). 1.5x lands every rendered pixel on a whole number of output pixels: 3 on the 1080-line
 # top panel without a screen shader, 2 in the 720-line buffer of the LCD shaders (2x gives 2.25
