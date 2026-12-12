@@ -450,6 +450,9 @@ persist.gammaos.nano.drastic_nano=1
 # DS games open in melonds-nano on a fresh install or after a reset of the DS system.
 # Game Systems > Nintendo DS > Emulator can switch to drastic-nano.
 ro.gammaos.nano.ds_default=melonds
+# Performance mode on a fresh install: max (the CPU and GPU at their full clocks under the
+# governor's control). The Control Centre's Performance tile and Settings switch it.
+persist.gammaos.performance_mode=max
 # drastic-nano defaults, mirroring the tuned settings on the RG DS Plus. Low Latency
 # supersedes Frame Sync on the DRM path (drastic-nano forces frame_sync off when
 # both are set), so frame_sync ships off. Users can change every one of these
