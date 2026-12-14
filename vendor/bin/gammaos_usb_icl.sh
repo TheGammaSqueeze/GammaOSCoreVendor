@@ -23,7 +23,6 @@ case "$DEFUA" in ''|*[!0-9]*) DEFUA=1000000 ;; esac
 # drain into a 150 mA charge. The PMIC's AICL still backs off if a port sags.
 PCUA=$(getprop persist.gammaos.charge.pc_ua 2>/dev/null)
 case "$PCUA" in ''|*[!0-9]*) PCUA=900000 ;; esac
-PC_PORT=/sys/class/power_supply/pc_port
 SMB=""
 while [ -z "$SMB" ]; do
     for d in /sys/bus/iio/devices/iio:device*; do
@@ -56,9 +55,14 @@ while true; do
             fi
         fi
     fi
-    # PC connection: VBUS present, the PC port supply online and the gadget configured by the
-    # host. Only the gadget's 100/500 mA votes are raised, never a higher limit.
-    if [ "$(cat $USB/present 2>/dev/null)" = "1" ] && [ "$(cat $PC_PORT/online 2>/dev/null)" = "1" ] &&
+    # PC connection: VBUS present and the gadget configured by a host. The pc_port supply is
+    # not used as a gate: it only reads online when BC1.2 reports a standard port, and a PC
+    # port detected as a charging downstream port (CDP) leaves it at 0 while the gadget
+    # still votes 500 mA, so the console drained on such PCs. 900 mA rather than the CDP
+    # 1.5 A: measured on a CDP host port, 1.5 A sagged VBUS under the 4.4 V AICL floor and
+    # the limiter hunted between 0.35 and 0.75 A, discharging at times; 0.9 to 1.0 A held.
+    # Only the gadget's 100/500 mA votes are raised, never a higher limit.
+    if [ "$(cat $USB/present 2>/dev/null)" = "1" ] &&
        [ "$(cat /sys/class/udc/*/state 2>/dev/null | head -1)" = "configured" ]; then
         cur=$(cat $USB/input_current_limit 2>/dev/null)
         case "$cur" in -*|"") cur=-1 ;; esac
