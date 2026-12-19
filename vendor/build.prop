@@ -373,4 +373,35 @@ persist.gammaos.qs.override_default_tiles_2=analogdeadzone,analogcalibration,ana
 persist.gammaos.qs.override_default_tiles_3=retroarchmenubuttonoverride,mappingeditor
 persist.gammaos.qs.blacklist_0=dcdimmingemulation,launchguard,dualstack,gammasecondarydisplay
 persist.gammaos.qs.blacklist_1=gammadualfocus,gammasplitbrightness,globalbfi,gammarefresh
-persist.gammaos.qs.blacklist_2=477v,usbcontrollerswitch,fan
+persist.gammaos.qs.blacklist_2=477v,usbcontrollerswitch
+
+# GammaOS: fan (init.gammaos_fan.rc). Modes auto/cool/max/off; the two speeds
+# and the Auto temperatures are user settings with these defaults.
+persist.gammaos.fan_mode=auto
+persist.gammaos.fan_cool_pct=25
+persist.gammaos.fan_max_pct=100
+persist.gammaos.fan_auto_cool_temp=68
+persist.gammaos.fan_auto_max_temp=85
+persist.gammaos.nano.cc.fantile=1
+
+# GammaOS: clock policies (init.gammaos_power.rc): max, stock, powersave
+persist.gammaos.performance_mode=stock
+
+# GammaOS: home and pad behaviour
+persist.gammaos.gamepad.full_reload=1
+persist.gammaos.gamepad.hide_source=1
+persist.gammaos.gamepad.merge=1
+persist.gammaos.audio.multivolume=true
+persist.gammaos.privacy_indicators=0
+persist.gammaos.primary_port=130
+persist.gammaos.nano.primary_display=130
+persist.gammaos.nano.cc.keycode=316
+persist.gammaos.nano.cc.touchdev=fts_ts
+persist.gammaos.nano.ps3xmb=1
+persist.gammaos.nano.ps3xmb.controlcenter=1
+persist.gammaos.nano.xmb_mode=1
+persist.gammaos.nano.retroarch_nano=1
+persist.gammaos.nano.drastic_nano=1
+# big cluster (Cortex-A78, cpus 4-7) for the home and the emulators
+persist.gammaos.nano.cpu_mask=f0
+persist.gammaos.drastic_nano.cpu_mask=f0

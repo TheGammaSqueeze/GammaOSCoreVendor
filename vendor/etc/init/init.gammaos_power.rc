@@ -1,0 +1,25 @@
+# GammaOS: TrimUI Brick Pro U clock policies (persist.gammaos.performance_mode:
+# max, stock, powersave), and the screen-off floor. See /vendor/bin/setclock_common.sh.
+#
+# exec_background, not services: every change starts a fresh run at once. A
+# oneshot service would have to be restarted, and init holds a restart back
+# for its 5 s restart period, so quick mode or screen changes were applied
+# late or not at all. The scripts settle overlaps themselves: the newest run
+# claims sys.gammaos.clock_owner and every older loop exits at its next pass.
+#
+# One trigger per mode, combined with the screen: init evaluates an "&&"
+# trigger whenever either property changes, so a mode change with the screen
+# on and a screen-on with a mode both start exactly one run. A mode change
+# with the screen off leaves the screen-off floor alone until the wake.
+
+on property:sys.screen.state=off
+    exec_background - root root system -- /vendor/bin/setclock_powersave.sh
+
+on property:persist.gammaos.performance_mode=max && property:sys.screen.state=on
+    exec_background - root root system -- /vendor/bin/setclock_max.sh
+
+on property:persist.gammaos.performance_mode=stock && property:sys.screen.state=on
+    exec_background - root root system -- /vendor/bin/setclock_stock.sh
+
+on property:persist.gammaos.performance_mode=powersave && property:sys.screen.state=on
+    exec_background - root root system -- /vendor/bin/setclock_powersave.sh

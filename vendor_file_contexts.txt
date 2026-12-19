@@ -123,6 +123,7 @@
 /vendor/bin/embmsslServer u:object_r:vendor_hal_embmssl_qti_exec:s0
 /vendor/bin/engine\-service u:object_r:vendor_location_engine_service_exec:s0
 /vendor/bin/env u:object_r:vendor_file:s0
+/vendor/bin/esde_fix\.sh u:object_r:vendor_file:s0
 /vendor/bin/expand u:object_r:vendor_file:s0
 /vendor/bin/expr u:object_r:vendor_file:s0
 /vendor/bin/f2managertest u:object_r:vendor_file:s0
@@ -361,7 +362,17 @@
 /vendor/bin/sensors\-qesdk u:object_r:vendor_sensors_qesdk_exec:s0
 /vendor/bin/sensors\.qti u:object_r:vendor_sensors_qti_exec:s0
 /vendor/bin/seq u:object_r:vendor_file:s0
+/vendor/bin/setclock_common\.sh u:object_r:vendor_file:s0
+/vendor/bin/setclock_max\.sh u:object_r:vendor_file:s0
+/vendor/bin/setclock_powersave\.sh u:object_r:vendor_file:s0
+/vendor/bin/setclock_stock\.sh u:object_r:vendor_file:s0
 /vendor/bin/setenforce u:object_r:vendor_file:s0
+/vendor/bin/setfan_auto\.sh u:object_r:vendor_file:s0
+/vendor/bin/setfan_common\.sh u:object_r:vendor_file:s0
+/vendor/bin/setfan_cool\.sh u:object_r:vendor_file:s0
+/vendor/bin/setfan_max\.sh u:object_r:vendor_file:s0
+/vendor/bin/setfan_off\.sh u:object_r:vendor_file:s0
+/vendor/bin/setfan_preview\.sh u:object_r:vendor_file:s0
 /vendor/bin/setprop u:object_r:vendor_file:s0
 /vendor/bin/setsid u:object_r:vendor_file:s0
 /vendor/bin/sh u:object_r:vendor_shell_exec:s0
@@ -659,6 +670,9 @@
 /vendor/etc/init/imsdaemon\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/init\.embmssl_server\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/init\.gammaos\-early\-adb\.rc u:object_r:vendor_configs_file:s0
+/vendor/etc/init/init\.gammaos_esdefix\.rc u:object_r:vendor_configs_file:s0
+/vendor/etc/init/init\.gammaos_fan\.rc u:object_r:vendor_configs_file:s0
+/vendor/etc/init/init\.gammaos_power\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/init\.gammargb\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/init\.qdmastats\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/init\.qti\.display_boot\.rc u:object_r:vendor_configs_file:s0

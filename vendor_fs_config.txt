@@ -123,6 +123,7 @@ vendor/bin/egrep 0 2000 0755
 vendor/bin/embmsslServer 0 2000 0755
 vendor/bin/engine-service 0 2000 0755
 vendor/bin/env 0 2000 0755
+vendor/bin/esde_fix.sh 0 2000 0755
 vendor/bin/expand 0 2000 0755
 vendor/bin/expr 0 2000 0755
 vendor/bin/f2managertest 0 2000 0755
@@ -361,7 +362,17 @@ vendor/bin/sendevent 0 2000 0755
 vendor/bin/sensors-qesdk 0 2000 0755
 vendor/bin/sensors.qti 1000 1000 0755 capabilities=0x400
 vendor/bin/seq 0 2000 0755
+vendor/bin/setclock_common.sh 0 2000 0755
+vendor/bin/setclock_max.sh 0 2000 0755
+vendor/bin/setclock_powersave.sh 0 2000 0755
+vendor/bin/setclock_stock.sh 0 2000 0755
 vendor/bin/setenforce 0 2000 0755
+vendor/bin/setfan_auto.sh 0 2000 0755
+vendor/bin/setfan_common.sh 0 2000 0755
+vendor/bin/setfan_cool.sh 0 2000 0755
+vendor/bin/setfan_max.sh 0 2000 0755
+vendor/bin/setfan_off.sh 0 2000 0755
+vendor/bin/setfan_preview.sh 0 2000 0755
 vendor/bin/setprop 0 2000 0755
 vendor/bin/setsid 0 2000 0755
 vendor/bin/sh 0 2000 0755
@@ -660,6 +671,9 @@ vendor/etc/init/ims_rtp_daemon.rc 0 0 0644
 vendor/etc/init/imsdaemon.rc 0 0 0644
 vendor/etc/init/init.embmssl_server.rc 0 0 0644
 vendor/etc/init/init.gammaos-early-adb.rc 0 0 0644
+vendor/etc/init/init.gammaos_esdefix.rc 0 0 0644
+vendor/etc/init/init.gammaos_fan.rc 0 0 0644
+vendor/etc/init/init.gammaos_power.rc 0 0 0644
 vendor/etc/init/init.gammargb.rc 0 0 0644
 vendor/etc/init/init.qdmastats.rc 0 0 0644
 vendor/etc/init/init.qti.display_boot.rc 0 0 0644
