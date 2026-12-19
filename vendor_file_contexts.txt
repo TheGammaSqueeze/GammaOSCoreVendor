@@ -141,6 +141,7 @@
 /vendor/bin/free u:object_r:vendor_file:s0
 /vendor/bin/fsync u:object_r:vendor_file:s0
 /vendor/bin/ftmdaemon u:object_r:vendor_file:s0
+/vendor/bin/gammargb u:object_r:vendor_file:s0
 /vendor/bin/getconf u:object_r:vendor_file:s0
 /vendor/bin/getenforce u:object_r:vendor_file:s0
 /vendor/bin/getevent u:object_r:vendor_file:s0
@@ -408,6 +409,7 @@
 /vendor/bin/touch u:object_r:vendor_file:s0
 /vendor/bin/toybox_vendor u:object_r:vendor_toolbox_exec:s0
 /vendor/bin/tr u:object_r:vendor_file:s0
+/vendor/bin/trimui_inputd u:object_r:vendor_file:s0
 /vendor/bin/true u:object_r:vendor_file:s0
 /vendor/bin/truncate u:object_r:vendor_file:s0
 /vendor/bin/trusteduilistener u:object_r:vendor_trusteduilistener_exec:s0
@@ -657,6 +659,7 @@
 /vendor/etc/init/imsdaemon\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/init\.embmssl_server\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/init\.gammaos\-early\-adb\.rc u:object_r:vendor_configs_file:s0
+/vendor/etc/init/init\.gammargb\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/init\.qdmastats\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/init\.qti\.display_boot\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/init\.qti\.fm\.rc u:object_r:vendor_configs_file:s0
@@ -685,6 +688,7 @@
 /vendor/etc/init/qttestservice\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/shsusrd\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/ssgtzd\.rc u:object_r:vendor_configs_file:s0
+/vendor/etc/init/trimui_inputd\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/trusteduilistener\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/vendor\.display\.color@1\.0\-service\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/vendor\.dpmd\.rc u:object_r:vendor_configs_file:s0

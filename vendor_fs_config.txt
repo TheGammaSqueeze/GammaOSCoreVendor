@@ -141,6 +141,7 @@ vendor/bin/fmt 0 2000 0755
 vendor/bin/free 0 2000 0755
 vendor/bin/fsync 0 2000 0755
 vendor/bin/ftmdaemon 0 2000 0755
+vendor/bin/gammargb 0 2000 0755
 vendor/bin/getconf 0 2000 0755
 vendor/bin/getenforce 0 2000 0755
 vendor/bin/getevent 0 2000 0755
@@ -408,6 +409,7 @@ vendor/bin/top 0 2000 0755
 vendor/bin/touch 0 2000 0755
 vendor/bin/toybox_vendor 0 2000 0755
 vendor/bin/tr 0 2000 0755
+vendor/bin/trimui_inputd 0 2000 0755
 vendor/bin/true 0 2000 0755
 vendor/bin/truncate 0 2000 0755
 vendor/bin/trusteduilistener 0 2000 0755
@@ -658,6 +660,7 @@ vendor/etc/init/ims_rtp_daemon.rc 0 0 0644
 vendor/etc/init/imsdaemon.rc 0 0 0644
 vendor/etc/init/init.embmssl_server.rc 0 0 0644
 vendor/etc/init/init.gammaos-early-adb.rc 0 0 0644
+vendor/etc/init/init.gammargb.rc 0 0 0644
 vendor/etc/init/init.qdmastats.rc 0 0 0644
 vendor/etc/init/init.qti.display_boot.rc 0 0 0644
 vendor/etc/init/init.qti.fm.rc 0 0 0644
@@ -686,6 +689,7 @@ vendor/etc/init/qseecomd.rc 0 0 0644
 vendor/etc/init/qttestservice.rc 0 0 0644
 vendor/etc/init/shsusrd.rc 0 0 0644
 vendor/etc/init/ssgtzd.rc 0 0 0644
+vendor/etc/init/trimui_inputd.rc 0 0 0644
 vendor/etc/init/trusteduilistener.rc 0 0 0644
 vendor/etc/init/vendor.display.color@1.0-service.rc 0 0 0644
 vendor/etc/init/vendor.dpmd.rc 0 0 0644
