@@ -1,0 +1,19 @@
+# GammaOS: USB adb without system_server (debuggable builds), see early_adb.sh.
+# A service rather than property triggers: init enables property triggers only
+# after the boot stage, so an "on property:apexd.status=activated" rule never
+# fires during post-fs-data, and the first boot spends a minute there.
+service vendor.early_adb /vendor/bin/early_adb.sh
+    class core
+    user root
+    group root system shell
+    oneshot
+    disabled
+
+on post-fs
+    start vendor.early_adb
+
+# Installs that booted before this fix stored the Qualcomm diag,adb composite
+# (05C6:901D, which the host does not bind as adb) in /data, and a stored
+# persist value wins over build.prop. Move them to the standard adb composition.
+on property:persist.vendor.usb.config=diag,adb
+    setprop persist.vendor.usb.config adb

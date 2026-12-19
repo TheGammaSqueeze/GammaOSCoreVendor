@@ -1,0 +1,20 @@
+# Byte-exact checkouts everywhere: no line-ending conversion on any file, the
+# image built from a clone must match the reference image bit for bit.
+* -text
+
+# Vendor binaries and the bundled host tools live in Git LFS.
+vendor/** filter=lfs diff=lfs merge=lfs -text
+tools/host/** filter=lfs diff=lfs merge=lfs -text
+
+# Text files in the vendor tree stay in plain git so they diff and review.
+vendor/**/*.rc !filter !diff !merge -text
+vendor/**/*.prop !filter !diff !merge -text
+vendor/**/*.xml !filter !diff !merge -text
+vendor/**/*.conf !filter !diff !merge -text
+vendor/**/*.sh !filter !diff !merge -text
+vendor/**/*.txt !filter !diff !merge -text
+vendor/**/*.json !filter !diff !merge -text
+vendor/**/*.cfg !filter !diff !merge -text
+vendor/**/*.ini !filter !diff !merge -text
+vendor/**/*_contexts !filter !diff !merge -text
+vendor/build.prop !filter !diff !merge -text
