@@ -374,6 +374,9 @@ persist.gammaos.nano.pspclock=1
 # the clock pauses the app under it (SIGSTOP while it is up, resumed when it
 # closes), as on the RG Rotate
 persist.gammaos.nano.pspclock.freezeapp=1
+# clock parallax: "gain,rot,sx,sy". rot=0: this accelerometer is aligned with the
+# landscape panel (nano's default 1 is for the RG Rotate's 90 degree sensor mount)
+persist.gammaos.nano.pspclock.tilt.cal=0.12,0,-1,-1
 # the XMB clock and wave at full resolution
 persist.gammaos.nano.ps3xmb.halfres.clock=0
 persist.gammaos.nano.ps3xmb.halfres.wave=0

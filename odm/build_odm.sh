@@ -19,7 +19,9 @@ T=1230768000
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 cp -a root/. "$STAGE/"
-mkdir -p "$STAGE/lost+found" "$STAGE/etc/selinux"
+# no lost+found here: mke2fs makes it, and a copied one would carry this
+# host's owner and time into the image
+mkdir -p "$STAGE/etc/selinux"
 for f in precompiled_sepolicy precompiled_sepolicy.plat_sepolicy_and_mapping.sha256 \
          precompiled_sepolicy.system_ext_sepolicy_and_mapping.sha256; do
     [ -s "selinux/$f" ] || { echo "missing odm/selinux/$f (run update_sepolicy.sh)" >&2; exit 1; }
