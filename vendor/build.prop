@@ -325,7 +325,7 @@ persist.adb.tcp.port=5555
 persist.vendor.usb.config=adb
 
 # GammaOS: device
-ro.gammaos.device=trimuibrickprou
+ro.gammaos.device=trimuibrickhammerprou
 
 # GammaOS: RGB lights (gammargb, the TrimUI Brick defaults; the screen sampler
 # samples at 8 fps with a 50 fps fade, and gammargb glides between samples at 60 fps)
@@ -402,8 +402,10 @@ persist.gammaos.audio.multivolume=true
 persist.gammaos.privacy_indicators=0
 persist.gammaos.nano.cc.touchdev=fts_ts
 persist.gammaos.nano.ps3xmb=1
-# home theme: 0 = the GammaOS XMB (unset would be 5, the plain GammaOS theme)
-persist.gammaos.nano.ndstheme=0
+# home theme: 5 = GammaOS (0 GammaOS XMB, 1 DSi, 2 Minima, 3 ES-DE, 4 3DS)
+persist.gammaos.nano.ndstheme=5
+# accent colour: 15 = Blue (index into the home's colour list, 0 = Original)
+persist.gammaos.nano.ps3xmb.color=15
 persist.gammaos.nano.minima=0
 persist.gammaos.nano.ps3xmb.controlcenter=1
 persist.gammaos.nano.xmb_mode=1
