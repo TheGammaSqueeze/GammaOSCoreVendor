@@ -1,5 +1,10 @@
 service vendor.qti.hardware.display.allocator /vendor/bin/hw/vendor.qti.hardware.display.allocator-service
-    class hal animation
+    # GammaOS: early_hal (started in late-fs) instead of hal (on boot, seconds
+    # later behind the /data setup the allocator does not need). The nano DRM
+    # home allocates its scanout buffers through this HAL and could not draw
+    # its first frame until on boot. (The composer stays in hal: in late-fs
+    # /dev/dri/card0 may not exist yet.)
+    class early_hal animation
     user system
     group graphics drmrpc
     capabilities SYS_NICE

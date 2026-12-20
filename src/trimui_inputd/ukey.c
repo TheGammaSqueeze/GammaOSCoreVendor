@@ -83,6 +83,9 @@ int trimui_setup_xpad(int index)
 
 	ioctl(fd, UI_SET_KEYBIT, BTN_TL);
 	ioctl(fd, UI_SET_KEYBIT, BTN_TR);
+	ioctl(fd, UI_SET_KEYBIT, BTN_TL2);   /* GammaOS: L2/R2 as buttons */
+	ioctl(fd, UI_SET_KEYBIT, BTN_TR2);
+	ioctl(fd, UI_SET_KEYBIT, KEY_BACK);  /* GammaOS: MENU */
 	ioctl(fd, UI_SET_KEYBIT, BTN_START);
 	ioctl(fd, UI_SET_KEYBIT, BTN_SELECT);
 	ioctl(fd, UI_SET_KEYBIT, BTN_MODE);
@@ -106,13 +109,8 @@ int trimui_setup_xpad(int index)
 	setup_abs(fd, ABS_Y, -0x7FFF, 0x7FFF);
 	setup_abs(fd, ABS_RX, -0x7FFF, 0x7FFF);
 	setup_abs(fd, ABS_RY, -0x7FFF, 0x7FFF);
-#ifdef TRIMUI_ENABLE_ANALOG_TRIGGER
-	setup_abs(fd, ABS_Z, 0, 0x3FF);
-	setup_abs(fd, ABS_RZ, 0, 0x3FF);
-#else
-	setup_abs(fd, ABS_Z, 0, 0xFF);
-	setup_abs(fd, ABS_RZ, 0, 0xFF);
-#endif	
+/* GammaOS: no trigger axes; L2/R2 are buttons and the gamepad service adds
+ * ABS_BRAKE/ABS_GAS from them (persist.gammaos.gamepad.btn_axis). */	
 
 
 	strcpy(s_setup[index].name, s_name[index]);

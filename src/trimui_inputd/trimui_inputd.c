@@ -675,11 +675,9 @@ static struct tm_map_axis s_tm_map_axis_l[] =
 	{0, TM_BTN_DOWN,    ABS_HAT0Y, 1},
 	{0, TM_BTN_LEFT,    ABS_HAT0X, -1},
 	{0, TM_BTN_RIGHT,   ABS_HAT0X, 1},
-#ifdef TRIMUI_ENABLE_ANALOG_TRIGGER
-    // {0, TM_BTN_L2,      ABS_Z,     255},
-#else
-    {0, TM_BTN_L2,      ABS_Z,     255},
-#endif
+    /* GammaOS: L2 is the button BTN_TL2 (s_tm_map_l), as on the TrimUI
+     * Brick; the GammaOS gamepad service drives ABS_BRAKE from it
+     * (persist.gammaos.gamepad.btn_axis). Stock sent a 0/255 ABS_Z here. */
 
 // 	{0, RX_1P_UP, ABS_Y, -0x7FFF},
 // 	{0, RX_1P_DOWN, ABS_Y, 0x7FFF},
@@ -689,17 +687,17 @@ static struct tm_map_axis s_tm_map_axis_l[] =
 
 static struct tm_map_axis s_tm_map_axis_r[] =
 {
-#ifdef TRIMUI_ENABLE_ANALOG_TRIGGER
-    //{0, TM_BTN_R2,      ABS_RZ,    255},
-#else
-    {0, TM_BTN_R2,      ABS_RZ,    255},
-#endif
+    /* GammaOS: R2 is the button BTN_TR2 (s_tm_map_r); ABS_GAS comes from the
+     * gamepad service (persist.gammaos.gamepad.btn_axis). Stock: 0/255 ABS_RZ. */
+    {0, 0, 0, 0},
 };
 
 static struct tm_map s_tm_map_l[] =
 {
 	{0, TM_BTN_L,       BTN_TL},
-	{0, TM_BTN_MENU,    BTN_MODE},
+	{0, TM_BTN_L2,      BTN_TL2},
+	/* GammaOS: MENU is Back, as on the TrimUI Brick (stock: BTN_MODE) */
+	{0, TM_BTN_MENU,    KEY_BACK},
 	{0, TM_BTN_L3,      BTN_THUMBL},
 	// {0, TM_BTN_UP,      BTN_UP},
 	// {0, TM_BTN_DOWN,    BTN_RIGHT},
@@ -712,6 +710,7 @@ static struct tm_map s_tm_map_l[] =
 static struct tm_map s_tm_map_r[] =
 {
 	{0, TM_BTN_R,       BTN_TR},
+	{0, TM_BTN_R2,      BTN_TR2},
 	{0, TM_BTN_SELECT,  BTN_SELECT},
 	{0, TM_BTN_START,   BTN_START},
 	{0, TM_BTN_R3,      BTN_THUMBR},
@@ -735,6 +734,7 @@ static struct tm_map s_tm_map_r[] =
 static struct tm_map s_tm_map_r_270[] =
 {
 	{0, TM_BTN_R,       BTN_TR},
+	{0, TM_BTN_R2,      BTN_TR2},
 	{0, TM_BTN_SELECT,  BTN_SELECT},
 	{0, TM_BTN_START,   BTN_START},
 	{0, TM_BTN_R3,      BTN_THUMBR},

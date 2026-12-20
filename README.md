@@ -51,6 +51,20 @@ regenerate all three files:
 
     sudo python3 -I tools/capture_metadata.py <mounted image> .
 
+## odm image
+
+The odm partition carries the precompiled SELinux policy. TrimUI's was built
+for their stock system, so with the GammaOS system init compiled the whole
+policy on every boot (0.86 s). `odm/` rebuilds it:
+
+    bash odm/update_sepolicy.sh     # on the booted console: init's exact secilc run
+    bash odm/build_odm.sh           # out/odm.img from odm/root + odm/selinux
+    fastboot flash odm out/odm.img  # from fastbootd
+
+Rerun `update_sepolicy.sh` after a system build that changes the platform
+policy, and after any change to this vendor's policy: init checks only the
+platform hashes. `odm/odm_stock.img` is TrimUI's original.
+
 ## GammaOS changes from stock
 
 - USB: standard Google compositions (`adb` 18D1:4EE7, `mtp,adb` 18D1:4EE2) and
@@ -63,3 +77,13 @@ regenerate all three files:
 - USB Ethernet: RNDIS requests are served by an NCM function (the kernel's
   RNDIS needs the IPA driver, which never comes up on this modem-less console).
 - Wireless adb on TCP 5555 every boot (`persist.adb.tcp.port=5555`).
+- Controls: `trimui_inputd` (source in `src/trimui_inputd`), the function
+  switch as `SW_TABLET_MODE`, MENU as Back, L2/R2 as buttons that also drive
+  BRAKE/GAS (`persist.gammaos.gamepad.btn_axis`).
+- RGB: `gammargb` (GammaRGB `trimui_brick_pro_u_rgb`).
+- Display: the composer takes DRM master back from the nano home
+  (`libgammaos_drmmaster.so`); allocator and composer start at late-fs.
+- Boot: precompiled SELinux policy on odm, services without hardware stopped
+  in nano mode (`init.nano_hal_optimize.rc`), `/vendor/app` and
+  `/vendor/overlay` removed.
+- Clock policies, ES-DE themes fix, GammaOS home, drastic-nano and pad defaults.
