@@ -328,7 +328,7 @@ persist.vendor.usb.config=adb
 ro.gammaos.device=trimuibrickprou
 
 # GammaOS: RGB lights (gammargb, the TrimUI Brick defaults; the screen sampler
-# samples at 8 fps with a 240 fps fade, and gammargb glides between samples at 60 fps)
+# samples at 8 fps with a 50 fps fade, and gammargb glides between samples at 60 fps)
 persist.gammaos.rgb.allow_protected=1
 persist.gammaos.rgb.black_avg_threshold=1
 persist.gammaos.rgb.brightness_curve_exp=1.6
@@ -336,7 +336,7 @@ persist.gammaos.rgb.color_split=0
 persist.gammaos.rgb.effect=follow
 persist.gammaos.rgb.enable=1
 persist.gammaos.rgb.fade.enable=true
-persist.gammaos.rgb.fade.fps=240
+persist.gammaos.rgb.fade.fps=50
 persist.gammaos.rgb.fps=8
 persist.gammaos.rgb.sample.pre_fx=true
 persist.gammaos.rgb.sample_size_px=64
