@@ -393,3 +393,166 @@ persist.adb.tcp.port=5555
 # binds as adb, instead of the Qualcomm diag,adb composite (05C6:901D)
 persist.vendor.usb.config=adb
 # end of file
+
+# GammaOS: dual-screen topology (both panels DSI, both mounted rotated):
+#   PRIMARY   = top    720x1200 (5:3), port 131, touch fts_ts_7411 (720x1200)
+#   SECONDARY = bottom 720x960  (4:3), port 132, touch fts_ts_sec  (720x960)
+# Both panels are portrait and shown landscape.
+ro.surface_flinger.primary_display_orientation=ORIENTATION_90
+# Pin the framework DEFAULT_DISPLAY to the top panel whatever the connector
+# enumeration order.
+persist.gammaos.primary_port=131
+# Per-port physical orientation, applied whichever display SurfaceFlinger calls
+# primary.
+persist.gsf.port_rot.131=ORIENTATION_90
+persist.gsf.port_rot.132=ORIENTATION_90
+# Touch to display (logical id: 0 top, 2 bottom), each digitizer turned 90 with
+# its panel: both report the panel's portrait frame (a tap in a screen's
+# top-left corner reads near raw (max x, 0), the bottom-right near (0, max y)).
+# Checked on the console in SurfaceFlinger mode; 270 put touches upside down.
+persist.gif.map.fts_ts_7411=0
+persist.gif.rot.fts_ts_7411=90
+persist.gif.map.fts_ts_sec=2
+persist.gif.rot.fts_ts_sec=90
+# The same for nano's DRM-direct mode, which reads the digitizers raw and never
+# sees the persist.gif.* mapping. Top digitizer: axes swapped, then the logical y
+# flipped (the same values as the RP Duo). The bottom digitizer's turn follows
+# drm_sec_rot in the nano programs themselves, so no cc.touch_* props here.
+persist.gammaos.nano.osk_touch_swap=1
+persist.gammaos.nano.osk_touch_flipy=1
+# Nano: the home on the top panel (the physical port; the DRM path takes CRTC 0
+# for an out-of-range value), the Control Centre on the bottom one, wait for
+# both panels. Nano reads its DRM orientation props before /data's persistent
+# props load, so only these build.prop values count there.
+persist.gammaos.nano.primary_display=131
+persist.gammaos.nano.drm_displays=2
+persist.gammaos.nano.drm_sec_rot=90
+# Nano DRM-direct: the top panel read back to front. Nano flips in the panel's
+# portrait frame, so drm_flip_v mirrors the landscape picture left to right.
+persist.gammaos.nano.drm_flip_v=1
+# The bottom panel's mount for the DRM-direct nano programs (melonds-nano,
+# azahar-nano, retroarch-nano, the home): persist.gsf.rot.<panel index>,
+# 0 = top, 1 = bottom.
+persist.gsf.rot.1=90
+# The bottom digitizer, by name, for the nano programs that tell the two
+# touch panels apart (Control Centre, drastic-nano, retroarch-nano).
+persist.gammaos.nano.cc.touchdev=fts_ts_sec
+# Control Centre over SurfaceFlinger apps: the top panel is logical display 0
+# and the bottom display 2 here (the defaults are the RG DS's, the other way
+# round, which left the Control Centre off the bottom screen).
+persist.gammaos.nano.cc.topdisplay=0
+persist.gammaos.nano.cc.bottomdisplay=2
+persist.gammaos.nano.cc.topdev=fts_ts_7411
+# Split brightness: panel0 drives the top panel (DSI-1), panel1 the bottom one.
+persist.gammaos.nano.cc.bl_top=panel0-backlight
+persist.gammaos.nano.cc.bl_bottom=panel1-backlight
+persist.gammaos.nano.cc.d1_is_top=0
+# The pad's mode button (BTN_MODE, 316) shows and hides the Control Centre.
+persist.gammaos.nano.cc.keycode=316
+# Dual screen, as on the RP Duo: the bottom-screen Control Centre while a
+# single-screen app runs on top (off by default in the home), the secondary
+# display features, controller focus that follows the active panel, and split
+# brightness (slot d0 = top panel, d1 = bottom panel).
+persist.gammaos.nano.ps3xmb.controlcenter=1
+persist.gammaos.secondary_display.enabled=1
+persist.gammaos.multidisplay.secondary_display=1
+persist.gammaos.multidisplay.dual_focus=1
+persist.gammaos.multidisplay.split_brightness.d0.path=/sys/class/backlight/panel0-backlight
+persist.gammaos.multidisplay.split_brightness.d0.min=1
+persist.gammaos.multidisplay.split_brightness.d1.path=/sys/class/backlight/panel1-backlight
+persist.gammaos.multidisplay.split_brightness.d1.min=1
+
+# GammaOS defaults copied from the RP Duo Lite vendor (home theme and layout, Quick
+# Settings tiles, gamepad, azahar-nano, drastic-nano, retroarch-nano). Left out because
+# they belong to the Duo Lite hardware: drm_flip_h (the DDS top uses drm_flip_v),
+# the bottom panel colour calibration, the Adreno 610 Turnip driver, same_panel, the
+# CPU masks, drastic-nano top scale and microphone tuning, ultra low power sleep.
+persist.gammaos.audio.multivolume=true
+persist.gammaos.azahar_nano.backend=drm
+persist.gammaos.azahar_nano.build_order=lifo
+persist.gammaos.azahar_nano.compile_notice=1
+persist.gammaos.azahar_nano.drm_blocking=0
+persist.gammaos.azahar_nano.drm_core_tight=0
+persist.gammaos.azahar_nano.drm_deadline=1
+persist.gammaos.azahar_nano.drm_fifo=0
+persist.gammaos.azahar_nano.drm_nofence=0
+persist.gammaos.azahar_nano.drm_postflip_us=0
+persist.gammaos.azahar_nano.drm_upright=1
+persist.gammaos.azahar_nano.drm_waitfence=1
+persist.gammaos.azahar_nano.dynres=1
+persist.gammaos.azahar_nano.fps_counter=0
+persist.gammaos.azahar_nano.fs_mediump=1
+persist.gammaos.azahar_nano.hold_incomplete=6
+persist.gammaos.azahar_nano.hybrid=1
+persist.gammaos.azahar_nano.jit_save_bg=1
+persist.gammaos.azahar_nano.jit_unsafe=0
+persist.gammaos.azahar_nano.lcd_bottom=4
+persist.gammaos.azahar_nano.lcd_top=4
+persist.gammaos.azahar_nano.lut_ssbo=0
+persist.gammaos.azahar_nano.pace_offset=1
+persist.gammaos.azahar_nano.pipe_noopt=0
+persist.gammaos.azahar_nano.pipe_workers=2
+persist.gammaos.azahar_nano.render_scale_bottom=100
+persist.gammaos.azahar_nano.render_scale_top=100
+persist.gammaos.azahar_nano.resolution_factor=1.5
+persist.gammaos.azahar_nano.screen_aa=0
+persist.gammaos.azahar_nano.shadow_gather=1
+persist.gammaos.azahar_nano.stereo_skip=1
+persist.gammaos.azahar_nano.stick_dpad_swap=0
+persist.gammaos.azahar_nano.tweaks=1
+persist.gammaos.azahar_nano.uber_strip=0
+persist.gammaos.azahar_nano.ubwc=0
+persist.gammaos.drastic_nano.autoload=1
+persist.gammaos.drastic_nano.backend=drm
+persist.gammaos.drastic_nano.crash_tombstone=1
+persist.gammaos.drastic_nano.drm_bottom_scale=0
+persist.gammaos.drastic_nano.drm_half_res=0
+persist.gammaos.drastic_nano.drm_screen_fit=1
+persist.gammaos.drastic_nano.drm_screen_shader=1
+persist.gammaos.drastic_nano.fast_input_always=1
+persist.gammaos.drastic_nano.ff_limit=0
+persist.gammaos.drastic_nano.fps_counter=0
+persist.gammaos.drastic_nano.frame_sync=0
+persist.gammaos.drastic_nano.frameskip=0
+persist.gammaos.drastic_nano.frameskip_type=0
+persist.gammaos.drastic_nano.gpu3d=0
+persist.gammaos.drastic_nano.gpu3d_ss=1
+persist.gammaos.drastic_nano.hires3d=1
+persist.gammaos.drastic_nano.low_latency=0
+persist.gammaos.drastic_nano.ltune_dx=0
+persist.gammaos.drastic_nano.ltune_dy=0
+persist.gammaos.drastic_nano.ltune_scale=100
+persist.gammaos.drastic_nano.present_age_default=0
+persist.gammaos.drastic_nano.scaling=stretch
+persist.gammaos.drastic_nano.screen_gap=0
+persist.gammaos.drastic_nano.shader=2xPrescaleFast_LCD
+persist.gammaos.drastic_nano.zero_copy=0
+persist.gammaos.gamepad.enable=1
+persist.gammaos.gamepad.full_reload=1
+persist.gammaos.gamepad.hide_source=1
+persist.gammaos.gamepad.merge=1
+persist.gammaos.multidisplay.split_brightness.d0.max=255
+persist.gammaos.multidisplay.split_brightness.d1.max=255
+persist.gammaos.nano.cc.fantile=1
+persist.gammaos.nano.drastic_nano=1
+persist.gammaos.nano.drm_home_resume=1
+persist.gammaos.nano.drm_indep_flip=1
+persist.gammaos.nano.ndstheme=4
+persist.gammaos.nano.osk_touch_flipx=0
+persist.gammaos.nano.ps3xmb=1
+persist.gammaos.nano.retroarch_nano=1
+persist.gammaos.nano.xmb_mode=1
+persist.gammaos.privacy_indicators=0
+persist.gammaos.qs.blacklist_0=dcdimmingemulation,477v,usbcontrollerswitch,gammargb
+persist.gammaos.qs.blacklist_1=globalbfi,gammarefresh
+persist.gammaos.qs.override_default_tiles=1
+persist.gammaos.qs.override_default_tiles_0=internet,bt,performance,fan,gammasplitbrightness
+persist.gammaos.qs.override_default_tiles_1=gammasecondarydisplay,gammashader,rotation,gammaeq,immersivemode
+persist.gammaos.qs.override_default_tiles_2=secondarydisplayapps,launchguard,gammadualfocus,abxy
+persist.gammaos.qs.override_default_tiles_3=analogsensitivity,dpadAnalogToggle,analogdeadzone,analogcalibration
+persist.gammaos.qs.override_default_tiles_4=analogaxis,rightanalogaxis,mappingeditor,deepsleepmode
+persist.gammaos.sf.follower_backpressure=0
+ro.gammaos.azahar_nano.default.frameskip=0
+ro.gammaos.nano.ds_default=melonds
+# The built-in pad, by its input name.
+persist.gammaos.gamepad.devices=retrogame_joypad

@@ -91,7 +91,11 @@ if [ "${STOCK_SIZE:-0}" = 1 ]; then
 else
     PATHS=$(find vendor | wc -l)
     INODES=$(( (PATHS + 64 + 15) / 16 * 16 ))
-    DATA=$(du -s --apparent-size -B4096 vendor | cut -f1)
+    # Data blocks from the regular files only, each rounded up to whole blocks.
+    # du would also count directory sizes, which on the host depend on the
+    # checkout's history (a directory never shrinks after deletions), so two
+    # clones of the same commit got different block counts.
+    DATA=$(find vendor -type f -printf '%s\n' | awk '{ b += int(($1 + 4095) / 4096) } END { print b }')
     FS_BLOCKS=$(( DATA + DATA / 50 + 2048 ))
 fi
 

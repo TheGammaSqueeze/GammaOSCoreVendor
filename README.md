@@ -89,6 +89,20 @@ regenerate all three files:
   starts disabled; it is enabled in post-fs (before the nano home starts),
   with stick scale 1500 and the Xbox layout with analog L2/R2, and turned off
   with the screen. gammapad takes `retrogame_joypad` as its source.
+- Displays (both panels portrait, shown landscape): top 720x1200 on port 131,
+  bottom 720x960 on port 132. SurfaceFlinger: `primary_display_orientation=90`,
+  `persist.gammaos.primary_port=131`, `persist.gsf.port_rot.131/132=90`. Nano DRM:
+  `drm_flip_v=1` (the top scans the other way from the RP Duo, which uses
+  `drm_flip_h`), `drm_sec_rot=90` and `persist.gsf.rot.1=90` for the bottom.
+- Touch: `persist.gif.map/rot` 90 for both digitizers (fts_ts_7411 top, fts_ts_sec
+  bottom) in SurfaceFlinger mode; `osk_touch_swap/flipy` for the top in nano's DRM
+  mode, where the nano programs turn the bottom digitizer themselves.
+- Control Centre and dual screen: `ps3xmb.controlcenter=1`, `cc.topdisplay=0`,
+  `cc.bottomdisplay=2` (the defaults are the RG DS's, the other way round),
+  `cc.touchdev`, backlights, split brightness, secondary display, dual focus.
+- Defaults copied from the RP Duo Lite: home theme and layout, Quick Settings
+  tiles, gamepad, azahar-nano, drastic-nano and retroarch-nano, without the values
+  that belong to the Duo Lite hardware (listed in `vendor/build.prop`).
 - `ro.gammaos.device=anbernicrgdds` (console name for updates and
   registration).
 
