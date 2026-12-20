@@ -17,9 +17,12 @@ Git LFS, so clone with LFS:
 
 Outputs:
 
-- `out/vendor.raw.img` raw ext4 with the AVB hashtree footer (2471616512 bytes,
-  the size of the vendor_a slot in super)
+- `out/vendor.raw.img` raw ext4, no AVB data, the filesystem sized to its
+  content (about 800 MB; fastbootd resizes vendor_a in super to fit)
 - `out/vendor.img` the same as an Android sparse image, for fastboot
+
+GammaOS boots with verified boot off and no avb flags in the first-stage fstab,
+so the image carries no hashtree footer.
 
 Flash from fastbootd (vendor is a logical partition in super):
 
@@ -43,8 +46,10 @@ Filesystem parameters (UUID, hash seed, block and inode counts, features,
 timestamps, AVB salt and props, and the lifetime-writes counters, 2484417 kB in
 the primary superblock and 101 kB in the backups) match the stock image, so a
 clone builds the same image byte for byte: built from the unmodified stock
-tree, `build.sh` reproduces the factory vendor_a exactly (AVB root digest
-`bed263c9...`).
+tree with `STOCK_SIZE=1 STOCK_FOOTER=1` (stock block and inode counts, stock
+AVB footer), `build.sh` reproduces the factory vendor_a exactly (AVB root
+digest `bed263c9...`). By default the block and inode counts follow the
+content instead (data plus 2% and 2048 blocks, every path plus 64 inodes).
 
 After changing files under `vendor/`, add or update their lines in
 `vendor_fs_config.txt` and `vendor_file_contexts.txt` (build.sh refuses to
@@ -55,18 +60,24 @@ regenerate all three files:
 
 ## GammaOS changes from stock
 
+- Removed `app/`, `priv-app/` and `overlay/`: Anbernic's bundled emulator and
+  store apps, the Qualcomm service apps, the Adreno driver update package and
+  the Wi-Fi resource overlays. GammaOS brings its own apps; Wi-Fi, adb and the
+  built-in Adreno driver work without them.
+
 - USB: standard Google compositions (`adb` 18D1:4EE7, `mtp,adb` 18D1:4EE2) and
   `persist.vendor.usb.config=adb`; stock picks the Qualcomm diag,adb composite
   (05C6:901D) that the host does not bind as adb. Stored `diag,adb` values are
-  migrated.
+  migrated. Once system_server runs, the gadget HAL uses its built-in Google
+  IDs (adb 4E11, mtp,adb 4EE2, ptp,adb 4EE6, midi,adb 4EE9); MTP, PTP, MIDI and
+  NCM were checked from a Windows host.
 - Early USB adb (`bin/early_adb.sh`, `etc/init/init.gammaos-early-adb.rc`):
-  adb comes up without waiting for system_server, with the classpath
-  environment so `svc`, `am` and `settings` work in adb shells.
+  adb comes up without waiting for system_server (bound at about 6.8 s), with
+  the classpath environment so `svc`, `am` and `settings` work in adb shells.
+  It also mounts the adb FunctionFS before starting adbd: adbd checks for USB
+  only once at startup, and the stock boot started it before the mount, which
+  left USB adb off until adbd was restarted.
 - Wireless adb on TCP 5555 every boot (`persist.adb.tcp.port=5555`).
-- Display handover: the composer runs with `libgammaos_drmmaster.so`
-  preloaded and `CAP_SYS_ADMIN`, so it takes DRM master back after the nano
-  home or an emulator drawing through DRM, and apps launched from the home
-  show instead of staying black.
 - `ro.gammaos.device=anbernicrgdds` (console name for updates and
   registration).
 

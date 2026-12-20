@@ -13,8 +13,15 @@
 # unsigned AVB hashtree footer (sha256 + FEC, stock salt) sized for the
 # vendor_a slot in super.
 #
+# GammaOS flashes this vendor with verified boot off and with no avb flags in
+# the first-stage fstab, so by default the image carries no AVB data at all:
+# plain ext4, sized to its content. STOCK_FOOTER=1 appends the stock
+# hashtree footer instead (sha256 + FEC, stock salt and props, sized for the
+# vendor_a slot), which is how the build is checked byte for byte against the
+# factory image.
+#
 # Outputs in out/:
-#   vendor.raw.img  raw ext4 + hashtree footer (dd / lpmake input)
+#   vendor.raw.img  raw ext4, no AVB data (dd / lpmake input)
 #   vendor.img      Android sparse image (fastboot / QFIL)
 #
 # No root needed. The host tools (mke2fs, e2fsdroid, avbtool, fec, img2simg,
@@ -42,8 +49,11 @@ LABEL=vendor
 MOUNTPOINT=/vendor
 UUID=d00922ec-df75-5af4-b851-8ac01a18a31f
 HASH_SEED=7eba4cb2-75eb-57a1-aa22-644286ae3015
-FS_BLOCKS=593879
-INODES=3040
+# The stock image is 593879 blocks and 3040 inodes. GammaOS sizes the filesystem to
+# its content instead (computed below, after the empty directories exist);
+# STOCK_SIZE=1 keeps the stock geometry.
+STOCK_FS_BLOCKS=593879
+STOCK_INODES=3040
 TIMESTAMP=1230768000
 PARTITION_SIZE=2471616512
 AVB_SALT=de6d449531e37d342f57f982640ec51fa304b10eb5787d06e8e0d7fca10a9df0
@@ -71,33 +81,60 @@ diff <(cfg_paths) <(tree_paths) > /dev/null || {
     exit 1
 }
 
+# Shrink to the content: inodes for every path plus 64 spare, and blocks for the
+# data plus 2% and 2048 blocks of filesystem metadata. shared_blocks makes the
+# image read-only for resize2fs, so the size is chosen up front; if e2fsdroid
+# still runs out of room the build is retried 5% larger.
+if [ "${STOCK_SIZE:-0}" = 1 ]; then
+    FS_BLOCKS=$STOCK_FS_BLOCKS
+    INODES=$STOCK_INODES
+else
+    PATHS=$(find vendor | wc -l)
+    INODES=$(( (PATHS + 64 + 15) / 16 * 16 ))
+    DATA=$(du -s --apparent-size -B4096 vendor | cut -f1)
+    FS_BLOCKS=$(( DATA + DATA / 50 + 2048 ))
+fi
+
 mkdir -p out
 RAW=out/vendor.raw.img
 rm -f "$RAW" out/vendor.img
 
-MKE2FS_CONFIG="$(pwd)/mke2fs.conf" E2FSPROGS_FAKE_TIME="$TIMESTAMP" mke2fs \
-    -O ^has_journal \
-    -t ext4 \
-    -b 4096 \
-    -I 256 \
-    -N "$INODES" \
-    -m 0 \
-    -L "$LABEL" \
-    -M "$MOUNTPOINT" \
-    -U "$UUID" \
-    -E "hash_seed=$HASH_SEED" \
-    -q \
-    "$RAW" "$FS_BLOCKS"
+for try in 1 2 3 4 5 6 7 8; do
+    rm -f "$RAW"
+    MKE2FS_CONFIG="$(pwd)/mke2fs.conf" E2FSPROGS_FAKE_TIME="$TIMESTAMP" mke2fs \
+        -O ^has_journal \
+        -t ext4 \
+        -b 4096 \
+        -I 256 \
+        -N "$INODES" \
+        -m 0 \
+        -L "$LABEL" \
+        -M "$MOUNTPOINT" \
+        -U "$UUID" \
+        -E "hash_seed=$HASH_SEED" \
+        -q \
+        "$RAW" "$FS_BLOCKS"
 
-E2FSPROGS_FAKE_TIME="$TIMESTAMP" e2fsdroid \
-    -e \
-    -s \
-    -T "$TIMESTAMP" \
-    -C "$FS_CONFIG" \
-    -S "$FILE_CONTEXTS" \
-    -f vendor \
-    -a "$MOUNTPOINT" \
-    "$RAW"
+    E2FSPROGS_FAKE_TIME="$TIMESTAMP" e2fsdroid \
+        -e \
+        -s \
+        -T "$TIMESTAMP" \
+        -C "$FS_CONFIG" \
+        -S "$FILE_CONTEXTS" \
+        -f vendor \
+        -a "$MOUNTPOINT" \
+        "$RAW" 2> out/e2fsdroid.err && status=0 || status=$?
+    cat out/e2fsdroid.err >&2
+    [ $status = 0 ] && break
+    # only a full filesystem is worth a retry
+    if [ "${STOCK_SIZE:-0}" = 1 ] || ! grep -qiE "no space|could not allocate" out/e2fsdroid.err; then
+        echo "error: e2fsdroid failed" >&2
+        exit 1
+    fi
+    FS_BLOCKS=$(( FS_BLOCKS + FS_BLOCKS / 20 ))
+    echo "filesystem full, retrying with $FS_BLOCKS blocks"
+done
+[ $status = 0 ] || { echo "error: e2fsdroid failed" >&2; exit 1; }
 
 # The lifetime writes counter depends on how much the builder wrote; set it to
 # the stock values (2484417 kB in the primary superblock, 101 kB in the
@@ -105,21 +142,27 @@ E2FSPROGS_FAKE_TIME="$TIMESTAMP" e2fsdroid \
 # alike), so the filesystem and the AVB root digest are byte-identical to stock.
 python3 -I tools/normalize_superblock.py "$RAW" 2484417:101 keep
 
-avbtool add_hashtree_footer \
-    --image "$RAW" \
-    --partition_size "$PARTITION_SIZE" \
-    --partition_name vendor \
-    --hash_algorithm sha256 \
-    --salt "$AVB_SALT" \
-    --internal_release_string "$AVB_RELEASE" \
-    --prop "com.android.build.vendor.os_version:$AVB_OS_VERSION" \
-    --prop "com.android.build.vendor.fingerprint:$AVB_FINGERPRINT" \
-    --prop "com.android.build.vendor.security_patch:$AVB_SECURITY_PATCH" \
-    --prop "com.android.build.vendor.security_patch:$AVB_SECURITY_PATCH"
+if [ "${STOCK_FOOTER:-0}" = 1 ]; then
+    avbtool add_hashtree_footer \
+        --image "$RAW" \
+        --partition_size "$PARTITION_SIZE" \
+        --partition_name vendor \
+        --hash_algorithm sha256 \
+        --salt "$AVB_SALT" \
+        --internal_release_string "$AVB_RELEASE" \
+        --prop "com.android.build.vendor.os_version:$AVB_OS_VERSION" \
+        --prop "com.android.build.vendor.fingerprint:$AVB_FINGERPRINT" \
+        --prop "com.android.build.vendor.security_patch:$AVB_SECURITY_PATCH" \
+        --prop "com.android.build.vendor.security_patch:$AVB_SECURITY_PATCH"
+fi
 
 img2simg "$RAW" out/vendor.img
 
 echo
 echo "=== built ==="
 ls -l "$RAW" out/vendor.img
-avbtool info_image --image "$RAW" | grep -E "Root Digest|Image Size"
+if [ "${STOCK_FOOTER:-0}" = 1 ]; then
+    avbtool info_image --image "$RAW" | grep -E "Root Digest|Image Size"
+else
+    echo "no AVB footer"
+fi
