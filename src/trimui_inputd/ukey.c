@@ -170,7 +170,19 @@ int trimui_close_xpad(int index)
     return 0;
 }
 
+/* GammaOS: the pad thread and the function switch thread both report on the
+ * same uinput device; keep each event and its SYN_REPORT together. */
+static pthread_mutex_t s_report_lock = PTHREAD_MUTEX_INITIALIZER;
+static void trimui_report_event_locked(int uinput_fd, unsigned int type, unsigned int keycode, unsigned int value);
+
 void trimui_report_event(int uinput_fd, unsigned int type, unsigned int keycode, unsigned int value)
+{
+	pthread_mutex_lock(&s_report_lock);
+	trimui_report_event_locked(uinput_fd, type, keycode, value);
+	pthread_mutex_unlock(&s_report_lock);
+}
+
+static void trimui_report_event_locked(int uinput_fd, unsigned int type, unsigned int keycode, unsigned int value)
 {
 	struct input_event key_event;
 	int ret;

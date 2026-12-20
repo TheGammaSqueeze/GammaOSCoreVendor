@@ -365,6 +365,8 @@ persist.gammaos.rotate.down_action=clock
 persist.gammaos.rotate.enabled=1
 persist.gammaos.rotate.key_code=1
 persist.gammaos.rotate.key_type=5
+# the function switch opens the PSP clock in the home (as the TrimUI Brick)
+persist.gammaos.nano.pspclock=1
 
 # GammaOS: quick settings (as the TrimUI Brick)
 persist.gammaos.qs.override_default_tiles=1
@@ -374,16 +376,7 @@ persist.gammaos.qs.override_default_tiles_2=analogdeadzone,analogcalibration,ana
 persist.gammaos.qs.override_default_tiles_3=retroarchmenubuttonoverride,mappingeditor
 persist.gammaos.qs.blacklist_0=dcdimmingemulation,launchguard,dualstack,gammasecondarydisplay
 persist.gammaos.qs.blacklist_1=gammadualfocus,gammasplitbrightness,globalbfi,gammarefresh
-persist.gammaos.qs.blacklist_2=477v,usbcontrollerswitch
-
-# GammaOS: fan (init.gammaos_fan.rc). Modes auto/cool/max/off; the two speeds
-# and the Auto temperatures are user settings with these defaults.
-persist.gammaos.fan_mode=auto
-persist.gammaos.fan_cool_pct=25
-persist.gammaos.fan_max_pct=100
-persist.gammaos.fan_auto_cool_temp=68
-persist.gammaos.fan_auto_max_temp=85
-persist.gammaos.nano.cc.fantile=1
+persist.gammaos.qs.blacklist_2=477v,usbcontrollerswitch,fan
 
 # GammaOS: clock policies (init.gammaos_power.rc): max, stock, powersave
 persist.gammaos.performance_mode=stock
@@ -399,6 +392,9 @@ persist.gammaos.nano.primary_display=130
 persist.gammaos.nano.cc.keycode=316
 persist.gammaos.nano.cc.touchdev=fts_ts
 persist.gammaos.nano.ps3xmb=1
+# home theme: 0 = the GammaOS XMB (unset would be 5, the plain GammaOS theme)
+persist.gammaos.nano.ndstheme=0
+persist.gammaos.nano.minima=0
 persist.gammaos.nano.ps3xmb.controlcenter=1
 persist.gammaos.nano.xmb_mode=1
 persist.gammaos.nano.retroarch_nano=1
@@ -406,3 +402,16 @@ persist.gammaos.nano.drastic_nano=1
 # big cluster (Cortex-A78, cpus 4-7) for the home and the emulators
 persist.gammaos.nano.cpu_mask=f0
 persist.gammaos.drastic_nano.cpu_mask=f0
+
+# GammaOS: home defaults as the TrimUI Brick (12-hour clock, in-game overlay,
+# Wi-Fi, drastic-nano QR layout, boot animation, drastic-nano screen layout).
+# Not ultra_low_power_saving_mode: the Brick implements it with its own sleep
+# scripts, not ported to this console yet.
+persist.gammaos.nano.clock12=1
+persist.gammaos.nano.overlay=1
+persist.gammaos.nano.wifi=1
+persist.gammaos.nano.drastic_qr_layout=1
+persist.bootanim.skip_nano=0
+persist.gammaos.drastic_nano.layout_preset=2
+persist.gammaos.drastic_nano.orientation=auto
+persist.gammaos.drastic_nano.pip_alpha=60

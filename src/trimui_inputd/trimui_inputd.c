@@ -1239,8 +1239,54 @@ static void trimui_test_rgb_led()
 }
 #endif
 
+/* GammaOS: the function switch. On the Brick Pro U it is not in the MCU
+ * report (bit 23 stays 0); the touch driver exposes it as
+ * /sys/class/fn_key/fn_key_gpio/fn ("fn_key=0" / "fn_key=1"). Report it the
+ * way the TrimUI Brick's GammaOS daemon reports its slider: EV_SW
+ * SW_TABLET_MODE with the raw level, the current position at start, then
+ * every change. The GammaOS gamepad service passes it on and the home and
+ * the framework act on it (persist.gammaos.rotate.key_type=5, key_code=1).
+ * There is no event for it, so it is read ten times a second; one read is a
+ * GPIO level, a few microseconds. */
+#define TRIMUI_FN_SWITCH_NODE "/sys/class/fn_key/fn_key_gpio/fn"
+
+static int trimui_read_fn_switch(int fd)
+{
+    char buf[32];
+    ssize_t n = pread(fd, buf, sizeof(buf) - 1, 0);
+    if (n <= 0) return -1;
+    buf[n] = '\0';
+    for (ssize_t i = n - 1; i >= 0; i--)
+    {
+        if (buf[i] == '0' || buf[i] == '1') return buf[i] - '0';
+    }
+    return -1;
+}
+
+static void * trimui_fn_switch_thread(void *arg)
+{
+    (void)arg;
+    int fd = open(TRIMUI_FN_SWITCH_NODE, O_RDONLY | O_CLOEXEC);
+    if (fd < 0) return NULL;
+    int last = -1;
+    while (1)
+    {
+        int v = trimui_read_fn_switch(fd);
+        if (v >= 0 && v != last)
+        {
+            trimui_vsw(0, SW_TABLET_MODE, v);
+            last = v;
+        }
+        usleep(100 * 1000);
+    }
+    return NULL;
+}
+
+static pthread_t s_ntid_fn;
+
 static void trimui_start_pad_thread()
 {
+    pthread_create(&s_ntid_fn, NULL, trimui_fn_switch_thread, NULL);
     pthread_create(&s_ntid_left, NULL, trimui_poll_thread_left, NULL);
     //pthread_create(&s_ntid_right, NULL, trimui_poll_thread_right, NULL);
 }
