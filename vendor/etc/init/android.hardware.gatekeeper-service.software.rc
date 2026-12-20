@@ -1,0 +1,5 @@
+service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper-service.software
+    interface aidl android.hardware.gatekeeper.IGatekeeper/default
+    class early_hal
+    user system
+    group system

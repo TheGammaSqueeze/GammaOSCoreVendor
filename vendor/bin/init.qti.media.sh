@@ -2,7 +2,7 @@
 #==============================================================================
 #       init.qti.media.sh
 #
-# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# Copyright (c) 2020-2022, Qualcomm Technologies, Inc.
 # All Rights Reserved.
 # Confidential and Proprietary - Qualcomm Technologies, Inc.
 #
@@ -44,76 +44,43 @@ fi
 
 target=`getprop ro.board.platform`
 case "$target" in
-    "neo")
-        setprop vendor.mm.target.enable.qcom_parser 1040463
-        setprop vendor.netflix.bsp_rev ""
-        case "$soc_hwid" in
-            579)
-                setprop vendor.media.target_variant "_neo_v2"
-                ;;
-            *)
-                setprop vendor.media.target_variant "_neo_v1"
-                ;;
-        esac
+    "anorak")
+        setprop vendor.mm.target.enable.qcom_parser 0
+        setprop vendor.media.target_variant "_anorak"
         ;;
-    "parrot")
-        setprop vendor.mm.target.enable.qcom_parser 1040463
+    "kalama")
+        setprop vendor.mm.target.enable.qcom_parser 0
+        setprop vendor.media.target_variant "_kalama"
+        ;;
+    "pineapple")
+        setprop vendor.mm.target.enable.qcom_parser 0
         case "$soc_hwid" in
-            568|602|581|582|653|654)
-                setprop vendor.media.target_variant "_ravelin"
-#                if [ $build_codename -le "14" ]; then
-                    setprop vendor.netflix.bsp_rev "Q4450-37037-1"
-#                fi
+            614|632|642|643|700)
+                setprop vendor.media.target_variant "_cliffs_v0"
+                if [ $build_codename -le "14" ]; then
+                    setprop vendor.netflix.bsp_rev "Q8635-38577-1"
+                fi
+                sku_ver=`cat /sys/devices/platform/soc/aa00000.qcom,vidc/sku_version` 2> /dev/null
+                if [ $sku_ver -eq 1 ]; then
+                    setprop vendor.media.target_variant "_cliffs_v1"
+                fi
                 ;;
             *)
-                setprop vendor.media.target_variant "_parrot_v2"
-                sku_ver=`cat /sys/devices/platform/soc/aa00000.qcom,vidc/sku_version` 2> /dev/null
-                if [ $sku_ver -eq 0 ]; then
-                    setprop vendor.media.target_variant "_parrot_v0"
-                elif [ $sku_ver -eq 1 ]; then
-                    setprop vendor.media.target_variant "_parrot_v1"
+                setprop vendor.media.target_variant "_pineapple"
+                if [ $build_codename -le "14" ]; then
+                    setprop vendor.netflix.bsp_rev "Q8650-37577-1"
                 fi
-
-#                if [ $build_codename -le "14" ]; then
-                    setprop vendor.netflix.bsp_rev "Q6450-36256-1"
-#                fi
                 ;;
         esac
         ;;
     "taro")
-        setprop vendor.mm.target.enable.qcom_parser 1040463
+        setprop vendor.mm.target.enable.qcom_parser 1040479
         case "$soc_hwid" in
-            506|547|564)
-                setprop vendor.media.target_variant "_diwali_v2"
-                setprop vendor.netflix.bsp_rev ""
-                sku_ver=`cat /sys/devices/platform/soc/aa00000.qcom,vidc/sku_version` 2> /dev/null
-                if [ $sku_ver -eq 0 ]; then
-                    setprop vendor.media.target_variant "_diwali_v0"
-                elif [ $sku_ver -eq 1 ]; then
-                    setprop vendor.media.target_variant "_diwali_v1"
-                fi
-
-                if [ $build_codename -le "14" ]; then
-                    setprop vendor.netflix.bsp_rev "Q7450-35705-1"
-                fi
-                ;;
-            591)
-                setprop vendor.media.target_variant "_ukee"
-                if [ $build_codename -le "14" ]; then
-                    setprop vendor.netflix.bsp_rev "Q8450-34634-1"
-                fi
-                ;;
             530|531|540)
                 setprop vendor.media.target_variant "_cape"
-                if [ $build_codename -le "14" ]; then
-                    setprop vendor.netflix.bsp_rev "Q8450-34634-1"
-                fi
                 ;;
             *)
                 setprop vendor.media.target_variant "_taro"
-                if [ $build_codename -le "14" ]; then
-                    setprop vendor.netflix.bsp_rev "Q8450-34634-1"
-                fi
                 ;;
         esac
         ;;
@@ -135,36 +102,54 @@ case "$target" in
                 ;;
         esac
         ;;
-    "bengal")
-        setprop vendor.mm.target.enable.qcom_parser 0
-        case "$soc_hwid" in
-            586)
-                setprop vendor.media.target_variant "_khaje_iot"
-                ;;
-            518|561|585)
-                setprop vendor.media.target_variant "_khaje_v0"
-                if [ $build_codename -le "14" ]; then
-                    setprop vendor.netflix.bsp_rev "Q6115-31409-1"
-                fi
-                ;;
-            417|444)
-                setprop vendor.media.target_variant "_bengal_v1"
-                if [ $build_codename -le "14" ]; then
-                    setprop vendor.netflix.bsp_rev "Q6115-31409-1"
-                fi
-                ;;
-            441|473|474)
-               setprop vendor.media.target_variant "_scuba_v1"
-               ;;
-        esac
-        ;;
     "holi")
         setprop vendor.media.target_variant "_holi"
         ;;
     "msmnile")
         setprop vendor.media.target_variant "_msmnile"
         ;;
-    "monaco")
-        setprop vendor.media.target_variant "_monaco"
+    "volcano")
+        setprop vendor.mm.target.enable.qcom_parser 0
+        case "$soc_hwid" in
+            636|640|641|712)
+                if [ $build_codename -le "14" ]; then
+                    setprop vendor.netflix.bsp_rev "Q7635-39449-1"
+                fi
+                setprop vendor.media.target_variant "_volcano_v0"
+                sku_ver=`cat /sys/devices/platform/soc/aa00000.qcom,vidc/sku_version` 2> /dev/null
+                if [ $sku_ver -eq 1 ]; then
+                    setprop vendor.media.target_variant "_volcano_v1"
+                fi
+                ;;
+            657|658)
+                if [ $build_codename -le "14" ]; then
+                    setprop vendor.netflix.bsp_rev "Q7635-39449-1"
+                fi
+                setprop vendor.media.target_variant "_volcano_v0"
+                sku_ver=`cat /sys/devices/platform/soc/aa00000.qcom,vidc/sku_version` 2> /dev/null
+                if [ $sku_ver -eq 1 ] || [ $sku_ver -eq 3 ]; then
+                    setprop vendor.media.target_variant "_volcano_v1"
+                elif [ $sku_ver -eq 2 ]; then
+                    setprop vendor.media.target_variant "_volcano_v2"
+                elif [ $sku_ver -eq 4 ]; then
+                    setprop vendor.media.target_variant "_volcano_v3"
+                fi
+                egl_vendor=`getprop ro.hardware.egl`
+                if [[ "$egl_vendor" != "adreno" ]]; then
+                    soc_subset_parts=0
+                    if [ -f /sys/devices/soc0/subset_parts ]; then
+                        soc_subset_parts=`cat /sys/devices/soc0/subset_parts` 2> /dev/null
+                    fi
+
+                    #GPU - bit 1
+                    gpu_mask=0x00000002
+                    is_no_gpu=$(( gpu_mask&soc_subset_parts ))
+
+                    if [ $is_no_gpu -eq 2 ]; then
+                        setprop vendor.media.target_variant "_volcano_qv0"
+                    fi
+                fi
+                ;;
+        esac
         ;;
 esac

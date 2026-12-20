@@ -26,10 +26,9 @@
 # OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
 # IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-#
 
 # Changes from Qualcomm Innovation Center are provided under the following license:
-# Copyright (c) 2022-2024 Qualcomm Innovation Center, Inc. All rights reserved.
+# Copyright (c) 2023-2024 Qualcomm Innovation Center, Inc. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 #
 
@@ -51,16 +50,15 @@ target=`getprop ro.board.platform`
 #
 # Override USB default composition
 #
-# If USB persist config not set, set default configuration
-if [ "$(getprop persist.vendor.usb.config)" == "" -a "$(getprop ro.build.type)" != "user" ]; then
+if [ "$(getprop ro.build.type)" != "user" ]; then
+  # If USB persist config not set, set default configuration
+  if [ "$(getprop persist.vendor.usb.config)" == "" ]; then
     if [ "$esoc_name" != "" ]; then
 	  setprop persist.vendor.usb.config diag,diag_mdm,qdss,qdss_mdm,serial_cdev,dpl,rmnet,adb
     else
 	  case "$(getprop ro.baseband)" in
 	      "apq")
-		if [ "$target" == "anorak" ] && [ -f "/vendor/bin/hw/sxrservice" ]; then
-			setprop persist.vendor.usb.config diag,qdss,qxr,adb
-		elif [ "$target" == "neo" ] || [ "$target" == "anorak" ]; then
+		if [ "$target" == "niobe" ] || [ "$target" == "seraph" ] || [ "$target" == "anorak61" ] || [ "$target" == "neo61" ]; then
 			setprop persist.vendor.usb.config diag,qdss,adb
 		else
 			setprop persist.vendor.usb.config diag,adb
@@ -108,11 +106,18 @@ if [ "$(getprop persist.vendor.usb.config)" == "" -a "$(getprop ro.build.type)" 
 	              "msm8998" | "sdm660" | "apq8098_latv")
 		          setprop persist.vendor.usb.config diag,serial_cdev,rmnet,adb
 		      ;;
+	              "monaco")
+		          setprop persist.vendor.usb.config diag,qdss,rmnet,adb
+		      ;;
 	              "sdm845" | "sdm710")
 		          setprop persist.vendor.usb.config diag,serial_cdev,rmnet,dpl,adb
 		      ;;
-	              "msmnile" | "sm6150" | "trinket" | "lito" | "atoll" | "bengal" | "lahaina" | "holi" | "taro" | "parrot" | "ravelin")
+	              "msmnile" | "sm6150" | "trinket" | "lito" | "atoll" | "bengal" | "lahaina" | "holi" | \
+				  "taro" | "kalama" | "pineapple" | "blair" | "pitti" | "volcano")
 			  setprop persist.vendor.usb.config diag,serial_cdev,rmnet,dpl,qdss,adb
+		      ;;
+		      "gen4")
+			  setprop persist.vendor.usb.config adb
 		      ;;
 	              *)
 		          setprop persist.vendor.usb.config diag,adb
@@ -125,6 +130,12 @@ if [ "$(getprop persist.vendor.usb.config)" == "" -a "$(getprop ro.build.type)" 
 	      ;;
 	  esac
       fi
+  fi
+else # for user build let persist.sys.usb.config dictate the default composition
+    # Keep SN-mode composition if factory SN switch is on
+    if [ "$(getprop persist.sys.usb.sn_mode)" != "1" ]; then
+        setprop persist.vendor.usb.config ""
+    fi
 fi
 
 # This check is needed for GKI 1.0 targets where QDSS is not available
@@ -149,15 +160,21 @@ esac
 
 # check configfs is mounted or not
 if [ -d /config/usb_gadget ]; then
-	# Chip-serial is used for unique MSM identification in Product string
-	msm_serial=`cat /sys/devices/soc0/serial_number`;
-	# If MSM serial number is not available, then keep it blank instead of 0x00000000
-	if [ "$msm_serial" != "" ]; then
-		msm_serial_hex=`printf %08X $msm_serial`
+	machine_type=`cat /sys/devices/soc0/machine`
+
+	# Chip ID & serial are used for unique MSM identification in Product String
+	# If not present, then omit them instead of using 0x00000000
+	msm_chipid=`cat /sys/devices/soc0/nproduct_id`;
+	if [ "$msm_chipid" != "" ]; then
+		msm_chipid_hex=`printf _CID:%04X $msm_chipid`
 	fi
 
-	machine_type=`cat /sys/devices/soc0/machine`
-	setprop vendor.usb.product_string "$machine_type-$soc_hwplatform _SN:$msm_serial_hex"
+	msm_serial=`cat /sys/devices/soc0/serial_number`;
+	if [ "$msm_serial" != "" ]; then
+		msm_serial_hex=`printf _SN:%08X $msm_serial`
+	fi
+
+	setprop vendor.usb.product_string "$machine_type-$soc_hwplatform$msm_chipid_hex$msm_serial_hex"
 
 	# ADB requires valid iSerialNumber; if ro.serialno is missing, use dummy
 	serialnumber=`cat /config/usb_gadget/g1/strings/0x409/serialnumber 2> /dev/null`
@@ -190,27 +207,3 @@ esac
 if [ -d /config/usb_gadget/g1/functions/uvc.0 ]; then
 	setprop vendor.usb.uvc.function.init 1
 fi
-
-# enable ncm
-case "$target" in
-"neo" | "anorak")
-	if [ -d /config/usb_gadget/g1/functions/ncm.gs6 ]; then
-		cd /config/usb_gadget/g1/functions/ncm.gs6
-
-		echo WINNCM > os_desc/interface.ncm/compatible_id
-	fi
-    ;;
-esac
-
-#Configure class, subclass, protocol for RNDIS SW path to be detected by Windows
-case "$target" in
-"anorak")
-	if [ -d /config/usb_gadget/g1/functions/rndis.rndis ]; then
-		cd /config/usb_gadget/g1/functions/rndis.rndis
-
-		echo ef > class
-		echo 4 > subclass
-		echo 1 > protocol
-	fi
-    ;;
-esac

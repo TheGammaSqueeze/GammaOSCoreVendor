@@ -1,3 +1,9 @@
+#
+# Copyright (c) 2022 Qualcomm Technologies, Inc.
+# All Rights Reserved.
+# Confidential and Proprietary - Qualcomm Technologies, Inc.
+#
+
 
 on early-boot
     start vendor.diag-router
@@ -7,5 +13,4 @@ service vendor.diag-router /vendor/bin/diag-router
     user system
     group system
     capabilities KILL
-    disabled
 

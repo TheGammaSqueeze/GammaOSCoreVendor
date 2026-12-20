@@ -1,8 +1,8 @@
 {
   "config": {
     "hw_platform": [
-      "MTP", "Dragon", "Surf", "QRD" ],
-    "soc_id": ["300", "301","591"]
+      "MTP", "Dragon", "Surf", "QRD", "RCM" ],
+    "soc_id": ["300", "301"]
   },
   "sns_wrist_pedo": {
     "owner": "sns_wrist_pedo",

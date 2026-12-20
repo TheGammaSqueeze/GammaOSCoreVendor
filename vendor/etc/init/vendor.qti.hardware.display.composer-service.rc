@@ -1,21 +1,15 @@
 service vendor.qti.hardware.display.composer /vendor/bin/hw/vendor.qti.hardware.display.composer-service
-    # GammaOS: early_hal (late-fs) instead of hal (on boot, about 2 s later),
-    # ready for SurfaceFlinger, which still starts at boot from the composer's
-    # running trigger (sf_wait_for_composer): the nano home renders the first
-    # frames through DRM and does not need it sooner. On this board
-    # /dev/dri/card0 exists well before late-fs (on the RP Duo Lite it did
-    # not, so there the composer stays in hal).
-    class early_hal animation
+    class hal animation
     user system
     group graphics drmrpc
     # GammaOS: libgammaos_drmmaster takes DRM master transiently around each
     # mode-setting ioctl, so the composer presents again after the nano home or
-    # drastic-nano hand the panel back (the stock composer never calls
-    # SET_MASTER: apps launched from the DRM home stayed black). SET_MASTER on
-    # a file that was never master needs CAP_SYS_ADMIN. Same as the RP Duo Lite.
+    # an emulator drawing through DRM hand the panel back (the stock composer
+    # never calls SET_MASTER: apps launched from the DRM home stayed black).
+    # SET_MASTER on a file that was never master needs CAP_SYS_ADMIN. Same as
+    # the RP Duo Lite and the TrimUI Brick Pro U.
     setenv LD_PRELOAD /vendor/lib64/libgammaos_drmmaster.so
     capabilities SYS_NICE SYS_ADMIN
     onrestart restart surfaceflinger
-    onrestart restart feature_enabler_client
     socket pps stream 0660 system system
     writepid /dev/cpuset/system-background/tasks

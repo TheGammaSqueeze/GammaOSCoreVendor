@@ -1,5 +1,5 @@
 #=============================================================================
-# Copyright (c) 2021-2023 Qualcomm Technologies, Inc.
+# Copyright (c) 2022-2025 Qualcomm Technologies, Inc.
 # All Rights Reserved.
 # Confidential and Proprietary - Qualcomm Technologies, Inc.
 #
@@ -35,14 +35,11 @@ if [ -f /sys/devices/soc0/soc_id ]; then
 fi
 
 case "$platformid" in
-	"537"| "583" | "613")
-		/vendor/bin/sh /vendor/bin/init.qti.kernel.early_debug-parrot.sh
+    "557"|"577"|"614"|"632"|"642"|"643"|"645"|"646"|"682"|"696"|"700"|"702")
+		/vendor/bin/sh /vendor/bin/init.qti.kernel.early_debug-pineapple.sh
 		;;
-	"568" | "602" | "581" | "582")
-		/vendor/bin/sh /vendor/bin/init.qti.kernel.early_debug-parrot.sh
-                ;;
+
 	*)
-		echo "***WARNING***: Invalid SoC ID\n\t No postboot settings applied!!\n"
+		echo "***WARNING***: Invalid SoC ID\n\t Not running early debug scripts!!\n"
 		;;
 esac
-

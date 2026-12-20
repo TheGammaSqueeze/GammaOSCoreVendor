@@ -1,5 +1,5 @@
 #=============================================================================
-# Copyright (c) 2020-2022 Qualcomm Technologies, Inc.
+# Copyright (c) 2020-2025 Qualcomm Technologies, Inc.
 # All Rights Reserved.
 # Confidential and Proprietary - Qualcomm Technologies, Inc.
 #
@@ -35,14 +35,13 @@ if [ -f /sys/devices/soc0/soc_id ]; then
 fi
 
 case "$platformid" in
-	"537" | "583" | "613"| "663")
-		/vendor/bin/sh /vendor/bin/init.qti.kernel.debug-parrot.sh
-		;;
-	"568" | "602" | "581" | "582")
-		/vendor/bin/sh /vendor/bin/init.qti.kernel.debug-ravelin.sh
-		;;
-	*)
-		echo "***WARNING***: Invalid SoC ID\n\t No postboot settings applied!!\n"
-		;;
+    "557"|"577"|"645"|"646"|"682"|"696"|"702")
+	/vendor/bin/sh /vendor/bin/init.qti.kernel.debug-pineapple.sh
+	;;
+    "614"|"632"|"642"|"643"|"700")
+	/vendor/bin/sh /vendor/bin/init.qti.kernel.debug-cliffs.sh
+	;;
+     *)
+	echo "***WARNING***: Invalid chip family\n\t skipping debug script!!\n"
+	;;
 esac
-

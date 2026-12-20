@@ -1,5 +1,5 @@
 <!--
-Copyright (c) 2020-2021 Qualcomm Technologies, Inc.
+Copyright (c) 2020-2022 Qualcomm Technologies, Inc.
 All Rights Reserved.
 Confidential and Proprietary - Qualcomm Technologies, Inc.
 -->
@@ -8,7 +8,7 @@ Confidential and Proprietary - Qualcomm Technologies, Inc.
     <hal format="hidl">
         <name>vendor.qti.hardware.limits</name>
         <transport>hwbinder</transport>
-        <version>1.1</version>
+        <version>1.2</version>
         <interface>
             <name>ILimits</name>
             <instance>default</instance>

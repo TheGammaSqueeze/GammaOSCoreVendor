@@ -1,5 +1,5 @@
 #=============================================================================
-# Copyright (c) 2019-2021 Qualcomm Technologies, Inc.
+# Copyright (c) 2019-2023 Qualcomm Technologies, Inc.
 # All Rights Reserved.
 # Confidential and Proprietary - Qualcomm Technologies, Inc.
 #
@@ -31,8 +31,17 @@
 #=============================================================================
 import /vendor/etc/init/hw/init.qti.kernel.test.rc
 
-on early-init
+on early-init && property:ro.vendor.qti.load_dlkm.service=native
+    start load_dlkm
+
+on early-init && property:ro.vendor.qti.load_dlkm.service=""
+    exec_start gki.modprobe
     start vendor.modprobe
+
+on early-init
+    # Set the console loglevel to < KERN_WARN
+    # Set the default message loglevel to KERN_INFO
+    write /proc/sys/kernel/printk "4 6 1 7"
 
     # Mount tracefs in /sys/kernel/tracing as CONFIG_DEBUG_FS might be
     # disabled and /sys/kernel/debug/tracing might not be available
@@ -47,6 +56,10 @@ on early-init
     write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
 
 on init
+    start vendor-early_eth
+    start memory-early-boot
+
+on post-fs
     wait_for_prop vendor.all.modules.ready 1
 
     # Create cgroup mount point for memory
@@ -63,23 +76,29 @@ on init
     write /dev/cpuctl/foreground/cpu.uclamp.colocate 0
     write /dev/cpuctl/top-app/cpu.uclamp.colocate 1
 
-on post-fs
     # set aggressive read ahead for dm-0 and dm-1 during boot up
     write /sys/block/dm-0/queue/read_ahead_kb 2048
     write /sys/block/dm-1/queue/read_ahead_kb 2048
     write /sys/block/dm-2/queue/read_ahead_kb 2048
 
+# vendor.charge_separation=1 stops battery charging (FCC 0) and leaves USB input up.
+# vendor.charge_separation=0 restores FCC. The node is not persistent across reboot.
+# System init copies sys.charge_separation onto this property. Vendor init cannot
+# act on sys.* triggers.
+on property:vendor.charge_separation=1
+    exec_background u:r:vendor_qti_init_shell_bg:s0 -- /vendor/bin/init.qti.write.sh /sys/class/qcom-battery/usb_charge_now 0
+
+on property:vendor.charge_separation=0
+    exec_background u:r:vendor_qti_init_shell_bg:s0 -- /vendor/bin/init.qti.write.sh /sys/class/qcom-battery/usb_charge_now 1
+
 on early-boot
     # Allow subsystem (modem etc) debugging
+    start vendor.pd_mapper
     exec_background u:r:vendor_qti_init_shell_bg:s0 -- /vendor/bin/init.qti.write.sh /sys/kernel/boot_adsp/boot 1
     exec_background u:r:vendor_qti_init_shell_bg:s0 -- /vendor/bin/init.qti.write.sh /sys/kernel/boot_cdsp/boot 1
     exec_background u:r:vendor_qti_init_shell_bg:s0 -- /vendor/bin/init.qti.write.sh /sys/devices/virtual/cvp/cvp/boot 1
 
 on boot
-    # Set the console loglevel to < KERN_WARN
-    # Set the default message loglevel to KERN_INFO
-    write /proc/sys/kernel/printk "4 6 1 7"
-
     # Allow access to dload sysfs node
     chown root system /sys/kernel/dload/emmc_dload
     chmod 0660 /sys/kernel/dload/emmc_dload
@@ -88,27 +107,11 @@ on boot
     chown root system /sys/kernel/dload/dload_mode
     chmod 0660 /sys/kernel/dload/dload_mode
 
-    # set the io-scheduler to bfq on all mq support devices
-    write /sys/block/sda/queue/scheduler bfq
-    write /sys/block/sdb/queue/scheduler bfq
-    write /sys/block/sdc/queue/scheduler bfq
-    write /sys/block/sdd/queue/scheduler bfq
-    write /sys/block/sde/queue/scheduler bfq
-    write /sys/block/sdf/queue/scheduler bfq
-    write /sys/block/sdg/queue/scheduler bfq
-    write /sys/block/sdh/queue/scheduler bfq
+    # set the io-scheduler to bfq on all eMMC and SD devices
     write /sys/class/block/mmcblk0/queue/scheduler bfq
     write /sys/class/block/mmcblk1/queue/scheduler bfq
 
     # update io-scheduler tunables
-    write /sys/block/sda/queue/iosched/slice_idle 0
-    write /sys/block/sdb/queue/iosched/slice_idle 0
-    write /sys/block/sdc/queue/iosched/slice_idle 0
-    write /sys/block/sdd/queue/iosched/slice_idle 0
-    write /sys/block/sde/queue/iosched/slice_idle 0
-    write /sys/block/sdf/queue/iosched/slice_idle 0
-    write /sys/block/sdg/queue/iosched/slice_idle 0
-    write /sys/block/sdh/queue/iosched/slice_idle 0
     write /sys/class/block/mmcblk0/queue/iosched/slice_idle 0
     write /sys/class/block/mmcblk1/queue/iosched/slice_idle 0
 
@@ -118,6 +121,7 @@ on boot
 on post-fs-data
     # Create directory used for dump collection
     mkdir /data/vendor/ssrdump 0770 root system
+    mkdir /data/vendor/swap 0700 root root
 
 on property:persist.sys.ssr.enable_debug=*
     write /sys/module/subsys_pil_tz/parameters/enable_debug ${persist.sys.ssr.enable_debug}
@@ -143,6 +147,9 @@ on property:persist.vendor.sys.rawdump_copy=1
 on property:persist.vendor.sys.rawdump_copy=0
     write /sys/kernel/dload/emmc_dload 0
 
+on property:vendor.memory.min_free_kbytes=*
+    write /proc/sys/vm/min_free_kbytes ${vendor.memory.min_free_kbytes}
+
 service kernel-boot /vendor/bin/sh /vendor/bin/init.qti.kernel.sh
     class core
     user root
@@ -157,6 +164,31 @@ service kernel-post-boot /vendor/bin/sh /vendor/bin/init.kernel.post_boot.sh
     disabled
     oneshot
 
+service memory-post-boot /vendor/bin/sh /vendor/bin/init.kernel.post_boot-memory.sh
+    class core
+    user root
+    group root
+    disabled
+    oneshot
+
+service memory-early-boot /vendor/bin/sh /vendor/bin/init.kernel.early_boot-memory.sh
+    class core
+    user root
+    group root
+    disabled
+    oneshot
+
+service vendor.vm-swap /vendor/bin/sh /vendor/bin/init.vm_swap.sh ${persist.sys.vmenable}
+    class core
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:vendor_qti_init_shell:s0
+
+on property:persist.sys.vmenable=*
+    start vendor.vm-swap
+
 on property:sys.boot_completed=1
     write /dev/kmsg "Boot completed "
     #Reset read ahead for dm-0, dm-1 and dm-2 to 512kb
@@ -166,6 +198,11 @@ on property:sys.boot_completed=1
     write /proc/sys/vm/page-cluster 0
     start kernel-boot
     start kernel-post-boot
+    start memory-post-boot
+    start vendor.vm-swap
+
+on property:vendor.pasr.enabled=false
+    stop pasr-hal
 
 on charger
     start kernel-post-boot
@@ -176,6 +213,15 @@ service vendor.msm_irqbalance /vendor/bin/msm_irqbalance -f /system/vendor/etc/m
     group root
     disabled
 
+service gki.modprobe /vendor/bin/system_dlkm_modprobe.sh
+    class main
+    user root
+    group root system
+    disabled
+    stdio_to_kmsg
+    seclabel u:r:vendor_modprobe:s0
+    oneshot
+
 service vendor.modprobe /vendor/bin/vendor_modprobe.sh
     class main
     user root
@@ -184,3 +230,20 @@ service vendor.modprobe /vendor/bin/vendor_modprobe.sh
     stdio_to_kmsg
     seclabel u:r:vendor_modprobe:s0
     oneshot
+
+service load_dlkm /vendor/bin/load_dlkm
+    class main
+    user root
+    group root system
+    disabled
+    stdio_to_kmsg
+    seclabel u:r:vendor_modprobe:s0
+    oneshot
+
+service vendor-early_eth /vendor/bin/sh /vendor/bin/early_eth.sh
+    user net_admin
+    group system inet net_admin
+    capabilities NET_ADMIN
+    disabled
+    oneshot
+    timeout_period 2

@@ -1,7 +1,64 @@
+on late-init
+    chown system system /sys/class/qcom-haptics/primitive_duration
+    chmod 0600 /sys/class/qcom-haptics/primitive_duration
+
 service vendor.qti.vibrator /vendor/bin/hw/vendor.qti.hardware.vibrator.service
     class hal
     user system
     group system input
 
-on late-init
-    write /sys/class/leds/vibrator/trigger "transient"
+# Do not set aw_vibrator activate/duration/state as transient (would remove driver nodes).
+# haptic.ko may load after HAL: fix sysfs perms on boot_completed and restart HAL.
+# gain is set only when persist.vendor.vibrator.level changes, not on every on().
+service vendor.haptic-f0-restore /vendor/bin/sh /vendor/bin/init.haptic_f0_restore.sh
+    class late_start
+    user root
+    group root system
+    oneshot
+    disabled
+    seclabel u:r:vendor_qti_init_shell:s0
+
+on post-fs
+    mkdir /mnt/vendor/persist/haptic 0770 system system
+    restorecon /mnt/vendor/persist/haptic
+
+on property:sys.boot_completed=1
+    write /sys/class/leds/aw_vibrator/trigger "none"
+    chown system system /sys/class/leds/aw_vibrator/activate
+    chown system system /sys/class/leds/aw_vibrator/duration
+    chown system system /sys/class/leds/aw_vibrator/state
+    chown system system /sys/class/leds/aw_vibrator/gain
+    chown system system /sys/class/leds/aw_vibrator/cali
+    chown system system /sys/class/leds/aw_vibrator/f0
+    chown system system /sys/class/leds/aw_vibrator/f0_save
+    chown system system /sys/class/leds/aw_vibrator/auto_boost
+    chown system system /sys/class/leds/aw_vibrator/lra_resistance
+    chown system system /sys/class/leds/aw_vibrator/index
+    chmod 0664 /sys/class/leds/aw_vibrator/activate
+    chmod 0664 /sys/class/leds/aw_vibrator/duration
+    chmod 0664 /sys/class/leds/aw_vibrator/state
+    chmod 0664 /sys/class/leds/aw_vibrator/gain
+    chmod 0664 /sys/class/leds/aw_vibrator/cali
+    chmod 0664 /sys/class/leds/aw_vibrator/f0_save
+    chmod 0664 /sys/class/leds/aw_vibrator/auto_boost
+    chmod 0664 /sys/class/leds/aw_vibrator/index
+    chmod 0444 /sys/class/leds/aw_vibrator/f0
+    chmod 0444 /sys/class/leds/aw_vibrator/lra_resistance
+    mkdir /mnt/vendor/persist/haptic 0770 system system
+    chown system system /mnt/vendor/persist/haptic
+    restorecon /mnt/vendor/persist/haptic
+    restart vendor.qti.vibrator
+    start vendor.haptic-f0-restore
+
+# persist.vendor.vibrator.level -> gain (decimal): 0=0x00,1=0x20,2=0x50,3=0x80
+on property:persist.vendor.vibrator.level=0
+    write /sys/class/leds/aw_vibrator/gain 0
+
+on property:persist.vendor.vibrator.level=1
+    write /sys/class/leds/aw_vibrator/gain 32
+
+on property:persist.vendor.vibrator.level=2
+    write /sys/class/leds/aw_vibrator/gain 80
+
+on property:persist.vendor.vibrator.level=3
+    write /sys/class/leds/aw_vibrator/gain 128

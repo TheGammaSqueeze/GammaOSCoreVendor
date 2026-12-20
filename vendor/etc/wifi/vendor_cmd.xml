@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-# Copyright (c) 2020-2021, The Linux Foundation. All rights reserved.
+# Copyright (c) 2020, The Linux Foundation. All rights reserved.
 
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions are
@@ -26,6 +26,10 @@
 # WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
 # OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
 # IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# Changes from Qualcomm Innovation Center are provided under the following license:
+# Copyright (c) 2021-2022 Qualcomm Innovation Center, Inc. All rights reserved.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
 -->
 
 <WCN_VenTool>
@@ -388,6 +392,19 @@
 		<Attribute name="CONFIG_TX_STBC" ID="68" TYPE="u8"/>
 		<Attribute name="CONFIG_RX_STBC" ID="69" TYPE="u8"/>
 		<Attribute name="CONFIG_NSS" ID="70" TYPE="u8"/>
+		<Attribute name="CONFIG_OPTIMIZED_POWER_MANAGEMENT" ID="71" TYPE="u8"/>
+		<Attribute name="CONFIG_UDP_QOS_UPGRADE" ID="72" TYPE="u8"/>
+		<Attribute name="CONFIG_NUM_TX_CHAINS" ID="73" TYPE="u8"/>
+		<Attribute name="CONFIG_NUM_RX_CHAINS" ID="74" TYPE="u8"/>
+		<Attribute name="CONFIG_ANI_SETTING" ID="75" TYPE="u8"/>
+		<Attribute name="CONFIG_ANI_LEVEL" ID="76" TYPE="u32"/>
+		<Attribute name="CONFIG_TX_NSS" ID="77" TYPE="u8"/>
+		<Attribute name="CONFIG_RX_NSS" ID="78" TYPE="u8"/>
+		<Attribute name="CONFIG_CONCURRENT_STA_PRIMARY" ID="79" TYPE="u8"/>
+		<Attribute name="CONFIG_FT_OVER_DS" ID="80" TYPE="u8"/>
+		<Attribute name="CONFIG_ARP_NS_OFFLOAD" ID="81" TYPE="u8"/>
+		<Attribute name="CONFIG_AUDIO_DATA_PATH" ID="82" TYPE="u8"/>
+		<Attribute name="CONFIG_DBAM" ID="83" TYPE="u8"/>
 	</VendorCmd>
 	<!-- QCA_NL80211_VENDOR_SUBCMD_GET_WIFI_CONFIGURATION = 75 -->
 	<VendorCmd name="GET_WIFI_CONFIG" ID="75">
@@ -878,6 +895,41 @@
 			<Attribute name="HE_OMI_ULMU_DATA_DISABLE" ID="5" TYPE="u8"/>
 		</Attribute>
 		<Attribute name="HE_HTC_HE_SUPP" ID="34" TYPE="u8"/>
+		<Attribute name="ENABLE_2G_VHT" ID="35" TYPE="u8"/>
+		<Attribute name="SET_HE_TESTBED_DEFAULTS" ID="36" TYPE="u8"/>
+		<Attribute name="HE_TWT_REQ_SUPPORT" ID="37" TYPE="u8"/>
+		<Attribute name="PMF_PROTECTION" ID="38" TYPE="u8"/>
+		<Attribute name="DISASSOC_TX" ID="39" TYPE="blob" LENGTH="1"/>
+		<Attribute name="FT_REASSOCREQ_RSNXE_USED" ID="40" TYPE="u8"/>
+		<Attribute name="CONFIG_IGNORE_CSA" ID="41" TYPE="u8"/>
+		<Attribute name="OCI_OVERRIDE" ID="42" TYPE="NESTED">
+			<Attribute name="OCI_OVERRIDE_FRAME_TYPE" ID="1" TYPE="u8"/>
+			<Attribute name="OCI_OVERRIDE_FREQUENCY" ID="2" TYPE="u32"/>
+		</Attribute>
+		<Attribute name="IGNORE_SA_QUERY_TIMEOUT" ID="43" TYPE="u8"/>
+		<Attribute name="FILS_DISCOVERY_FRAMES_TX" ID="44" TYPE="u8"/>
+		<Attribute name="FULL_BW_UL_MU_MIMO" ID="45" TYPE="u8"/>
+		<Attribute name="BSS_MAX_IDLE_PERIOD" ID="46" TYPE="u16"/>
+		<Attribute name="RU_242_TONE_TX" ID="47" TYPE="u8"/>
+		<Attribute name="DISABLE_DATA_MGMT_RSP_TX" ID="48" TYPE="u8"/>
+		<Attribute name="PUNCTURED_PREAMBLE_RX" ID="49" TYPE="u8"/>
+		<Attribute name="IGNORE_H2E_RSNXE" ID="50" TYPE="u8"/>
+		<Attribute name="6GHZ_SECURITY_TEST_MODE" ID="51" TYPE="u8"/>
+		<Attribute name="ER_SU_PPDU_TYPE" ID="52" TYPE="u8"/>
+		<Attribute name="KEEP_ALIVE_FRAME_TYPE" ID="53" TYPE="u8"/>
+		<Attribute name="USE_BSSID_IN_PROBE_REQ_RA" ID="54" TYPE="u8"/>
+		<Attribute name="BSS_MAX_IDLE_PERIOD_ENABLE" ID="55" TYPE="u8"/>
+		<Attribute name="RX_CTRL_FRAME_TO_MBSS" ID="56" TYPE="u8"/>
+		<Attribute name="BCAST_TWT_SUPPORT" ID="57" TYPE="u8"/>
+		<Attribute name="11BE_EMLSR_MODE" ID="58" TYPE="u8"/>
+		<Attribute name="BEAMFORMER_PERIODIC_SOUNDING" ID="59" TYPE="u8"/>
+		<Attribute name="EHT_BEAMFORMEE_SS_80MHZ" ID="60" TYPE="u8"/>
+		<Attribute name="EHT_BEAMFORMEE_SS_160MHZ" ID="61" TYPE="u8"/>
+		<Attribute name="EHT_BEAMFORMEE_SS_320MHZ" ID="62" TYPE="u8"/>
+		<Attribute name="EXCLUDE_STA_PROF_IN_PROBE_REQ" ID="63" TYPE="u8"/>
+		<Attribute name="SET_EHT_TESTBED_DEFAULTS" ID="64" TYPE="u8"/>
+		<Attribute name="EHT_MCS" ID="65" TYPE="u8"/>
+		<Attribute name="EHT_TB_SOUNDING_FB_RL" ID="66" TYPE="u8"/>
 	</VendorCmd>
 	<!-- QCA_NL80211_VENDOR_SUBCMD_NAN_EXT = 171 -->
 	<!-- QCA_NL80211_VENDOR_SUBCMD_PEER_CFR_CAPTURE_CFG = 173 -->
@@ -964,4 +1016,18 @@
 	<!-- QCA_NL80211_VENDOR_SUBCMD_UPDATE_SSID = 194 -->
 	<!-- QCA_NL80211_VENDOR_SUBCMD_WIFI_FW_STATS = 195 -->
 	<!-- QCA_NL80211_VENDOR_SUBCMD_MBSSID_TX_VDEV_STATUS = 196 -->
+	<!-- QCA_NL80211_VENDOR_SUBCMD_CONCURRENT_MULTI_STA_POLICY = 197 -->
+	<!-- QCA_NL80211_VENDOR_SUBCMD_USABLE_CHANNELS = 198 -->
+	<!-- QCA_NL80211_VENDOR_SUBCMD_GET_RADAR_HISTORY = 199 -->
+	<!-- QCA_NL80211_VENDOR_SUBCMD_MDNS_OFFLOAD = 200 -->
+	<VendorCmd name="MDNS_OFFLOAD" ID="200">
+		<Attribute name="MDNS_OFFLOAD_ENABLE" ID="1" TYPE="FLAG"/>
+		<Attribute name="MDNS_TABLE" ID="2" TYPE="NESTED" ATTR_MAX="1">
+			<Attribute name="MDNS_ENTRY" ID="3" TYPE="NESTED" ATTR_MAX="3">
+				<Attribute name="MDNS_OFFLOAD_FQDN" ID="4" TYPE="string"/>
+				<Attribute name="MDNS_OFFLOAD_ANSWER_RESOURCE_RECORDS_COUNT" ID="5" TYPE="u16"/>
+				<Attribute name="MDNS_OFFLOAD_ANSWER_PAYLOAD" ID="6" TYPE="blob"/>
+			</Attribute>
+		</Attribute>
+	</VendorCmd>
 </WCN_VenTool>

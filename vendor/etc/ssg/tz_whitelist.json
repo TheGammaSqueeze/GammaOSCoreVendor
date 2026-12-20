@@ -1,5 +1,5 @@
 /********************************************************************
-Copyright (c) 2018 Qualcomm Technologies, Inc.
+Copyright (c) 2018-22 Qualcomm Technologies, Inc.
 All Rights Reserved.
 Confidential and Proprietary - Qualcomm Technologies, Inc.
 *********************************************************************/
@@ -11,6 +11,7 @@ Confidential and Proprietary - Qualcomm Technologies, Inc.
  * what classes are available to clients.
  *
  * For Example -
+ * { "classId": "Decimal UID", "name": "Local Name", "permissions" : [json set of permission]}
  * { "classId":"80", "name":"I Need Location TA", "permissions":[ "android.permission.ACCESS_FINE_LOCATION" ] },
  * classId: The class ID that a TA is assigned.
  * name: The name of that TA. This is only a placeholder for now.
@@ -21,15 +22,14 @@ Confidential and Proprietary - Qualcomm Technologies, Inc.
 {
   "whitelist": [
     { "classId":"3", "name":"App Loader", "permissions":[] },
-    { "classId":"34", "name":"PVC License", "permissions":[] },
     { "classId":"62", "name":"Device Attestation", "permissions":[] },
     { "classId":"78", "name":"Haven Token", "permissions":[] },
-    { "classId":"70", "name":"RTIC App", "permissions":[] },
     { "classId":"71", "name":"RTICe App", "permissions":[] },
     { "classId":"101", "name":"Celluar Security Measures", "permissions":[] },
     { "classId":"102", "name":"SCPassThrough", "permissions":[] },
     { "classId":"119", "name":"Platform Feature Management", "permissions":[] },
     { "classId":"120", "name":"QWESTA Services", "permissions":[] },
-    { "classId":"146", "name":"TLOC Service", "permissions":[] }
+    { "classId":"275", "name":"connectionsecurity service", "permissions":[] },
+    { "classId":"409", "name":"GP API", "permissions":[] }
   ]
 }

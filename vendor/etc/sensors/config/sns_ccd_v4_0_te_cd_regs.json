@@ -1,7 +1,7 @@
 {
   "config": {
     "hw_platform": ["MTP", "QRD", "Dragon", "Surf", "HDK", "RCM"],
-    "soc_id": ["457", "482", "552", "530", "531", "540"]
+    "soc_id": ["457", "482"]
   },
   "ccd_v4_te0": {
     "owner": "sns_ccd",

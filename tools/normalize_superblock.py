@@ -12,7 +12,15 @@ our build byte-identical to stock, so the AVB hashtree root digest matches.
 Only for images without metadata_csum (no superblock checksum to redo); the
 script refuses anything else.
 
-Usage: normalize_superblock.py <raw ext4 image> <lifetime kbytes>
+Usage: normalize_superblock.py <raw ext4 image> <lifetime kbytes> [overhead clusters]
+
+<lifetime kbytes> may be "primary:backups" when the stock image carries a
+different value in its backup superblocks (the RG DDS vendor: 2484417 in the
+primary, 101 in every backup, the backups being written before e2fsdroid ran).
+
+The overhead defaults to 0. A stock image made with a newer mke2fs records the
+real value (the RG DDS vendor carries 240); pass "keep" to leave what our
+mke2fs wrote.
 """
 import struct
 import sys
@@ -38,9 +46,13 @@ def backup_groups(group_count, sparse):
 
 
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         raise SystemExit(__doc__)
-    path, kbytes = sys.argv[1], int(sys.argv[2])
+    path = sys.argv[1]
+    kb = sys.argv[2].split(":")
+    kbytes, kbytes_backup = int(kb[0]), int(kb[-1])
+    overhead = sys.argv[3] if len(sys.argv) == 4 else "0"
+    keep = overhead == "keep"
     with open(path, "r+b") as f:
         f.seek(SB_OFFSET)
         sb = f.read(1024)
@@ -66,11 +78,12 @@ def main():
             if struct.unpack("<H", f.read(2))[0] != EXT4_MAGIC:
                 raise SystemExit(f"{path}: no superblock at byte {off}")
             f.seek(off + OFF_KBYTES_WRITTEN)
-            f.write(struct.pack("<Q", kbytes))
-            f.seek(off + OFF_OVERHEAD_CLUSTERS)
-            f.write(struct.pack("<I", 0))
+            f.write(struct.pack("<Q", kbytes if off == SB_OFFSET else kbytes_backup))
+            if not keep:
+                f.seek(off + OFF_OVERHEAD_CLUSTERS)
+                f.write(struct.pack("<I", int(overhead)))
     print(f"superblocks normalized ({len(offsets)} copies): "
-          f"lifetime writes {kbytes} kB, overhead clusters 0")
+          f"lifetime writes {sys.argv[2]} kB, overhead clusters {overhead}")
 
 
 if __name__ == "__main__":

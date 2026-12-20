@@ -49,11 +49,6 @@
 			   <Category>WAN</Category>
 			</Iface>
 			<Iface>
-			   <Name>softap0</Name>
-			   <Category>UNKNOWN</Category>
-			   <WlanMode>full</WlanMode>
-			</Iface>
-			<Iface>
 			   <Name>wigig0</Name>
 			   <Category>UNKNOWN</Category>
 			   <WlanMode>full</WlanMode>
@@ -62,7 +57,7 @@
 			   <Name>wlan0</Name>
 			   <Category>UNKNOWN</Category>
 			   <WlanMode>full</WlanMode>
-			</Iface>			
+			</Iface>
 			<Iface>
 			   <Name>wlan1</Name>
 			   <Category>UNKNOWN</Category>

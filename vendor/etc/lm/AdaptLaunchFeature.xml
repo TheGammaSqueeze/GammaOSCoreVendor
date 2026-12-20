@@ -7,7 +7,7 @@
       Each feature has an xml file to define the components
 
   ===========================================================================
-  Copyright (c) 2019-2021 Qualcomm Technologies, Inc.
+  Copyright (c) 2019-2022 Qualcomm Technologies, Inc.
   All Rights Reserved.
   Confidential and Proprietary - Qualcomm Technologies, Inc.
   ===========================================================================
@@ -21,10 +21,6 @@
     <Libname>libadaptlaunch.so</Libname>
     <Configs>
         <Enable>1</Enable>
-        <Cluster>0,1,2</Cluster>
-        <Cluster0>0,600,20,800,40,1500</Cluster0>
-        <Cluster1>0,690,80,1600,120,2000</Cluster1>
-        <Cluster2>0,690,80,1600,120,2000</Cluster2>
     </Configs>
     <Meters>
         <SamplesRequired>4</SamplesRequired>

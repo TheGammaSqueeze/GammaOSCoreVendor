@@ -27,6 +27,38 @@
 # IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 #
+# Changes from Qualcomm Innovation Center are provided under the following license:
+# Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted (subject to the limitations in the
+# disclaimer below) provided that the following conditions are met:
+#
+#     * Redistributions of source code must retain the above copyright
+#       notice, this list of conditions and the following disclaimer.
+#
+#     * Redistributions in binary form must reproduce the above
+#       copyright notice, this list of conditions and the following
+#       disclaimer in the documentation and/or other materials provided
+#       with the distribution.
+#
+#     * Neither the name of Qualcomm Innovation Center, Inc. nor the names of
+#       its contributors may be used to endorse or promote products derived
+#       from this software without specific prior written permission.
+#
+# NO EXPRESS OR IMPLIED LICENSES TO ANY PARTY'S PATENT RIGHTS ARE
+# GRANTED BY THIS LICENSE. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT
+# HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED
+# WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+# MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+# IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+# ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE
+# GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER
+# IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+# OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+# IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 import /vendor/etc/init/hw/init.qti.kernel.rc
 
@@ -40,31 +72,37 @@ on init
     chown system system /sys/devices/platform/soc/1d84000.ufshc/auto_hibern8
     chmod 0660 /sys/devices/platform/soc/1d84000.ufshc/auto_hibern8
     start logd
+    mkdir /dev/cpuctl/general
+    copy_per_line /dev/cpuctl/tasks /dev/cpuctl/general/tasks
+    chown system system /dev/cpuctl/general
+    chown system system /dev/cpuctl/general/tasks
+    chmod 0644 /dev/cpuctl/general/tasks
+
+on early-init && property:ro.baseband=apq
+    setprop ro.radio.noril yes
 
 on early-fs
     start vold
 
 on fs
     start hwservicemanager
-    mount_all --early
+    mount_all /vendor/etc/fstab.qcom --early
     chown root system /mnt/vendor/persist
-    chmod 0771 /mnt/vendor/persist
+    chmod 0755 /mnt/vendor/persist
     restorecon_recursive /mnt/vendor/persist
+    restorecon /mnt/vendor/persist/cus_bt_mac /mnt/vendor/persist/wlan_mac.bin
+    mkdir /mnt/vendor/persist/secnvm 0770 system system
     mkdir /mnt/vendor/persist/data 0700 system system
 
-on fs && property:ro.boot.product.vendor.sku=taro
-    mkdir /mnt/vendor/spunvm 0660 system system
-    wait /dev/block/bootdevice/by-name/spunvm
-    mount vfat /dev/block/bootdevice/by-name/spunvm /mnt/vendor/spunvm rw noatime shortname=lower,uid=1000,gid=1000,dmask=007,fmask=007,context=u:object_r:vendor_spunvm_file:s0
-
 on post-fs
-    # set RLIMIT_MEMLOCK to 64MB
-    setrlimit 8 67108864 67108864
+    #Execute virtualization manager
+    enable vendor.qvirtservice_rs
+    start  vendor.qvirtservice_rs
 
 on late-fs
     wait_for_prop hwservicemanager.ready true
     #exec_start wait_for_keymaster
-    mount_all --late
+    mount_all /vendor/etc/fstab.qcom --late
 
 on post-fs-data
     mkdir /vendor/data/tombstones 0771 system system
@@ -72,11 +110,10 @@ on post-fs-data
     write /sys/kernel/cnss/fs_ready 1
 
 on early-boot
-    start vendor.sensors
     verity_update_state
 
 on boot
-    write /dev/cpuset/audio-app/cpus 1-2
+    write /dev/cpuset/audio-app/cpus 0-1
     # Add a cpuset for the camera daemon
     # We want all cores for camera
     mkdir /dev/cpuset/camera-daemon
@@ -91,62 +128,19 @@ on boot
     chmod 0660 /sys/devices/platform/soc/990000.spi/spi_master/spi0/spi0.0/trusted_touch_enable
     chown system /sys/devices/system/cpu/hyp_core_ctl/enable
     chown system /sys/devices/system/cpu/hyp_core_ctl/hcc_min_freq
-    #USB controller configuration
-    setprop vendor.usb.controller a600000.dwc3
-	#240329 wangruixin add for LED test
-	chmod 777 /sys/class/leds/red/brightness
-	chmod 777 /sys/class/leds/green/brightness
-	chmod 777 /sys/class/leds/blue/brightness
-	#240612 wangruixin add for hw info
-	chmod 777 /sys/devices/platform/soc/a8c000.spi/spi_master/spi0/spi0.0/tp_info
-	chmod 777 /sys/devices/platform/soc/soc:qcom,dsi-display-primary/lcd_info
-	chmod 777 /sys/devices/platform/soc/ac15000.qcom,cci0/ac15000.qcom,cci0:qcom,cam-sensor2/chwspe_camera_sensor_name_front
-	chmod 777 /sys/devices/platform/soc/ac15000.qcom,cci0/ac15000.qcom,cci0:qcom,cam-sensor0/chwspe_camera_sensor_name_back
-	#liusitong 20240516 add double click wake up
-	chown system system /sys/devices/platform/soc/a8c000.spi/spi_master/spi0/spi0.0/hct_double_click_brighten_screen_support
-	chmod 777 /sys/devices/platform/soc/a8c000.spi/spi_master/spi0/spi0.0/hct_double_click_brighten_screen_support
-	#liusitong 20240625 modify for add hardware version
-	chmod 777 /sys/class/board_id/board_id/board_id
-	chown 777 /sys/devices/virtual/board_id/board_id/board_id
 
-	#2025-12-31 caomingyuan add for hw info - tp info
-	chmod 777 /sys/devices/platform/soc/a8c000.i2c/i2c-5/5-0038/fts_driver_info
-	#2026-1-10 caomingyuan add for fn key
-	chmod 777 /sys/class/fn_key/fn_key_gpio/fn
-	#Jeff_weisy 20260127 for ledtest
-	chmod 777 /sys/class/led_switch/ledswitch/IO_CTRL_EN
-	chmod 777 /sys/class/led_switch/ledswitch/MCU_POWER_GPIO
-	chmod 777 /sys/class/led_switch/ledswitch/LED_POWER_GPIO
-	#2026-3-18 caomingyuan add for fan
-	chmod 777 /sys/class/led_switch/ledswitch/MAIN_FAN_EN
-	chmod 777 /sys/class/hwmon/hwmon0/pwm1
-	
-	chmod 777 /dev/ttyMCU1
-	chown system system /dev/ttyMCU1
+    # Upper layer uses persist.sys.cpu.mode; vendor init shell reads vendor copy only.
+    setprop persist.vendor.cpu.mode ${persist.sys.cpu.mode}
 
-#baozhiquan add for charger led permission
-       chmod 777 /sys/class/leds/red/brightness
-       chmod 777 /sys/class/leds/green/brightness
-       chmod 777 /sys/class/leds/blue/brightness
-       chmod 777 /sys/class/leds/red/breath
-       chmod 777 /sys/class/leds/green/breath
-       chmod 777 /sys/class/leds/blue/breath
-
-       chmod 777 /sys/devices/platform/soc/a8c000.i2c/i2c-4/4-0064/leds/red/brightness
-       chmod 777 /sys/devices/platform/soc/a8c000.i2c/i2c-4/4-0064/leds/green/brightness
-       chmod 777 /sys/devices/platform/soc/a8c000.i2c/i2c-4/4-0064/leds/leds/blue/brightness
-       chmod 777 /sys/devices/platform/soc/a8c000.i2c/i2c-4/4-0064/leds/red/breath
-       chmod 777 /sys/devices/platform/soc/a8c000.i2c/i2c-4/4-0064/leds/green/breath
-       chmod 777 /sys/devices/platform/soc/a8c000.i2c/i2c-4/4-0064/leds/blue/breath
-
-	#2026-4-7 caomingyuan add for EncryptionChip start
-	chmod 777 /sys/class/muic/opt
-    write /sys/class/gpio/export 463
-    chown system system /sys/class/gpio/gpio463/direction
-    chown system system /sys/class/gpio/gpio463/value
-    chmod 0664 /sys/class/gpio/gpio463/direction
-    chmod 0664 /sys/class/gpio/gpio463/value
-	#2026-4-8 caomingyuan add for EncryptionChip end
+# GPIO4 blue via gpio-leds: module creates 0644 root:root. Lights HAL must
+# write brightness during NotificationManagerService.onStart; EACCES (-13)
+# aborts system_server and the device never reaches the desktop.
+on property:vendor.all.modules.ready=1
+    wait /sys/class/leds/blue/brightness 15
+    chown system system /sys/class/leds/blue/brightness
+    chown system system /sys/class/leds/blue/trigger
+    chmod 0666 /sys/class/leds/blue/brightness
+    chmod 0666 /sys/class/leds/blue/trigger
 
 on property:vendor.display.lcd_density=560
    setprop dalvik.vm.heapgrowthlimit 256m
@@ -157,29 +151,30 @@ on property:vendor.display.lcd_density=640
 on init && property:ro.boot.mode=charger
     wait_for_prop vendor.all.modules.ready 1
     mount_all /vendor/etc/charger_fw_fstab.qti --early
+    start vendor.pd_mapper
     wait /sys/kernel/boot_adsp/boot
     write /sys/kernel/boot_adsp/boot 1
 
-#baozhiquan add for charger led permission
-       chmod 777 /sys/class/leds/red/brightness
-       chmod 777 /sys/class/leds/green/brightness
-       chmod 777 /sys/class/leds/blue/brightness
-       chmod 777 /sys/class/leds/red/breath
-       chmod 777 /sys/class/leds/green/breath
-       chmod 777 /sys/class/leds/blue/breath
-
-       chmod 777 /sys/devices/platform/soc/a8c000.i2c/i2c-4/4-0064/leds/red/brightness
-       chmod 777 /sys/devices/platform/soc/a8c000.i2c/i2c-4/4-0064/leds/green/brightness
-       chmod 777 /sys/devices/platform/soc/a8c000.i2c/i2c-4/4-0064/leds/leds/blue/brightness
-       chmod 777 /sys/devices/platform/soc/a8c000.i2c/i2c-4/4-0064/leds/red/breath
-       chmod 777 /sys/devices/platform/soc/a8c000.i2c/i2c-4/4-0064/leds/green/breath
-       chmod 777 /sys/devices/platform/soc/a8c000.i2c/i2c-4/4-0064/leds/blue/breath
-
 on charger
     start vendor.power_off_alarm
-    setprop sys.usb.controller a600000.dwc3
-    wait /sys/class/udc/${sys.usb.controller}
-    setprop sys.usb.configfs 1
+    write /sys/kernel/cnss/charger_mode 1
+    # Offcharge LED: wait LED nodes, clear trigger, start poller (<90 blue, >=90/Full blue+green)
+    wait /sys/class/leds/red/brightness 30
+    write /sys/class/leds/red/trigger none
+    write /sys/class/leds/green/trigger none
+    write /sys/class/leds/blue/trigger none
+    chmod 0777 /sys/class/leds/red/brightness
+    chmod 0777 /sys/class/leds/green/brightness
+    chmod 0777 /sys/class/leds/blue/brightness
+    chmod 0777 /sys/class/leds/red/trigger
+    chmod 0777 /sys/class/leds/green/trigger
+    chmod 0777 /sys/class/leds/blue/trigger
+    start vendor.offcharge_led
+
+service vendor.offcharge_led /vendor/bin/sh /vendor/bin/offcharge_led.sh
+    class charger
+    user root
+    group root system
 
 #service vendor.lowi /vendor/bin/sscrpcd
 #   class core
@@ -235,6 +230,42 @@ on early-boot && property:persist.vendor.pcie.boot_option=*
     write /sys/bus/platform/devices/1c00000.qcom,pcie/debug/boot_option ${persist.vendor.pcie.boot_option}
     write /sys/bus/platform/devices/1c08000.qcom,pcie/debug/boot_option ${persist.vendor.pcie.boot_option}
 
-on property:vendor.post_boot.parsed=1
-    enable vendor.qvirtmgr
-    start  vendor.qvirtmgr
+# Keep vendor copy in sync when apps toggle persist.sys.cpu.mode only.
+on property:persist.sys.cpu.mode=*
+    setprop persist.vendor.cpu.mode ${persist.sys.cpu.mode}
+
+# Re-sync at boot_completed: on boot may run before persist.sys.cpu.mode is visible,
+# and property triggers do not re-fire when the value is unchanged.
+on property:sys.boot_completed=1
+    setprop persist.vendor.cpu.mode ${persist.sys.cpu.mode}
+
+service fan_control_turn_on /vendor/bin/fan_service 1
+    class late_start
+    user root
+    disabled
+    oneshot
+
+service fan_control_turn_off /vendor/bin/fan_service 0
+    class late_start
+    user root
+    disabled
+    oneshot
+
+# Ensure fan PWM sysfs is world-accessible for shell / FanDemo on user builds.
+# Driver also creates nodes as 0666; this covers late create / restorecon races.
+on property:sys.boot_completed=1
+    chmod 0666 /sys/class/gpio_pwm/duty
+    chmod 0666 /sys/class/gpio_pwm/clk
+    chmod 0666 /sys/class/gpio_pwm/period
+    chmod 0444 /sys/class/gpio_pwm/speed
+    chown system system /sys/class/gpio_pwm/duty
+    chown system system /sys/class/gpio_pwm/clk
+    chown system system /sys/class/gpio_pwm/period
+    chown system system /sys/class/gpio_pwm/speed
+
+# ModemReboot: sync USB gadget serial after AT+QCSN.
+# Disabled: hot-writing serialnumber while UDC is active can drop USB on
+# user builds (enumeration fail / udc start -19). SN in nvdata + ro.serialno
+# still work; adb devices may show boot SN until USB is fully re-inited.
+# on property:persist.sys.sn.enable=1
+#     write /config/usb_gadget/g1/strings/0x409/serialnumber ${ro.serialno}

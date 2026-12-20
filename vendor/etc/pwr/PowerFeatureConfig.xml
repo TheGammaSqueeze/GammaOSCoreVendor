@@ -7,7 +7,7 @@
       This is to enable power features for optimization
 
   ===========================================================================
-  Copyright (c) 2020-2022 Qualcomm Technologies, Inc.
+  Copyright (c) 2023 Qualcomm Technologies, Inc.
   All Rights Reserved.
   Confidential and Proprietary - Qualcomm Technologies, Inc.
   ===========================================================================
@@ -24,14 +24,22 @@
     </Feature>
     <Feature>
         <Name>StandbyFeature</Name>
-        <Enable>1</Enable>
+        <Enable>0</Enable>
     </Feature>
     <Feature>
         <Name>VendorScenarioPowerOptFeature</Name>
         <Enable>0</Enable>
     </Feature>
     <Feature>
-        <Name>GamePowerOptFeature</Name>
+        <Name>AODPowerOptFeature</Name>
         <Enable>0</Enable>
+    </Feature>
+    <Feature>
+        <Name>GamePowerOptFeature</Name>
+        <Enable>1</Enable>
+    </Feature>
+    <Feature>
+        <Name>OffScreenPowerOptFeature</Name>
+        <Enable>1</Enable>
     </Feature>
 </PowerFeature>

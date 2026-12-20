@@ -1,7 +1,7 @@
 {
   "config": {
-    "hw_platform": ["MTP", "Dragon", "Surf", "HDK", "IDP"],
-    "soc_id": ["291", "246", "300", "301", "305", "321", "336", "341", "360", "393", "591"]
+    "hw_platform": ["MTP", "Dragon", "Surf", "HDK", "IDP", "RCM"],
+    "soc_id": ["291", "246", "300", "301", "305", "321", "336", "341", "360", "393"]
   },
   "sns_mag_cal_config": {
     "owner": "sns_mag_cal",

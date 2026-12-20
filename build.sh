@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build vendor.img for the TrimUI Brick Pro U (TG4070, Qualcomm parrot).
+# Build vendor.img for the Anbernic RG DDS (Qualcomm pineapple, SG6275P).
 #
 # The tree under vendor/ holds the file contents. Ownership, full modes,
 # file capabilities, SELinux labels and empty directories come from
@@ -7,11 +7,11 @@
 # tools/capture_metadata.py), so the image does not depend on who owns the
 # checkout or which xattrs it carries.
 #
-# Filesystem parameters match the stock TrimUI vendor image (2026-09-29 user
-# build): label, UUID, hash seed, block and inode counts, feature set, the
-# shared_blocks dedup, the fixed 2009 timestamp, and the unsigned AVB
-# hashtree footer (sha256 + FEC, stock salt) sized for the vendor_a slot in
-# super (203190 blocks).
+# Filesystem parameters match the stock Anbernic vendor image (V1.5.24,
+# 2026-11-25 user build): label, UUID, hash seed, block and inode counts,
+# feature set, the shared_blocks dedup, the fixed 2009 timestamp, and the
+# unsigned AVB hashtree footer (sha256 + FEC, stock salt) sized for the
+# vendor_a slot in super.
 #
 # Outputs in out/:
 #   vendor.raw.img  raw ext4 + hashtree footer (dd / lpmake input)
@@ -37,28 +37,27 @@ for t in mke2fs e2fsdroid avbtool fec img2simg; do
     fi
 done
 
-# Stock image parameters (dumpe2fs / avbtool info_image of the QFIL vendor.img)
+# Stock image parameters (dumpe2fs / avbtool info_image of vendor_a in the QFIL super.img)
 LABEL=vendor
 MOUNTPOINT=/vendor
-UUID=2f23f307-8f52-5aba-9d10-57dc9f9819d2
-HASH_SEED=a042c600-223c-575c-8b61-0a161d001c60
-FS_BLOCKS=199962
-INODES=3584
+UUID=d00922ec-df75-5af4-b851-8ac01a18a31f
+HASH_SEED=7eba4cb2-75eb-57a1-aa22-644286ae3015
+FS_BLOCKS=593879
+INODES=3040
 TIMESTAMP=1230768000
-PARTITION_SIZE=832266240
-AVB_SALT=5216786895e598ddc1e0085c49a8eb0d15e9f08e52b6c262ef99244572e0b522
-# Footer props exactly as the stock image carries them (the fingerprint there
-# is the 09-28 build stamp, older than build.prop's 09-29; kept as stock).
+PARTITION_SIZE=2471616512
+AVB_SALT=de6d449531e37d342f57f982640ec51fa304b10eb5787d06e8e0d7fca10a9df0
+# Footer props exactly as the stock image carries them.
 AVB_RELEASE="avbtool 1.2.0"
-AVB_FINGERPRINT="TRIMUI/parrot/parrot:12/SKQ1.241108.001/raymanfeng09281331:user/release-keys"
-AVB_OS_VERSION=12
-AVB_SECURITY_PATCH=2025-08-05
+AVB_FINGERPRINT="qti/pineapple/pineapple:14/UKQ1.260430.001/builder111252202:user/test-keys"
+AVB_OS_VERSION=14
+AVB_SECURITY_PATCH=2026-04-05
 
 FS_CONFIG=vendor_fs_config.txt
 FILE_CONTEXTS=vendor_file_contexts.txt
 
-# Git does not keep empty directories (vendor/bt_firmware, dsp, firmware_mnt
-# and vm-system are mount points with nothing in them); recreate them all.
+# Git does not keep empty directories (mount points such as vendor/bt_firmware,
+# dsp and firmware_mnt have nothing in them); recreate them all.
 bash builddirectories.sh
 
 # Every path in the tree must be described, or e2fsdroid would stop on a
@@ -100,10 +99,11 @@ E2FSPROGS_FAKE_TIME="$TIMESTAMP" e2fsdroid \
     -a "$MOUNTPOINT" \
     "$RAW"
 
-# Our host e2fsprogs fills two superblock fields the stock build left alone
-# (lifetime writes, overhead clusters); reset them in every superblock copy
-# so the filesystem, and the AVB root digest, are byte-identical to stock.
-python3 -I tools/normalize_superblock.py "$RAW" 1
+# The lifetime writes counter depends on how much the builder wrote; set it to
+# the stock values (2484417 kB in the primary superblock, 101 kB in the
+# backups; the overhead clusters, 240, are recorded by stock and by our mke2fs
+# alike), so the filesystem and the AVB root digest are byte-identical to stock.
+python3 -I tools/normalize_superblock.py "$RAW" 2484417:101 keep
 
 avbtool add_hashtree_footer \
     --image "$RAW" \
@@ -112,8 +112,8 @@ avbtool add_hashtree_footer \
     --hash_algorithm sha256 \
     --salt "$AVB_SALT" \
     --internal_release_string "$AVB_RELEASE" \
-    --prop "com.android.build.vendor.fingerprint:$AVB_FINGERPRINT" \
     --prop "com.android.build.vendor.os_version:$AVB_OS_VERSION" \
+    --prop "com.android.build.vendor.fingerprint:$AVB_FINGERPRINT" \
     --prop "com.android.build.vendor.security_patch:$AVB_SECURITY_PATCH" \
     --prop "com.android.build.vendor.security_patch:$AVB_SECURITY_PATCH"
 

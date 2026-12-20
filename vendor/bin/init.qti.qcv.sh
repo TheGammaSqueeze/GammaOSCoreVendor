@@ -12,29 +12,89 @@ setprop ro.vendor.qti.soc_id $soc_id
 
 # For chipsets in QCV family, convert soc_id to soc_name
 # and store it in ro.vendor.qti.soc_name.
-if [ "$soc_id" -eq 457 ] || [ "$soc_id" -eq 482 ] || [ "$soc_id" -eq 552 ]; then
+if [ "$soc_id" -eq 636 ] || [ "$soc_id" -eq 712 ]; then
+    setprop ro.vendor.qti.soc_name volcano
+    setprop ro.vendor.qti.soc_model SM7635
+elif [ "$soc_id" -eq 640 ]; then
+    setprop ro.vendor.qti.soc_name volcano
+    setprop ro.vendor.qti.soc_model SM6650
+elif [ "$soc_id" -eq 641 ]; then
+    setprop ro.vendor.qti.soc_name volcano
+    setprop ro.vendor.qti.soc_model SM6650P
+elif [ "$soc_id" -eq 657 ]; then
+    setprop ro.vendor.qti.soc_name volcano
+    setprop ro.vendor.qti.soc_model QCM6690
+elif [ "$soc_id" -eq 658 ]; then
+    setprop ro.vendor.qti.soc_name volcano
+    setprop ro.vendor.qti.soc_model QCS6690
+elif [ "$soc_id" -eq 629 ] || [ "$soc_id" -eq 652 ]; then
+    setprop ro.vendor.qti.soc_name niobe
+    setprop ro.vendor.qti.soc_model SXR2330P
+elif [ "$soc_id" -eq 623 ]; then
+    setprop ro.vendor.qti.soc_name pitti
+    setprop ro.vendor.qti.soc_model SM4635
+elif [ "$soc_id" -eq 618 ]; then
+    setprop ro.vendor.qti.soc_name sun
+    setprop ro.vendor.qti.soc_model SM8750
+    setprop ro.vendor.media_performance_class 34
+elif [ "$soc_id" -eq 507 ] || [ "$soc_id" -eq 565 ]; then
+    setprop ro.vendor.qti.soc_name blair
+    setprop ro.vendor.qti.soc_model SM6375
+elif [ "$soc_id" -eq 578 ]; then
+    setprop ro.vendor.qti.soc_name blair
+    setprop ro.vendor.qti.soc_model SM4375
+elif [ "$soc_id" -eq 454 ]; then
+    setprop ro.vendor.qti.soc_name holi
+    setprop ro.vendor.qti.soc_model SM4350
+elif [ "$soc_id" -eq 472 ]; then
+    setprop ro.vendor.qti.soc_name holi
+    setprop ro.vendor.qti.soc_model SM6325
+elif [ "$soc_id" -eq 557 ] || [ "$soc_id" -eq 577 ]; then
+    setprop ro.vendor.qti.soc_name pineapple
+    setprop ro.vendor.qti.soc_model SM8650
+    setprop ro.vendor.media_performance_class 34
+elif [ "$soc_id" -eq 682 ]; then
+    setprop ro.vendor.qti.soc_name pineapple
+    setprop ro.vendor.qti.soc_model SG8350P
+    setprop ro.vendor.media_performance_class 34
+elif [ "$soc_id" -eq 696 ]; then
+    setprop ro.vendor.qti.soc_name pineapple
+    setprop ro.vendor.qti.soc_model SM8650Q
+    setprop ro.vendor.media_performance_class 34
+elif [ "$soc_id" -eq 632 ]; then
+    setprop ro.vendor.qti.soc_name cliffs
+    setprop ro.vendor.qti.soc_model SM7675
+elif [ "$soc_id" -eq 614 ]; then
+    setprop ro.vendor.qti.soc_name cliffs
+    setprop ro.vendor.qti.soc_model SM8635
+    setprop ro.vendor.media_performance_class 34
+elif [ "$soc_id" -eq 700 ]; then
+    setprop ro.vendor.qti.soc_name cliffs
+    setprop ro.vendor.qti.soc_model SG6275P
+elif [ "$soc_id" -eq 642 ]; then
+    setprop ro.vendor.qti.soc_name cliffs
+    setprop ro.vendor.qti.soc_model SM8635P
+elif [ "$soc_id" -eq 643 ]; then
+    setprop ro.vendor.qti.soc_name cliffs
+    setprop ro.vendor.qti.soc_model SM7675P
+elif [ "$soc_id" -eq 519 ] || [ "$soc_id" -eq 536 ] || [ "$soc_id" -eq 600 ] || [ "$soc_id" -eq 601 ]; then
+    setprop ro.vendor.qti.soc_name kalama
+    setprop ro.vendor.qti.soc_model SM8550
+    setprop ro.vendor.media_performance_class 33
+elif [ "$soc_id" -eq 608 ]; then
+    setprop ro.vendor.qti.soc_name crow
+    setprop ro.vendor.qti.soc_model SM7550
+elif [ "$soc_id" -eq 457 ] || [ "$soc_id" -eq 482 ] || [ "$soc_id" -eq 552 ]; then
     setprop ro.vendor.qti.soc_name taro
     setprop ro.vendor.qti.soc_model SM8450
     setprop ro.vendor.media_performance_class 31
-elif [ "$soc_id" -eq 537 ]; then
+elif [ "$soc_id" -eq 537 ] || [ "$soc_id" -eq 583 ]; then
     setprop ro.vendor.qti.soc_name parrot
     setprop ro.vendor.qti.soc_model SM6450
-elif [ "$soc_id" -eq 663 ]; then
-    setprop ro.vendor.qti.soc_name parrot
-    setprop ro.vendor.qti.soc_model SM6475
-elif [ "$soc_id" -eq 583 ]; then
-    setprop ro.vendor.qti.soc_name parrot
-    setprop ro.vendor.qti.soc_model SM6450
-elif [ "$soc_id" -eq 631 ]; then
-    setprop ro.vendor.qti.soc_name parrot
-    setprop ro.vendor.qti.soc_model SM6450Q
-elif [ "$soc_id" -eq 613 ] || [ "$soc_id" -eq 638 ]; then
+elif [ "$soc_id" -eq 613 ]; then
     setprop ro.vendor.qti.soc_name parrot
     setprop ro.vendor.qti.soc_model SM7435
-elif [ "$soc_id" -eq 633 ] || [ "$soc_id" -eq 634 ]; then
-    setprop ro.vendor.qti.soc_name parrot
-    setprop ro.vendor.qti.soc_model SG6150
-elif [ "$soc_id" -eq 568 ] || [ "$soc_id" -eq 602 ] || [ "$soc_id" -eq 653 ] || [ "$soc_id" -eq 654 ]; then
+elif [ "$soc_id" -eq 568 ] || [ "$soc_id" -eq 602 ]; then
     setprop ro.vendor.qti.soc_name ravelin
     setprop ro.vendor.qti.soc_model SM4450
 elif [ "$soc_id" -eq 581 ]; then
@@ -64,4 +124,30 @@ elif [ "$soc_id" -eq 475 ] || [ "$soc_id" -eq 499 ] || [ "$soc_id" -eq 497 ] ||
      [ "$soc_id" -eq 498 ] || [ "$soc_id" -eq 515 ]; then
     setprop ro.vendor.qti.soc_name yupik
     setprop ro.vendor.qti.soc_model SM7325
+elif [ "$soc_id" -eq 645 ]; then
+    setprop ro.vendor.qti.soc_name pineapple
+    setprop ro.vendor.qti.soc_model QCM8650
+    setprop ro.vendor.media_performance_class 34
+elif [ "$soc_id" -eq 646 ] || [ "$soc_id" -eq 702 ]; then
+    setprop ro.vendor.qti.soc_name pineapple
+    setprop ro.vendor.qti.soc_model QCS8625
+    setprop ro.vendor.media_performance_class 34
+elif [ "$soc_id" -eq 673 ]; then
+    setprop ro.vendor.qti.soc_name seraph
+    setprop ro.vendor.qti.soc_model SAR2230P
+elif [ "$soc_id" -eq 672 ]; then
+    setprop ro.vendor.qti.soc_name seraph
+    setprop ro.vendor.qti.soc_model SAR1250P
+elif [ "$soc_id" -eq 554 ]; then
+    setprop ro.vendor.qti.soc_name neo61
+    setprop ro.vendor.qti.soc_model SAR1115P
+elif [ "$soc_id" -eq 579 ]; then
+    setprop ro.vendor.qti.soc_name neo61
+    setprop ro.vendor.qti.soc_model SAR1130P
+elif [ "$soc_id" -eq 739 ]; then
+    setprop ro.vendor.qti.soc_name neo61
+    setprop ro.vendor.qti.soc_model SAR1165P
+elif [ "$soc_id" -eq 740 ]; then
+    setprop ro.vendor.qti.soc_name neo61
+    setprop ro.vendor.qti.soc_model SAR1180P
 fi

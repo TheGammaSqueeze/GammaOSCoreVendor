@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Bind TP by connector port (stable across panel SKUs on same DSI).
+  Primary display port=131, secondary port=132 (from dumpsys display address.port).
+  input= matches input_dev->phys in the touch driver.
+-->
+<ports>
+    <port input="input/ts" display="131" />
+    <port input="input/ts-sec" display="132" />
+</ports>

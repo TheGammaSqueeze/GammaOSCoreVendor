@@ -1,5 +1,5 @@
 #=============================================================================
-# Copyright (c) 2019-2023 Qualcomm Technologies, Inc.
+# Copyright (c) 2019-2025 Qualcomm Technologies, Inc.
 # All Rights Reserved.
 # Confidential and Proprietary - Qualcomm Technologies, Inc.
 #
@@ -34,23 +34,20 @@ function configure_zram_parameters() {
 	MemTotalStr=`cat /proc/meminfo | grep MemTotal`
 	MemTotal=${MemTotalStr:16:8}
 
-	# Zram disk - 75% for < 2GB devices .
-	# For >2GB Non-Go devices, size = 50% of RAM size. Max 4GB.
+	low_ram=`getprop ro.config.low_ram`
+
 
 	let RamSizeGB="( $MemTotal / 1048576 ) + 1"
 	diskSizeUnit=M
-	if [ $RamSizeGB -le 2 ]; then
-		let zRamSizeMB="( $RamSizeGB * 1024 ) * 3 / 4"
-	else
-		let zRamSizeMB="( $RamSizeGB * 1024 ) / 2"
-	fi
+	# Zram disk - 75%
+	let zRamSizeMB="( $RamSizeGB * 1024 ) * 3 / 4"
 
-	if [ $zRamSizeMB -gt 4096 ]; then
-		let zRamSizeMB=4096
+	# use MB avoid 32 bit overflow
+	if [ $zRamSizeMB -gt 6144 ]; then
+		let zRamSizeMB=6144
 	fi
 
 	# And enable lz4 zram compression for Go targets.
-	low_ram=`getprop ro.config.low_ram`
 	if [ "$low_ram" == "true" ]; then
 		echo lz4 > /sys/block/zram0/comp_algorithm
 	fi
@@ -61,8 +58,8 @@ function configure_zram_parameters() {
 		fi
 		echo "$zRamSizeMB""$diskSizeUnit" > /sys/block/zram0/disksize
 
-		# ZRAM may use more memory than it saves if
-		# SLAB_STORE_USER debug option is enabled.
+		# ZRAM may use more memory than it saves if SLAB_STORE_USER
+		# debug option is enabled.
 		if [ -e /sys/kernel/slab/zs_handle ]; then
 			echo 0 > /sys/kernel/slab/zs_handle/store_user
 		fi
@@ -91,91 +88,67 @@ function configure_read_ahead_kb_values() {
 	else
 		ra_kb=512
 	fi
-	for dm in $dmpts; do
-		if [ `cat $(dirname $dm)/../removable` -eq 0 ]; then
-			echo $ra_kb > $dm
-		fi
-	done
 	if [ -f /sys/block/mmcblk0/bdi/read_ahead_kb ]; then
 		echo $ra_kb > /sys/block/mmcblk0/bdi/read_ahead_kb
 	fi
 	if [ -f /sys/block/mmcblk0rpmb/bdi/read_ahead_kb ]; then
 		echo $ra_kb > /sys/block/mmcblk0rpmb/bdi/read_ahead_kb
 	fi
+	for dm in $dmpts; do
+		if [ `cat $(dirname $dm)/../removable` -eq 0 ]; then
+			echo $ra_kb > $dm
+		fi
+	done
 }
 
-#sandy_zhu 20240518 modify for swapfile -eq -nq enable_swap
-function enable_swap() {
-	SwapfileChangedStr=`getprop persist.vendor.swap_file.changed`
-	
-	SwapfileValueStr=`getprop persist.vendor.swap_file.settings`
-	SwapfileValue=$((SwapfileValueStr))
-	
-	let SwapfileCount="( $SwapfileValue * 1024 )"
-	if [ "$SwapfileChangedStr" == "true" ]; then
-		if [ SwapfileValue -eq 0 ]; then
-			if [ -f /data/vendor/swap/swapfile ]; then
-				rm -rf /data/vendor/swap/swapfile
-			fi
-		else
-			if [ -f /data/vendor/swap/swapfile ]; then
-				rm -rf /data/vendor/swap/swapfile
-			fi
-			if [ ! -f /data/vendor/swap/swapfile ]; then
-				dd if=/dev/zero of=/data/vendor/swap/swapfile bs=1m count=$SwapfileCount
-			fi
-			mkswap /data/vendor/swap/swapfile
-			swapon /data/vendor/swap/swapfile -p 32758
-		fi
-		setprop persist.vendor.swap_file.changed false
-	else
-		if [ SwapfileValue -eq 0 ]; then
-			if [ -f /data/vendor/swap/swapfile ]; then
-				rm -rf /data/vendor/swap/swapfile
-			fi
-		else
-			swapon /data/vendor/swap/swapfile -p 32758
-		fi
-	fi
-}
-#Jeff_weisy 20260305 [s]
-function configure_dalvik_vm_parameters() {
-    MemTotalStr=`cat /proc/meminfo | grep MemTotal`
-    MemTotal=${MemTotalStr:16:8}
-    let RamSizeGB="( $MemTotal / 1048576 ) + 1"
-    if [ $RamSizeGB -lt 6 ]; then
-        setprop dalvik.vm.heapstartsize 8m
-        setprop dalvik.vm.heapsize 256m
-        setprop dalvik.vm.heapgrowthlimit 128m
-        setprop dalvik.vm.heaptargetutilization 0.75
-        setprop dalvik.vm.heapminfree 512k
-        setprop dalvik.vm.heapmaxfree 8m
-    else
-        setprop dalvik.vm.heapstartsize 16m
-        setprop dalvik.vm.heapsize 512m
-        setprop dalvik.vm.heapgrowthlimit 256m
-        setprop dalvik.vm.heaptargetutilization 0.5
-        setprop dalvik.vm.heapminfree 8m
-        setprop dalvik.vm.heapmaxfree 32m
-        if [ $RamSizeGB -ge 8 ]; then
-         setprop dalvik.vm.heapgrowthlimit 384m
-	 fi
-    fi
-}
-#Jeff_weisy 20260305 [e]
 function configure_memory_parameters() {
+	# Set Memory parameters.
+	#
+	# Set per_process_reclaim tuning parameters
+	# All targets will use vmpressure range 50-70,
+	# All targets will use 512 pages swap size.
+	#
+	# Set Low memory killer minfree parameters
+	# 32 bit Non-Go, all memory configurations will use 15K series
+	# 32 bit Go, all memory configurations will use uLMK + Memcg
+	# 64 bit will use Google default LMK series.
+	#
+	# Set ALMK parameters (usually above the highest minfree values)
+	# vmpressure_file_min threshold is always set slightly higher
+	# than LMK minfree's last bin value for all targets. It is calculated as
+	# vmpressure_file_min = (last bin - second last bin ) + last bin
+	#
+	# Set allocstall_threshold to 0 for all targets.
+	#
+
 	configure_zram_parameters
 	configure_read_ahead_kb_values
-#sandy_zhu 20240518 add enable_swap
-	enable_swap
-#Jeff_weisy 20260305
-	configure_dalvik_vm_parameters
-	
 	echo 100 > /proc/sys/vm/swappiness
 
 	# Disable periodic kcompactd wakeups. We do not use THP, so having many
 	# huge pages is not as necessary.
 	echo 0 > /proc/sys/vm/compaction_proactiveness
+
+	## Goal is to allow all allocations to use THP whilst minimizing allocaiton delays
+	# Allowing all eligibe page faults to use THP is set in the respective soc specific file
+	echo never > /sys/kernel/mm/transparent_hugepage/enabled
+	# Prevent page faults on THP-elgible VMAs from causing reclaim or compaction
+	echo never > /sys/kernel/mm/transparent_hugepage/defrag
+
+	## Goal is to make khugepaged as inert as possible using the below settings
+	# Prevent khugepaged from doing reclaim or compaction
+	echo 0 > /sys/kernel/mm/transparent_hugepage/khugepaged/defrag
+	# Minimize the number of pages that khugepaged will scan
+	echo 1 > /sys/kernel/mm/transparent_hugepage/khugepaged/pages_to_scan
+	# Maximize the amount of time that khugepaged is asleep for
+	echo 4294967295 > /sys/kernel/mm/transparent_hugepage/khugepaged/scan_sleep_millisecs
+	echo 4294967295 > /sys/kernel/mm/transparent_hugepage/khugepaged/alloc_sleep_millisecs
+	# Restrict khugepaged promotions as much as possible. Only allow khugepaged to promote
+	# if all pages in a VMA are (1) not invalid PTEs, (2) not swapped out PTEs, (3) not
+	# shared PTEs.
+	echo 0 > /sys/kernel/mm/transparent_hugepage/khugepaged/max_ptes_none
+	echo 0 > /sys/kernel/mm/transparent_hugepage/khugepaged/max_ptes_swap
+	echo 0 > /sys/kernel/mm/transparent_hugepage/khugepaged/max_ptes_shared
 
 	MemTotalStr=`cat /proc/meminfo | grep MemTotal`
 	MemTotal=${MemTotalStr:16:8}
@@ -191,35 +164,52 @@ function configure_memory_parameters() {
 	else
 		echo 4096 > /proc/sys/vm/min_free_kbytes
 	fi
-	# Disable wsf for all targets beacause we are using efk.
-	# wsf Range : 1..1000 So set to bare minimum value 1.
-	echo 1 > /proc/sys/vm/watermark_scale_factor
 
 	#Set per-app max kgsl reclaim limit and per shrinker call limit
 	if [ -f /sys/class/kgsl/kgsl/page_reclaim_per_call ]; then
 		echo 38400 > /sys/class/kgsl/kgsl/page_reclaim_per_call
 	fi
 	if [ -f /sys/class/kgsl/kgsl/max_reclaim_limit ]; then
-		echo 25600 > /sys/class/kgsl/kgsl/max_reclaim_limit
+		echo 51200 > /sys/class/kgsl/kgsl/max_reclaim_limit
 	fi
 }
 
-# Set Memory parameters.
+#Implementing this mechanism to jump to powersave governor if the script is not running
+#as it would be an indication for devs for debug purposes.
+fallback_setting()
+{
+        governor="powersave"
+        for i in `ls -d /sys/devices/system/cpu/cpufreq/policy[0-9]*`
+        do
+                if [ -f $i/scaling_governor ] ; then
+                        echo $governor > $i/scaling_governor
+                fi
+        done
+}
+
 configure_memory_parameters
 
-if [ -f /sys/devices/soc0/chip_family ]; then
-	chipfamily=`cat /sys/devices/soc0/chip_family`
+if [ -f /sys/devices/soc0/soc_id ]; then
+	platformid=`cat /sys/devices/soc0/soc_id`
 fi
 
-case "$chipfamily" in
-	"0x84")
-		/vendor/bin/sh /vendor/bin/init.kernel.post_boot-parrot.sh
+case "$platformid" in
+	"557"|"577"|"645"|"646"|"682"|"696"|"702")
+		#Pass as an argument the max number of clusters supported on the SOC
+		/vendor/bin/sh /vendor/bin/init.kernel.post_boot-pineapple.sh 4
 		;;
-	"0x8d")
-		/vendor/bin/sh /vendor/bin/init.kernel.post_boot-ravelin.sh
+	"614"|"632"|"642"|"643"|"700")
+		#Pass as an argument the max number of clusters supported on the SOC
+		/vendor/bin/sh /vendor/bin/init.kernel.post_boot-cliffs.sh 3
 		;;
 	*)
-		echo "***WARNING***: Invalid chip family\n\t No postboot settings applied!!\n"
+		echo "***WARNING***: Invalid SoC ID\n\t No postboot settings applied!!\n"
+		fallback_setting
 		;;
 esac
 
+# set rq_affinity to 0 on ufs devices
+for sd in /sys/block/sd*/queue/rq_affinity
+do
+	echo 0 > $sd
+done

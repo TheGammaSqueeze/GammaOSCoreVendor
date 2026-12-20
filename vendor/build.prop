@@ -2,72 +2,89 @@
 # from generate-common-build-props
 # These properties identify this partition image.
 ####################################
-ro.product.vendor.brand=TRIMUI
-ro.product.vendor.device=TG4070
-ro.product.vendor.manufacturer=Rongyejia
-ro.product.vendor.model=TG4070
-ro.product.vendor.name=TG4070
-ro.vendor.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi
-ro.vendor.product.cpu.abilist32=armeabi-v7a,armeabi
+ro.product.vendor.brand=qti
+ro.product.vendor.device=pineapple
+ro.product.vendor.manufacturer=QUALCOMM
+ro.product.vendor.model=RG DDS
+ro.product.vendor.name=pineapple
+ro.product.model_for_attestation=
+ro.product.brand_for_attestation=
+ro.product.name_for_attestation=
+ro.vendor.product.cpu.abilist=arm64-v8a
+ro.vendor.product.cpu.abilist32=
 ro.vendor.product.cpu.abilist64=arm64-v8a
-ro.vendor.build.date=Tue Sep 29 11:46:50 CST 2026
-ro.vendor.build.date.utc=1790653610
-ro.vendor.build.fingerprint=TRIMUI/parrot/parrot:12/SKQ1.241108.001/raymanfeng09291146:user/release-keys
-ro.vendor.build.id=SKQ1.241108.001
-ro.vendor.build.tags=release-keys
+ro.vendor.build.date=Wed Nov 25 22:02:24 CST 2026
+ro.vendor.build.date.utc=1795615344
+ro.vendor.build.fingerprint=qti/pineapple/pineapple:14/UKQ1.260430.001/builder111252202:user/test-keys
+ro.vendor.build.id=UKQ1.260430.001
+ro.vendor.build.tags=test-keys
 ro.vendor.build.type=user
-ro.vendor.build.version.incremental=eng.rayman.20260929.114915
-ro.vendor.build.version.release=12
-ro.vendor.build.version.release_or_codename=12
-ro.vendor.build.version.sdk=32
+ro.vendor.build.version.incremental=eng.builde.20261125.220605
+ro.vendor.build.version.release=14
+ro.vendor.build.version.release_or_codename=14
+ro.vendor.build.version.sdk=34
 ####################################
-# from out/target/product/parrot/obj/ETC/android_info_prop_intermediates/android_info.prop
+# from out/target/product/pineapple/obj/ETC/android_info_prop_intermediates/android_info.prop
 ####################################
 ####################################
 # from variable ADDITIONAL_VENDOR_PROPERTIES
 ####################################
-ro.vndk.version=32
+ro.vndk.version=34
 ro.bionic.arch=arm64
 ro.bionic.cpu_variant=kryo300
-ro.bionic.2nd_arch=arm
-ro.bionic.2nd_cpu_variant=cortex-a75
+ro.bionic.2nd_arch=
+ro.bionic.2nd_cpu_variant=
 persist.sys.dalvik.vm.lib.2=libart.so
 dalvik.vm.isa.arm64.variant=kryo300
 dalvik.vm.isa.arm64.features=default
-dalvik.vm.isa.arm.variant=cortex-a75
-dalvik.vm.isa.arm.features=default
 ro.minui.pixel_format=RGBX_8888
 ro.boot.dynamic_partitions=true
-ro.product.first_api_level=33
-ro.board.first_api_level=31
-ro.board.api_level=31
-ro.vendor.build.security_patch=2025-08-05
-ro.product.board=Rongyejia
-ro.board.platform=parrot
-ro.hwui.use_vulkan=
+ro.product.first_api_level=34
+ro.board.first_api_level=34
+ro.board.api_level=34
+ro.vendor.build.security_patch=2026-04-05
+ro.product.board=pineapple
+ro.board.platform=pineapple
+ro.hwui.use_vulkan=true
 ro.build.ab_update=true
 ####################################
 # from variable PRODUCT_VENDOR_PROPERTIES
 ####################################
 ro.virtual_ab.enabled=true
+ro.virtual_ab.compression.enabled=true
+ro.virtual_ab.userspace.snapshots.enabled=true
+ro.virtual_ab.io_uring.enabled=true
+ro.virtual_ab.compression.xor.enabled=true
+ro.virtual_ab.batch_writes=true
+ro.virtual_ab.compression.threads=true
 external_storage.projid.enabled=1
 external_storage.casefold.enabled=1
 external_storage.sdcardfs.enabled=0
-ro.zygote=zygote64_32
+ro.zygote=zygote64
+dalvik.vm.dex2oat64.enabled=true
 keyguard.no_require_sim=true
 ro.com.android.dataroaming=true
 ro.config.ringtone=Ring_Synth_04.ogg
 # Removed by post_process_props.py because overridden by ro.config.notification_sound?=OnTheHunt.ogg
 #ro.config.notification_sound?=pixiedust.ogg
-# Removed by post_process_props.py because overridden by ro.zygote=zygote64_32
+# Removed by post_process_props.py because overridden by ro.zygote=zygote64
 #ro.zygote?=zygote32
 ro.logd.size.stats=64K
 log.tag.stats_log=I
 ro.carrier=unknown
 ro.config.notification_sound=OnTheHunt.ogg
 ro.config.alarm_alert=Alarm_Classic.ogg
-ro.mediaserver.64b.enable=true
-graphics.gpu.profiler.support=true
+ro.recovery.usb.vid=18D1
+ro.recovery.usb.adb.pid=D001
+ro.recovery.usb.fastboot.pid=4EE0
+dalvik.vm.heapstartsize=16m
+dalvik.vm.heapgrowthlimit=256m
+dalvik.vm.heapsize=512m
+dalvik.vm.heaptargetutilization=0.5
+dalvik.vm.heapminfree=8m
+dalvik.vm.heapmaxfree=32m
+ro.vendor.bt.bdaddr_path=/mnt/vendor/persist/cus_bt_mac
+debug.angle.feature_overrides_enabled=preferLinearFilterForYUV:mapUnspecifiedColorSpaceToPassThrough
 ####################################
 # from variable PRODUCT_DEFAULT_PROPERTY_OVERRIDES
 ####################################
@@ -80,47 +97,48 @@ ro.surface_flinger.set_touch_timer_ms=200
 ro.surface_flinger.force_hwc_copy_for_virtual_displays=true
 ro.surface_flinger.max_frame_buffer_acquired_buffers=3
 ro.surface_flinger.max_virtual_display_dimension=4096
+ro.surface_flinger.clear_slots_with_set_layer_buffer=false
 ro.surface_flinger.game_default_frame_rate_override=60
+ro.surface_flinger.supports_background_blur=1
 ro.surface_flinger.has_wide_color_display=true
 ro.surface_flinger.has_HDR_display=true
 ro.surface_flinger.wcg_composition_dataspace=143261696
-ro.surface_flinger.supports_background_blur=0
 ####################################
 # from variable PRODUCT_PROPERTY_OVERRIDES
 ####################################
 ro.soc.manufacturer=QTI
-ro.control_privapp_permissions=enforce
+ro.control_privapp_permissions=disable
 persist.vendor.qcomsysd.enabled=1
 vendor.power.pasr.enabled=true
 vendor.pasr.activemode.enabled=true
 persist.backup.ntpServer=0.pool.ntp.org
 sys.vendor.shutdown.waittime=500
 ro.frp.pst=/dev/block/bootdevice/by-name/frp
-dalvik.vm.heapstartsize=16m
-dalvik.vm.heapsize=512m
-dalvik.vm.heapgrowthlimit=384m
-dalvik.vm.heaptargetutilization=0.5
-dalvik.vm.heapminfree=8m
-dalvik.vm.heapmaxfree=32m
 ro.vendor.beluga.p=0x3
 ro.vendor.beluga.c=0x4800
 ro.vendor.beluga.s=0x900
 ro.vendor.beluga.t=0x240
+persist.sys.vmenable=false
+persist.sys.vmenable.size=4G
 ro.vendor.extension_library=libqti-perfd-client.so
-ro.vendor.perf-hal.ver=2.3
+ro.vendor.perf-hal.ver=3.0
 ro.vendor.perf.scroll_opt=1
+vendor.perf.framepacing.enable=1
 wifi.aware.interface=wifi-aware0
 ro.incremental.enable=yes
-persist.vendor.qfp=true
 ro.vendor.qspm.enable=true
+persist.vendor.ssr.restart_level=ALL_ENABLE
+persist.vendor.vibrator.level=2
+persist.vendor.vibrator.led_perform=1
+persist.vendor.vibrator.led_envelope=1
 persist.vendor.radio.enableadvancedscan=true
 persist.sys.fuse.passthrough.enable=true
-persist.vendor.ssr.restart_level=ALL_ENABLE
+ro.mediaserver.64b.enable=true
 vendor.hw.fm.init=0
 vendor.mm.enable.qcom_parser=16777215
-ro.hardware.vulkan=adreno
-ro.hardware.egl=adreno
+ro.gfx.driver.1=com.qualcomm.qti.gpudrivers.pineapple.api34
 ro.opengles.version=196610
+graphics.gpu.profiler.support=true
 af.fast_track_multiplier=1
 ro.audio.flinger_standbytime_ms=2000
 vendor.audio_hal.period_size=192
@@ -133,8 +151,10 @@ persist.vendor.audio.fluence.voicecall=true
 persist.vendor.audio.fluence.voicerec=false
 persist.vendor.audio.fluence.speaker=true
 persist.vendor.audio.fluence.tmic.enabled=false
-ro.qc.sdk.audio.ssr=false
 ro.qc.sdk.audio.fluencetype=none
+persist.audio.fluence.voicecall=true
+persist.audio.fluence.voicerec=false
+persist.audio.fluence.speaker=true
 persist.vendor.audio.spv3.enable=true
 persist.vendor.audio.avs.afe_api_version=2
 vendor.audio.tunnel.encode=false
@@ -155,8 +175,9 @@ vendor.audio.safx.pbe.enabled=false
 vendor.audio.parser.ip.buffer.size=262144
 vendor.audio.flac.sw.decoder.24bit=true
 vendor.audio.hal.boot.timeout.ms=20000
+persist.vendor.bt.a2dp_offload_cap=sbc-aptx-aptxtws-aptxhd-aac-ldac
 ro.bluetooth.a2dp_offload.supported=true
-persist.bluetooth.a2dp_offload.disabled=false
+persist.bluetooth.a2dp_offload.disabled=true
 persist.bluetooth.a2dp_offload.cap=sbc-aac-aptx-aptxhd-ldac
 vendor.audio.use.sw.alac.decoder=true
 vendor.audio.use.sw.ape.decoder=true
@@ -169,10 +190,14 @@ vendor.audio_hal.in_period_size=144
 vendor.audio_hal.period_multiplier=3
 vendor.audio.adm.buffering.ms=2
 vendor.audio.volume.headset.gain.depcal=true
+persist.audio.fluence.voicecomm=true
 vendor.audio.c2.preferred=true
 debug.c2.use_dmabufheaps=1
 vendor.qc2audio.suspend.enabled=true
 vendor.qc2audio.per_frame.flac.dec.enabled=true
+vendor.audio.compress_capture.enabled=true
+vendor.audio.compress_capture.aac=true
+vendor.audio.compress_capture.aac.cut_off_freq=-1
 debug.stagefright.omx_default_rank=0
 vendor.audio.hal.output.suspend.supported=true
 aaudio.mmap_policy=2
@@ -183,7 +208,7 @@ persist.vendor.audio.voicecall.speaker.stereo=true
 persist.vendor.bt.aac_frm_ctl.enabled=true
 persist.vendor.bt.aac_vbr_frm_ctl.enabled=true
 persist.vendor.audio.ha_proxy.enabled=true
-vendor.audio.feature.a2dp_offload.enable=true
+vendor.audio.feature.a2dp_offload.enable=false
 vendor.audio.feature.afe_proxy.enable=true
 vendor.audio.feature.anc_headset.enable=false
 vendor.audio.feature.battery_listener.enable=true
@@ -225,8 +250,9 @@ vendor.audio.feature.vbat.enable=true
 vendor.audio.feature.wsa.enable=false
 vendor.audio.feature.audiozoom.enable=false
 vendor.audio.feature.snd_mon.enable=true
-vendor.audio.feature.dmabuf.cma.memory.enable=true
+vendor.audio.feature.dmabuf.cma.memory.enable=false
 vendor.audio.hdr.record.enable=false
+vendor.audio.offload.playspeed=true
 persist.vendor.qcom.bluetooth.a2dp_offload_cap=sbc-aptx-aptxtws-aptxhd-aac-ldac-aptxadaptiver2
 persist.vendor.qcom.bluetooth.aac_frm_ctl.enabled=true
 persist.vendor.qcom.bluetooth.twsp_state.enabled=false
@@ -235,19 +261,48 @@ persist.vendor.qcom.bluetooth.scram.enabled=false
 persist.vendor.qcom.bluetooth.aac_vbr_ctl.enabled=true
 persist.vendor.qcom.bluetooth.aptxadaptiver2_1_support=true
 persist.sys.fflag.override.settings_bluetooth_hearing_aid=true
-ro.vendor.bluetooth.csip_qti=true
-bluetooth.profile.asha.central.enabled=false
-camera.disable_zsl_mode=1
+persist.vendor.qcom.bluetooth.lossless_aptx_adaptive_le.enabled=true
+bluetooth.profile.bap.broadcast.assist.enabled=true
+bluetooth.profile.bap.broadcast.source.enabled=true
+bluetooth.profile.bap.unicast.client.enabled=true
+bluetooth.profile.vcp.controller.enabled=true
+bluetooth.profile.csip.set_coordinator.enabled=true
+bluetooth.profile.mcp.server.enabled=true
+bluetooth.profile.ccp.server.enabled=true
+bluetooth.profile.hap.client.enabled=true
+persist.vendor.qcom.bluetooth.dualmode_transport_support=true
+persist.vendor.qcom.bluetooth.a2dp_offload_cap=sbc-aptx-aptxtws-aptxhd-aac-ldac-aptxadaptiver2
+persist.vendor.qcom.bluetooth.aac_frm_ctl.enabled=true
+persist.vendor.qcom.bluetooth.twsp_state.enabled=false
+persist.vendor.qcom.bluetooth.a2dp_mcast_test.enabled=false
+persist.vendor.qcom.bluetooth.scram.enabled=false
+persist.vendor.qcom.bluetooth.aac_vbr_ctl.enabled=true
+persist.vendor.qcom.bluetooth.aptxadaptiver2_1_support=true
+persist.sys.fflag.override.settings_bluetooth_hearing_aid=true
+persist.vendor.qcom.bluetooth.lossless_aptx_adaptive_le.enabled=true
+bluetooth.profile.bap.broadcast.assist.enabled=true
+bluetooth.profile.bap.broadcast.source.enabled=true
+bluetooth.profile.bap.unicast.client.enabled=true
+bluetooth.profile.vcp.controller.enabled=true
+bluetooth.profile.csip.set_coordinator.enabled=true
+bluetooth.profile.mcp.server.enabled=true
+bluetooth.profile.ccp.server.enabled=true
+bluetooth.profile.hap.client.enabled=true
+persist.vendor.qcom.bluetooth.dualmode_transport_support=true
 ro.camera.enableCamera1MaxZsl=1
+ro.camera.disableHeicUltraHDR=true
 drm.service.enabled=true
+vendor.wv.oemcrypto.debug.enable_hlos_data_path=true
 persist.demo.hdmirotationlock=false
 persist.sys.sf.color_saturation=1.0
+persist.sys.sf.color_mode=9
 debug.sf.hw=0
 debug.egl.hw=0
 debug.sf.latch_unsignaled=1
-debug.sf.high_fps_late_app_phase_offset_ns=1000000
+debug.sf.auto_latch_unsignaled=1
 debug.mdpcomp.logs=0
 vendor.gralloc.disable_ubwc=0
+vendor.gralloc.enable_logs=0
 vendor.display.disable_scaler=0
 vendor.display.disable_excl_rect=0
 vendor.display.disable_excl_rect_partial_fb=1
@@ -256,204 +311,85 @@ vendor.display.enable_optimize_refresh=0
 vendor.display.use_smooth_motion=1
 vendor.display.disable_stc_dimming=1
 vendor.display.enable_dpps_dynamic_fps=1
-debug.sf.high_fps_late_sf_phase_offset_ns=-2000000
-debug.sf.high_fps_early_phase_offset_ns=-4000000
-debug.sf.high_fps_early_gl_phase_offset_ns=-2000000
-debug.sf.disable_client_composition_cache=1
+debug.sf.disable_client_composition_cache=0
 debug.sf.enable_gl_backpressure=1
 debug.sf.enable_advanced_sf_phase_offset=1
-debug.sf.predict_hwc_composition_strategy=0
-debug.sf.treat_170m_as_sRGB=1
+vendor.display.vds_allow_hwc=1
+debug.sf.use_phase_offsets_as_durations=1
+debug.sf.late.app.duration=13666666
+debug.sf.early.app.duration=13666666
+debug.sf.earlyGl.app.duration=13666666
+debug.sf.early.sf.duration=10500000
+debug.sf.earlyGl.sf.duration=10500000
+debug.sf.late.sf.duration=10500000
 vendor.display.enable_async_vds_creation=1
 vendor.display.enable_rounded_corner=1
 vendor.display.disable_3d_adaptive_tm=1
-vendor.display.disable_sdr_dimming=1
+vendor.display.disable_sdr_dimming=0
 vendor.display.enable_rc_support=1
 vendor.display.disable_sdr_histogram=1
 vendor.display.enable_hdr10_gpu_target=1
+debug.sf.predict_hwc_composition_strategy=0
+debug.sf.treat_170m_as_sRGB=1
 vendor.display.enable_display_extensions=1
+debug.graphics.game_default_frame_rate.disabled=1
 vendor.display.disable_offline_rotator=1
 vendor.display.enable_async_powermode=0
-debug.sf.enable_hwc_vds=false
-vendor.display.vds_allow_hwc=true
-persist.sys.sf.color_mode=7
 vendor.display.disable_hw_recovery_dump=1
 vendor.display.enable_early_wakeup=1
 persist.vendor.dpm.vndr.idletimer.mode=default
 persist.vendor.dpm.vndr.halservice.enable=1
 persist.vendor.dpm.vndr.feature=11
-persist.vendor.rcs.singlereg.feature=1
 ro.hardware.keystore_desede=true
 ro.crypto.metadata_init_delete_all_keys.enabled=true
+vendor.gatekeeper.is_security_level_spu=0
 debug.stagefright.c2inputsurface=-1
+debug.stagefright.ccodec=4
+debug.c2.use_dmabufheaps=1
+debug.stagefright.c2inputsurface=-1
+debug.stagefright.ccodec=4
+debug.c2.use_dmabufheaps=1
+debug.stagefright.c2inputsurface=-1
+debug.stagefright.ccodec=4
+debug.c2.use_dmabufheaps=1
 ro.vendor.extension_library=libqti-perfd-client.so
-ro.vendor.perf-hal.ver=2.3
+ro.vendor.perf-hal.ver=3.0
 ro.vendor.perf.scroll_opt=1
+vendor.perf.framepacing.enable=1
 persist.vendor.sensors.enable.mag_filter=true
+persist.vendor.sensors.enable.mag_filter=true
+vendor.spu.rkp_enabled=true
+ro.hardware.keystore_desede=true
 persist.vendor.radio.apm_sim_not_pwdn=1
 persist.vendor.radio.sib16_support=1
 persist.vendor.radio.custom_ecc=1
 persist.vendor.radio.procedure_bytes=SKIP
-persist.radio.multisim.config=null
-vendor.usb.rndis.func.name=ncm
+persist.radio.multisim.config=dsds
+vendor.usb.rndis.func.name=gsi
 vendor.usb.rmnet.func.name=gsi
 vendor.usb.rmnet.inst.name=rmnet
 vendor.usb.dpl.inst.name=dpl
+vendor.usb.controller=a600000.dwc3
 vendor.usb.qdss.inst.name=qdss_sw
 vendor.usb.diag.func.name=ffs
 vendor.usb.use_ffs_mtp=1
 sys.usb.mtp.batchcancel=1
 vendor.usb.use_gadget_hal=1
+debug.stagefright.c2inputsurface=-1
 debug.stagefright.ccodec=4
-ro.vendor.model_gms=true
-persist.sys.timezone=America/New_York
-ro.vendor.build_region=row
-config.disable_cameraservice=true
-drm.service.enabled=true
-ro.apex.updatable=true
-persist.vendor.swap_file.settings=0
-persist.vendor.swap_file.changed=false
-# Auto-added by post_process_props.py
-persist.sys.usb.config=none
-# end of file
-
+debug.c2.use_dmabufheaps=1
+wifi.aware.interface=wifi-aware0
+persist.dbg.volte_avail_ovr=0
+persist.dbg.vt_avail_ovr=0
+persist.dbg.wfc_avail_ovr=0
+vendor.gatekeeper.disable_spu=true
+vendor.gatekeeper.is_security_level_spu=0
+ro.vendor.gatekeeper.software=true
+# GammaOS
+ro.gammaos.device=anbernicrgdds
 # GammaOS: permanent wireless adb (no pairing, legacy tcpip)
 persist.adb.tcp.port=5555
 # GammaOS: default USB composition = standard Google ADB (18D1), which the host
-# binds as adb; stock init.qcom.usb.sh would otherwise pick the Qualcomm
-# diag,adb composite (05C6:901D) on debuggable builds
+# binds as adb, instead of the Qualcomm diag,adb composite (05C6:901D)
 persist.vendor.usb.config=adb
-
-# GammaOS: device
-ro.gammaos.device=trimuibrickhammerprou
-
-# GammaOS: RGB lights (gammargb, the TrimUI Brick defaults; the screen sampler
-# samples at 8 fps with a 50 fps fade, and gammargb glides between samples at 60 fps)
-persist.gammaos.rgb.allow_protected=1
-persist.gammaos.rgb.black_avg_threshold=1
-persist.gammaos.rgb.brightness_curve_exp=1.6
-persist.gammaos.rgb.color_split=0
-persist.gammaos.rgb.effect=follow
-persist.gammaos.rgb.enable=1
-persist.gammaos.rgb.fade.enable=true
-persist.gammaos.rgb.fade.fps=50
-persist.gammaos.rgb.fps=8
-persist.gammaos.rgb.sample.pre_fx=true
-persist.gammaos.rgb.sample_size_px=64
-persist.gammaos.rgb.saturation_boost=1.9
-persist.gammaos.rgb.scale_with_brightness=1
-persist.gammaos.rgb.split=1
-persist.gammaos.rgb.use_re_readback=1
-persist.gammaos.rgb.disable_gray_blend=1
-persist.gammaos.rgb.brightness_override_threshold=0
-persist.gammaos.rgb.min_led_brightness=14
-persist.gammaos.rgb.use_hwc=0
-persist.gammaos.rgb.effect1.supported=1
-persist.gammaos.rgb.effect2.supported=1
-persist.gammaos.rgb.effect3.supported=1
-persist.gammaos.rgb.effect4.supported=1
-persist.gammaos.rgb.effect5.supported=1
-# Ceiling for the LED drive levels (TrimUI's own "extreme" limit), see gammargb
-persist.gammaos.rgb.hw_max=110
-
-# GammaOS: controls (trimui_inputd, uinput pad "TRIMUI Player1")
-persist.gammaos.gamepad.devices=TRIMUI Player1
-persist.gammaos.gamepad.enable=1
-persist.gammaos.gamepad.config_version=1
-# L2/R2 (BTN_TL2 312 / BTN_TR2 313) also drive the analog triggers ABS_BRAKE (10)
-# and ABS_GAS (9) for racing games; the trailing :1 keeps forwarding the digital
-# L2/R2 buttons too. Format: btn:axis:value:keep.
-persist.gammaos.gamepad.btn_axis=312:10:32767:1,313:9:32767:1
-persist.gammaos.rotate.dev_name=Xbox Wireless Controller
-persist.gammaos.rotate.down_action=clock
-persist.gammaos.rotate.enabled=1
-persist.gammaos.rotate.key_code=1
-persist.gammaos.rotate.key_type=5
-# the function switch opens the PSP clock in the home (as the TrimUI Brick)
-persist.gammaos.nano.pspclock=1
-# the clock pauses the app under it (SIGSTOP while it is up, resumed when it
-# closes), as on the RG Rotate
-persist.gammaos.nano.pspclock.freezeapp=1
-# clock parallax: "gain,rot,sx,sy". rot=0: this accelerometer is aligned with the
-# landscape panel (nano's default 1 is for the RG Rotate's 90 degree sensor mount)
-persist.gammaos.nano.pspclock.tilt.cal=0.12,0,-1,-1
-# the XMB clock and wave at full resolution
-persist.gammaos.nano.ps3xmb.halfres.clock=0
-persist.gammaos.nano.ps3xmb.halfres.wave=0
-
-# GammaOS: quick settings (as the TrimUI Brick)
-persist.gammaos.qs.override_default_tiles=1
-persist.gammaos.qs.override_default_tiles_0=internet,bt,performance,gammashader,gammargb,gammaeq,rotation,screenmap
-persist.gammaos.qs.override_default_tiles_1=deepsleepmode,immersivemode,abxy,dpadAnalogToggle,analogsensitivity
-persist.gammaos.qs.override_default_tiles_2=analogdeadzone,analogcalibration,analogaxis,rightanalogaxis
-persist.gammaos.qs.override_default_tiles_3=retroarchmenubuttonoverride,mappingeditor
-persist.gammaos.qs.blacklist_0=dcdimmingemulation,launchguard,dualstack,gammasecondarydisplay
-persist.gammaos.qs.blacklist_1=gammadualfocus,gammasplitbrightness,globalbfi,gammarefresh
-persist.gammaos.qs.blacklist_2=477v,usbcontrollerswitch,fan
-
-# GammaOS: clock policies (init.gammaos_power.rc): max, stock, powersave
-persist.gammaos.performance_mode=stock
-
-# GammaOS: home and pad behaviour
-persist.gammaos.gamepad.full_reload=1
-persist.gammaos.gamepad.hide_source=1
-persist.gammaos.gamepad.merge=1
-persist.gammaos.audio.multivolume=true
-persist.gammaos.privacy_indicators=0
-persist.gammaos.nano.cc.touchdev=fts_ts
-persist.gammaos.nano.ps3xmb=1
-# home theme: 5 = GammaOS (0 GammaOS XMB, 1 DSi, 2 Minima, 3 ES-DE, 4 3DS)
-persist.gammaos.nano.ndstheme=5
-# accent colour: 15 = Blue (index into the home's colour list, 0 = Original)
-persist.gammaos.nano.ps3xmb.color=15
-persist.gammaos.nano.minima=0
-persist.gammaos.nano.ps3xmb.controlcenter=1
-persist.gammaos.nano.xmb_mode=1
-# RetroArch games run in the RetroArch app, not retroarch-nano (unset would mean
-# retroarch-nano); retroarch_asked skips the first-use question that offers it
-persist.gammaos.nano.retroarch_nano=0
-persist.gammaos.nano.retroarch_asked=1
-persist.gammaos.nano.drastic_nano=1
-# big cluster (Cortex-A78, cpus 4-7) for the home and the emulators
-persist.gammaos.nano.cpu_mask=f0
-persist.gammaos.drastic_nano.cpu_mask=f0
-
-# GammaOS: home defaults as the TrimUI Brick (12-hour clock, in-game overlay,
-# Wi-Fi, drastic-nano QR layout, boot animation, drastic-nano screen layout).
-# Not ultra_low_power_saving_mode: the Brick implements it with its own sleep
-# scripts, not ported to this console yet.
-persist.gammaos.nano.clock12=1
-persist.gammaos.nano.overlay=1
-persist.gammaos.nano.wifi=1
-persist.gammaos.nano.drastic_qr_layout=1
-persist.bootanim.skip_nano=0
-persist.gammaos.drastic_nano.layout_preset=2
-persist.gammaos.drastic_nano.orientation=auto
-persist.gammaos.drastic_nano.pip_alpha=80
-
-# GammaOS: SurfaceFlinger starts from the display composer's running trigger
-# (GSI init.rc), not before it: started early it read a different GPU
-# identity than the allocator stamps into buffers (RP Duo Lite).
-ro.vendor.gammaos.sf_wait_for_composer=true
-
-# GammaOS: DS games run in drastic-nano by default (with
-# persist.gammaos.nano.drastic_nano=1 above; "melonds" here would pick melonds-nano)
-ro.gammaos.nano.ds_default=drastic
-# drastic-nano renders through SurfaceFlinger (hosted by the DrasticSf activity),
-# so its display settings (sf_half_res, sf_16bit, shader) apply, as on the TrimUI
-# Brick. "auto" would take the DRM-direct path, which this console has and which
-# ignores them.
-persist.gammaos.drastic_nano.backend=sf
-# drastic-nano video defaults: the TrimUI Brick's set, retuned on the Brick Pro U
-# (2026-12-20: high-resolution 3D, 32-bit colour, stretch scaling).
-# These are defaults: an in-menu change writes the same prop to /data and wins.
-persist.gammaos.drastic_nano.scaling=stretch
-persist.gammaos.drastic_nano.frameskip_type=1
-persist.gammaos.drastic_nano.sf_half_res=1
-persist.gammaos.drastic_nano.sf_16bit=0
-persist.gammaos.drastic_nano.hires3d=1
-persist.gammaos.drastic_nano.threaded3d=1
-persist.gammaos.drastic_nano.disable_edge=1
-persist.gammaos.drastic_nano.frame_sync=0
-persist.gammaos.drastic_nano.shader=None
-persist.gammaos.drastic_nano.frameskip=0
+# end of file
