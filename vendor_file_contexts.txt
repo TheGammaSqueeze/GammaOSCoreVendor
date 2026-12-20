@@ -2943,3 +2943,5 @@
 /vendor/usr/idc/goodix\-ts\-sec\.idc u:object_r:vendor_idc_file:s0
 /vendor/bin/early_adb\.sh u:object_r:vendor_file:s0
 /vendor/etc/init/init\.gammaos\-early\-adb\.rc u:object_r:vendor_configs_file:s0
+/vendor/lib64/libgammaos_drmmaster\.so u:object_r:same_process_hal_file:s0
+/vendor/etc/init/init\.gammaos\-joypad\.rc u:object_r:vendor_configs_file:s0

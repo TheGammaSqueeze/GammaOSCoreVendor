@@ -2585,3 +2585,5 @@ vendor/usr/idc/fts_ts_sec.idc 0 0 0644
 vendor/usr/idc/goodix-ts-sec.idc 0 0 0644
 vendor/bin/early_adb.sh 0 2000 0755
 vendor/etc/init/init.gammaos-early-adb.rc 0 0 0644
+vendor/lib64/libgammaos_drmmaster.so 0 0 0644
+vendor/etc/init/init.gammaos-joypad.rc 0 0 0644

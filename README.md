@@ -78,6 +78,17 @@ regenerate all three files:
   only once at startup, and the stock boot started it before the mount, which
   left USB adb off until adbd was restarted.
 - Wireless adb on TCP 5555 every boot (`persist.adb.tcp.port=5555`).
+- USB gadget built in `post-fs-data` instead of `zygote-start`
+  (`etc/init/hw/init.qcom.usb.rc`): the nano boot never triggers zygote-start,
+  so the gadget and its functions were never made and USB was dead in nano mode.
+- Display handover: the composer runs with `libgammaos_drmmaster.so`
+  preloaded and `CAP_SYS_ADMIN`, so it takes DRM master back after the nano
+  home or an emulator drawing through DRM, and apps launched from the home
+  show instead of staying black.
+- Controls (`etc/init/init.gammaos-joypad.rc`): the singleadc_joypad driver
+  starts disabled; it is enabled in post-fs (before the nano home starts),
+  with stick scale 1500 and the Xbox layout with analog L2/R2, and turned off
+  with the screen. gammapad takes `retrogame_joypad` as its source.
 - `ro.gammaos.device=anbernicrgdds` (console name for updates and
   registration).
 

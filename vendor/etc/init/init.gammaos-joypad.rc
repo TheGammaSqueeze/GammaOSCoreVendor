@@ -1,0 +1,35 @@
+# GammaOS: RG DDS built-in controls.
+#
+# The controls are the singleadc_joypad driver (MCU ddc002), input device
+# "retrogame_joypad". The driver starts disabled (enable=0) and the stock
+# Anbernic system turns it on from its own apps; the GammaOS system does not,
+# so the vendor does it here. gammapad (system) then takes retrogame_joypad as
+# its source, hides the node and presents the virtual Xbox pad.
+#
+# Settings, the same as on the RG 55G1 (same driver):
+#   jokstick_cal_scale 1500        stick calibration scale (driver default 1000)
+#   remapkey_xbox_switch_bt_tr 2   Xbox layout with analog L2/R2 (ABS_Z/ABS_RZ)
+#
+# The joypad is enabled as early as its sysfs node exists, so the nano home
+# (started about 2 s into boot) reads input from its first frame. It is turned
+# off while the screen is off and set up again when the screen comes back.
+
+on post-fs
+    write /sys/devices/platform/soc/soc:singleadc_joypad/jokstick_cal_scale 1500
+    write /sys/devices/platform/soc/soc:singleadc_joypad/remapkey_xbox_switch_bt_tr 2
+    write /sys/devices/platform/soc/soc:singleadc_joypad/enable 1
+
+# again once the vendor modules are surely loaded (a write to a missing node is
+# logged and skipped)
+on boot
+    write /sys/devices/platform/soc/soc:singleadc_joypad/jokstick_cal_scale 1500
+    write /sys/devices/platform/soc/soc:singleadc_joypad/remapkey_xbox_switch_bt_tr 2
+    write /sys/devices/platform/soc/soc:singleadc_joypad/enable 1
+
+on property:sys.screen.state=off
+    write /sys/devices/platform/soc/soc:singleadc_joypad/enable 0
+
+on property:sys.screen.state=on
+    write /sys/devices/platform/soc/soc:singleadc_joypad/enable 1
+    write /sys/devices/platform/soc/soc:singleadc_joypad/jokstick_cal_scale 1500
+    write /sys/devices/platform/soc/soc:singleadc_joypad/remapkey_xbox_switch_bt_tr 2

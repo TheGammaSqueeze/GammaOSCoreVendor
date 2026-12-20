@@ -49,7 +49,12 @@ on charger
     wait /sys/class/udc/${sys.usb.controller}
     setprop sys.usb.configfs 1
 
-on zygote-start
+# GammaOS: the gadget is built in post-fs-data instead of zygote-start. The
+# GammaOS nano boot never triggers zygote-start (it starts zygote itself), so
+# the gadget, its functions and the FunctionFS mounts were never made and the
+# gadget HAL failed to apply any composition: no USB adb, MTP or anything else.
+# post-fs-data runs in both boot paths, right before zygote-start in a normal one.
+on post-fs-data
     mount configfs none /config
     chown system usb /config/usb_gadget/
     mkdir /config/usb_gadget/g1 0770 system usb
@@ -183,7 +188,7 @@ on zygote-start
     write /config/usb_gadget/g1/strings/0x409/product ${vendor.usb.product_string}
     write /config/usb_gadget/g2/strings/0x409/product ${vendor.usb.product_string}
 
-on zygote-start && property:vendor.usb.use_ffs_mtp=1
+on post-fs-data && property:vendor.usb.use_ffs_mtp=1
    mkdir /config/usb_gadget/g1/functions/ffs.mtp 0770 system usb
    mkdir /config/usb_gadget/g1/functions/ffs.ptp 0770 system usb
    mkdir /dev/usb-ffs/mtp 0770 mtp mtp
