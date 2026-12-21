@@ -466,7 +466,7 @@ persist.gammaos.multidisplay.split_brightness.d1.min=1
 # Settings tiles, gamepad, azahar-nano, drastic-nano, retroarch-nano). Left out because
 # they belong to the Duo Lite hardware: drm_flip_h (the DDS top uses drm_flip_v),
 # the bottom panel colour calibration, the Adreno 610 Turnip driver, same_panel, the
-# CPU masks, drastic-nano top scale and microphone tuning, ultra low power sleep.
+# CPU masks, drastic-nano top scale and microphone tuning.
 persist.gammaos.audio.multivolume=true
 persist.gammaos.azahar_nano.backend=drm
 persist.gammaos.azahar_nano.build_order=lifo
@@ -556,3 +556,7 @@ ro.gammaos.azahar_nano.default.frameskip=0
 ro.gammaos.nano.ds_default=melonds
 # The built-in pad, by its input name.
 persist.gammaos.gamepad.devices=retrogame_joypad
+
+# Ultra low power sleep on by default, as on the RP Duo Lite and the RG DS: with the screen
+# off and no cable the SoC is forced to suspend (see /vendor/bin/sleep.sh).
+persist.gammaos.ultra_low_power_saving_mode=1

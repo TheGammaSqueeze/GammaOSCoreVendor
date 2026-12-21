@@ -1,0 +1,15 @@
+# GammaOS: the sensor registry folders on the persist partition.
+#
+# The sensor DSP (sscrpcd, sensorspd) keeps its registry in
+# /mnt/vendor/persist/sensors and builds it from /vendor/etc/sensors/config on
+# its first start, but only when the folders exist. The stock
+# init.vendor.sensors.rc only changes their owner and expects them from the
+# factory or an earlier boot; this unit's persist had none, so the DSP found no
+# registry and reported no sensors (no accelerometer, gyroscope or lid hall
+# sensor in either boot mode). Make them before the sensor services start.
+on post-fs
+    mkdir /mnt/vendor/persist/sensors 0770 system system
+    mkdir /mnt/vendor/persist/sensors/registry 0770 system system
+    mkdir /mnt/vendor/persist/sensors/registry/registry 0770 system system
+    mkdir /mnt/vendor/persist/sensors/registry/config 0770 system system
+    restorecon_recursive /mnt/vendor/persist/sensors

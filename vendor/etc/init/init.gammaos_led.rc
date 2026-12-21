@@ -1,0 +1,14 @@
+# GammaOS Anbernic RG DDS power and charger LEDs (see /vendor/bin/gammaos_led.sh).
+# exec_background so every change starts a fresh run at once; the newest run claims
+# sys.gammaos.led_owner and older ones exit at their next pass.
+on property:sys.boot_completed=1
+    exec_background - root root system -- /vendor/bin/gammaos_led.sh
+
+on property:sys.screen.state=*
+    exec_background - root root system -- /vendor/bin/gammaos_led.sh
+
+on property:debug.tracing.plug_type=*
+    exec_background - root root system -- /vendor/bin/gammaos_led.sh
+
+on property:sys.gammaos.usb.connected=*
+    exec_background - root root system -- /vendor/bin/gammaos_led.sh
