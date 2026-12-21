@@ -158,9 +158,18 @@ power key replays the whole init table and restores stock.
 
 **Baked, then reverted:** top panel `28 = 3F` was baked into the dtbo on the owner's request, and
 reverted the same evening: the owner saw the picture distort slightly with it (the top row of
-pixels misplaced). The live write tests had not shown this. The dtbo is stock; the root cause is
-open (see Next steps). Do not bake a panel register again without checking the edges of the
-picture after a full power-on, at full size.
+pixels misplaced).
+
+Root cause, by a live A/B judged by eye on the running panel (stock power-on, no dtbo change):
+the value itself does it, not the dtbo or the power-on sequence. `28 = 3F` misplaces the top row,
+`4F` (the smallest step) still does but fainter, stock `5F` is clean, and `6F` breaks columns. So
+the register's effect is graded and stock is the only clean value: the faster transitions below
+stock come with a damaged first row. The first row is the one driven straight after the vertical
+blanking, with no row before it to share its charging, so it fails first when the drive is
+weakened; that fits a rail or drive level, as the survey guessed. The camera checks of the
+calibration (crops, retention, flicker) could not resolve a single row, which is how `3F` passed.
+This register stays stock. Before any panel register is baked again, the edges of the picture
+(first and last row and column) must be checked by eye at full size.
 
 ### Baking a panel register into the dtbo
 
@@ -261,5 +270,5 @@ numbers change between boots); push it to `/data/local/tmp`.
    (it shares no values with the top: 29/2A/25 and the GIP differ).
 2. BFI as a vendor service with a settings option (levels 25/50/75), and decide whether overdrive
    follows BFI.
-3. Root cause the top row distortion of `28 = 3F` before any panel register is baked again.
+3. Panel registers: `28` is closed (above). Any other register needs the edge check first.
 4. Check real games in RetroArch by eye for halos with the final profile.
