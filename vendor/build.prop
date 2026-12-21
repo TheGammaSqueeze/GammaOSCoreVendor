@@ -396,6 +396,8 @@ vendor.gatekeeper.is_security_level_spu=0
 ro.vendor.gatekeeper.software=true
 # GammaOS
 ro.gammaos.device=anbernicrgdds
+ro.gammaos.overdrive.default=0
+ro.gammaos.overdrive.panels=top
 # GammaOS: permanent wireless adb (no pairing, legacy tcpip)
 persist.adb.tcp.port=5555
 # GammaOS: default USB composition = standard Google ADB (18D1), which the host

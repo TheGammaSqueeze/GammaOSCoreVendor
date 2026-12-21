@@ -1,0 +1,337 @@
+== qcom,mdss_dsi_nv3051f_720p_video
+-- on-command
+dt=15 wait=0 page=30  FF 30
+dt=15 wait=0 page=52  FF 52
+dt=15 wait=0 page=01  FF 01
+dt=15 wait=0 page=01  E3 00
+dt=15 wait=0 page=01  20 90
+dt=15 wait=0 page=01  25 0A
+dt=15 wait=0 page=01  28 5F
+dt=15 wait=0 page=01  29 C4
+dt=15 wait=0 page=01  2A AF
+dt=15 wait=0 page=01  30 58
+dt=15 wait=0 page=01  37 9C
+dt=15 wait=0 page=01  38 A7
+dt=15 wait=0 page=01  39 1F
+dt=15 wait=0 page=01  44 00
+dt=15 wait=0 page=01  49 3C
+dt=15 wait=0 page=01  59 FE
+dt=15 wait=0 page=01  5C 00
+dt=15 wait=0 page=01  80 20
+dt=15 wait=0 page=01  91 77
+dt=15 wait=0 page=01  92 77
+dt=15 wait=0 page=01  A0 55
+dt=15 wait=0 page=01  A1 50
+dt=15 wait=0 page=01  A3 58
+dt=15 wait=0 page=01  A4 9C
+dt=15 wait=0 page=01  A7 02
+dt=15 wait=0 page=01  A8 01
+dt=15 wait=0 page=01  A9 01
+dt=15 wait=0 page=01  AA FC
+dt=15 wait=0 page=01  AB 28
+dt=15 wait=0 page=01  AC 06
+dt=15 wait=0 page=01  AD 06
+dt=15 wait=0 page=01  AE 06
+dt=15 wait=0 page=01  AF 03
+dt=15 wait=0 page=01  B0 08
+dt=15 wait=0 page=01  B1 26
+dt=15 wait=0 page=01  B2 28
+dt=15 wait=0 page=01  B3 28
+dt=15 wait=0 page=01  B4 03
+dt=15 wait=0 page=01  B5 08
+dt=15 wait=0 page=01  B6 26
+dt=15 wait=0 page=01  B7 08
+dt=15 wait=0 page=01  B8 26
+dt=15 wait=0 page=01  C0 00
+dt=15 wait=0 page=01  C1 00
+dt=15 wait=0 page=01  C2 00
+dt=15 wait=0 page=01  C3 0F
+dt=15 wait=0 page=30  FF 30
+dt=15 wait=0 page=52  FF 52
+dt=15 wait=0 page=02  FF 02
+dt=15 wait=0 page=02  B0 00
+dt=15 wait=0 page=02  B1 0F
+dt=15 wait=0 page=02  B2 12
+dt=15 wait=0 page=02  B3 32
+dt=15 wait=0 page=02  B4 24
+dt=15 wait=0 page=02  B5 3F
+dt=15 wait=0 page=02  B6 25
+dt=15 wait=0 page=02  B7 3F
+dt=15 wait=0 page=02  B8 0E
+dt=15 wait=0 page=02  B9 06
+dt=15 wait=0 page=02  BA 11
+dt=15 wait=0 page=02  BB 10
+dt=15 wait=0 page=02  BC 10
+dt=15 wait=0 page=02  BD 13
+dt=15 wait=0 page=02  BE 1B
+dt=15 wait=0 page=02  BF 10
+dt=15 wait=0 page=02  C0 17
+dt=15 wait=0 page=02  C1 08
+dt=15 wait=0 page=02  D0 00
+dt=15 wait=0 page=02  D1 0D
+dt=15 wait=0 page=02  D2 12
+dt=15 wait=0 page=02  D3 2A
+dt=15 wait=0 page=02  D4 2E
+dt=15 wait=0 page=02  D5 3F
+dt=15 wait=0 page=02  D6 29
+dt=15 wait=0 page=02  D7 43
+dt=15 wait=0 page=02  D8 10
+dt=15 wait=0 page=02  D9 08
+dt=15 wait=0 page=02  DA 13
+dt=15 wait=0 page=02  DB 10
+dt=15 wait=0 page=02  DC 12
+dt=15 wait=0 page=02  DD 13
+dt=15 wait=0 page=02  DE 1F
+dt=15 wait=0 page=02  DF 1A
+dt=15 wait=0 page=02  E0 1F
+dt=15 wait=0 page=02  E1 0A
+dt=15 wait=0 page=30  FF 30
+dt=15 wait=0 page=52  FF 52
+dt=15 wait=0 page=03  FF 03
+dt=15 wait=0 page=03  04 51
+dt=15 wait=0 page=03  05 C0
+dt=15 wait=0 page=03  06 C0
+dt=15 wait=0 page=03  08 86
+dt=15 wait=0 page=03  09 87
+dt=15 wait=0 page=03  0A 84
+dt=15 wait=0 page=03  0B 85
+dt=15 wait=0 page=03  28 44
+dt=15 wait=0 page=03  29 44
+dt=15 wait=0 page=03  2A CB
+dt=15 wait=0 page=03  2B CA
+dt=15 wait=0 page=03  2C CD
+dt=15 wait=0 page=03  2D CC
+dt=15 wait=0 page=03  34 81
+dt=15 wait=0 page=03  35 53
+dt=15 wait=0 page=03  37 23
+dt=15 wait=0 page=03  40 84
+dt=15 wait=0 page=03  41 85
+dt=15 wait=0 page=03  42 82
+dt=15 wait=0 page=03  43 83
+dt=15 wait=0 page=03  44 44
+dt=15 wait=0 page=03  45 CA
+dt=15 wait=0 page=03  46 C9
+dt=15 wait=0 page=03  47 44
+dt=15 wait=0 page=03  48 CC
+dt=15 wait=0 page=03  49 CB
+dt=15 wait=0 page=03  50 80
+dt=15 wait=0 page=03  51 81
+dt=15 wait=0 page=03  52 02
+dt=15 wait=0 page=03  53 01
+dt=15 wait=0 page=03  54 44
+dt=15 wait=0 page=03  55 CE
+dt=15 wait=0 page=03  56 CD
+dt=15 wait=0 page=03  57 44
+dt=15 wait=0 page=03  58 D0
+dt=15 wait=0 page=03  59 CF
+dt=15 wait=0 page=03  80 00
+dt=15 wait=0 page=03  81 01
+dt=15 wait=0 page=03  82 06
+dt=15 wait=0 page=03  83 07
+dt=15 wait=0 page=03  84 04
+dt=15 wait=0 page=03  85 05
+dt=15 wait=0 page=03  92 03
+dt=15 wait=0 page=03  93 02
+dt=15 wait=0 page=03  96 00
+dt=15 wait=0 page=03  97 01
+dt=15 wait=0 page=03  98 06
+dt=15 wait=0 page=03  99 07
+dt=15 wait=0 page=03  9A 04
+dt=15 wait=0 page=03  9B 05
+dt=15 wait=0 page=03  A8 03
+dt=15 wait=0 page=03  A9 02
+dt=15 wait=0 page=30  FF 30
+dt=15 wait=0 page=52  FF 52
+dt=15 wait=0 page=00  FF 00
+dt=15 wait=0 page=00  36 01
+dt=15 wait=0 page=00  53 2C
+dt=05 wait=200 page=00  11 00
+dt=05 wait=100 page=00  29 00
+-- off-command
+dt=05 wait=16 page=-  28 00
+dt=05 wait=50 page=-  10 00
+qcom,mdss-dsi-panel-framerate [60]
+qcom,mdss-dsi-on-command-state [1685285215, 1819303789, 1868850432]
+qcom,mdss-dsi-panel-width [720]
+qcom,mdss-dsi-v-back-porch [35]
+qcom,mdss-dsi-v-pulse-width [2]
+qcom,mdss-dsi-h-back-porch [44]
+qcom,display-topology [1, 0, 1]
+qcom,mdss-dsi-off-command-state [1685285215, 1752391533, 1868850432]
+qcom,mdss-dsi-panel-clockrate [741176289]
+qcom,default-topology-index [0]
+qcom,mdss-dsi-h-sync-pulse [0]
+qcom,mdss-dsi-h-pulse-width [2]
+qcom,mdss-dsi-h-front-porch [46]
+qcom,mdss-dsi-panel-height [1200]
+qcom,mdss-dsi-v-front-porch [26]
+qcom,mdss-dsi-h-sync-skew [0]
+reset [1, 10, 0, 10, 1, 10]
+== qcom,mdss_dsi_nv3051f_sec_720p_video
+-- on-command
+dt=15 wait=0 page=30  FF 30
+dt=15 wait=0 page=52  FF 52
+dt=15 wait=0 page=01  FF 01
+dt=15 wait=0 page=01  E3 00
+dt=15 wait=0 page=01  20 90
+dt=15 wait=0 page=01  28 5F
+dt=15 wait=0 page=01  29 C3
+dt=15 wait=0 page=01  2A BF
+dt=15 wait=0 page=01  30 58
+dt=15 wait=0 page=01  37 9C
+dt=15 wait=0 page=01  38 A7
+dt=15 wait=0 page=01  39 1F
+dt=15 wait=0 page=01  44 00
+dt=15 wait=0 page=01  49 3C
+dt=15 wait=0 page=01  59 FE
+dt=15 wait=0 page=01  5C 00
+dt=15 wait=0 page=01  80 20
+dt=15 wait=0 page=01  91 77
+dt=15 wait=0 page=01  92 77
+dt=15 wait=0 page=01  A0 55
+dt=15 wait=0 page=01  A1 50
+dt=15 wait=0 page=01  A3 58
+dt=15 wait=0 page=01  A4 9C
+dt=15 wait=0 page=01  A7 02
+dt=15 wait=0 page=01  A8 01
+dt=15 wait=0 page=01  A9 01
+dt=15 wait=0 page=01  AA FC
+dt=15 wait=0 page=01  AB 28
+dt=15 wait=0 page=01  AC 06
+dt=15 wait=0 page=01  AD 06
+dt=15 wait=0 page=01  AE 06
+dt=15 wait=0 page=01  AF 03
+dt=15 wait=0 page=01  B0 08
+dt=15 wait=0 page=01  B1 26
+dt=15 wait=0 page=01  B2 28
+dt=15 wait=0 page=01  B3 28
+dt=15 wait=0 page=01  B4 03
+dt=15 wait=0 page=01  B5 08
+dt=15 wait=0 page=01  B6 26
+dt=15 wait=0 page=01  B7 08
+dt=15 wait=0 page=01  B8 26
+dt=15 wait=0 page=01  C0 00
+dt=15 wait=0 page=01  C1 00
+dt=15 wait=0 page=01  C2 00
+dt=15 wait=0 page=01  C3 0F
+dt=15 wait=0 page=30  FF 30
+dt=15 wait=0 page=52  FF 52
+dt=15 wait=0 page=02  FF 02
+dt=15 wait=0 page=02  B0 00
+dt=15 wait=0 page=02  B1 0F
+dt=15 wait=0 page=02  B2 12
+dt=15 wait=0 page=02  B3 32
+dt=15 wait=0 page=02  B4 24
+dt=15 wait=0 page=02  B5 3F
+dt=15 wait=0 page=02  B6 25
+dt=15 wait=0 page=02  B7 3F
+dt=15 wait=0 page=02  B8 0E
+dt=15 wait=0 page=02  B9 06
+dt=15 wait=0 page=02  BA 11
+dt=15 wait=0 page=02  BB 10
+dt=15 wait=0 page=02  BC 10
+dt=15 wait=0 page=02  BD 13
+dt=15 wait=0 page=02  BE 1B
+dt=15 wait=0 page=02  BF 10
+dt=15 wait=0 page=02  C0 17
+dt=15 wait=0 page=02  C1 08
+dt=15 wait=0 page=02  D0 00
+dt=15 wait=0 page=02  D1 0D
+dt=15 wait=0 page=02  D2 12
+dt=15 wait=0 page=02  D3 2A
+dt=15 wait=0 page=02  D4 2E
+dt=15 wait=0 page=02  D5 3F
+dt=15 wait=0 page=02  D6 29
+dt=15 wait=0 page=02  D7 43
+dt=15 wait=0 page=02  D8 10
+dt=15 wait=0 page=02  D9 08
+dt=15 wait=0 page=02  DA 13
+dt=15 wait=0 page=02  DB 10
+dt=15 wait=0 page=02  DC 12
+dt=15 wait=0 page=02  DD 13
+dt=15 wait=0 page=02  DE 1F
+dt=15 wait=0 page=02  DF 1A
+dt=15 wait=0 page=02  E0 1F
+dt=15 wait=0 page=02  E1 0A
+dt=15 wait=0 page=30  FF 30
+dt=15 wait=0 page=52  FF 52
+dt=15 wait=0 page=03  FF 03
+dt=15 wait=0 page=03  04 51
+dt=15 wait=0 page=03  05 C0
+dt=15 wait=0 page=03  06 C0
+dt=15 wait=0 page=03  08 86
+dt=15 wait=0 page=03  09 87
+dt=15 wait=0 page=03  0A 84
+dt=15 wait=0 page=03  0B 85
+dt=15 wait=0 page=03  28 33
+dt=15 wait=0 page=03  29 33
+dt=15 wait=0 page=03  2A DB
+dt=15 wait=0 page=03  2B DA
+dt=15 wait=0 page=03  2C DD
+dt=15 wait=0 page=03  2D DC
+dt=15 wait=0 page=03  34 81
+dt=15 wait=0 page=03  35 53
+dt=15 wait=0 page=03  37 23
+dt=15 wait=0 page=03  40 84
+dt=15 wait=0 page=03  41 85
+dt=15 wait=0 page=03  42 82
+dt=15 wait=0 page=03  43 83
+dt=15 wait=0 page=03  44 33
+dt=15 wait=0 page=03  45 DA
+dt=15 wait=0 page=03  46 D9
+dt=15 wait=0 page=03  47 33
+dt=15 wait=0 page=03  48 DC
+dt=15 wait=0 page=03  49 DB
+dt=15 wait=0 page=03  50 80
+dt=15 wait=0 page=03  51 81
+dt=15 wait=0 page=03  52 02
+dt=15 wait=0 page=03  53 01
+dt=15 wait=0 page=03  54 33
+dt=15 wait=0 page=03  55 DE
+dt=15 wait=0 page=03  56 DD
+dt=15 wait=0 page=03  57 33
+dt=15 wait=0 page=03  58 E0
+dt=15 wait=0 page=03  59 DF
+dt=15 wait=0 page=03  80 00
+dt=15 wait=0 page=03  81 01
+dt=15 wait=0 page=03  82 06
+dt=15 wait=0 page=03  83 07
+dt=15 wait=0 page=03  84 04
+dt=15 wait=0 page=03  85 05
+dt=15 wait=0 page=03  92 03
+dt=15 wait=0 page=03  93 02
+dt=15 wait=0 page=03  96 00
+dt=15 wait=0 page=03  97 01
+dt=15 wait=0 page=03  98 06
+dt=15 wait=0 page=03  99 07
+dt=15 wait=0 page=03  9A 04
+dt=15 wait=0 page=03  9B 05
+dt=15 wait=0 page=03  A8 03
+dt=15 wait=0 page=03  A9 02
+dt=15 wait=0 page=30  FF 30
+dt=15 wait=0 page=52  FF 52
+dt=15 wait=0 page=00  FF 00
+dt=15 wait=0 page=00  36 01
+dt=15 wait=0 page=00  53 2C
+dt=05 wait=200 page=00  11 00
+dt=05 wait=100 page=00  29 00
+-- off-command
+dt=05 wait=16 page=-  28 00
+dt=05 wait=50 page=-  10 00
+qcom,mdss-dsi-panel-framerate [60]
+qcom,mdss-dsi-on-command-state [1685285215, 1819303789, 1868850432]
+qcom,mdss-dsi-panel-width [720]
+qcom,mdss-dsi-v-back-porch [90]
+qcom,mdss-dsi-v-pulse-width [8]
+qcom,mdss-dsi-h-back-porch [15]
+qcom,display-topology [1, 0, 1]
+qcom,mdss-dsi-off-command-state [1685285215, 1752391533, 1868850432]
+qcom,mdss-dsi-panel-clockrate [625833293]
+qcom,default-topology-index [0]
+qcom,mdss-dsi-h-sync-pulse [0]
+qcom,mdss-dsi-h-pulse-width [8]
+qcom,mdss-dsi-h-front-porch [10]
+qcom,mdss-dsi-panel-height [960]
+qcom,mdss-dsi-v-front-porch [92]
+qcom,mdss-dsi-h-sync-skew [0]
+reset [1, 10, 0, 10, 1, 10]

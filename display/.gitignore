@@ -1,0 +1,4 @@
+cam/runs/
+cam/__pycache__/
+bfi/*.ko
+bfi/bfid

@@ -1,0 +1,230 @@
+# RG DDS display: motion clarity guide
+
+How the RG DDS panels were tuned for moving pictures in December 2026: LCD overdrive, backlight
+strobing (BFI), the brightness floor, panel register changes, and the camera rig used to measure
+all of it. Written so the next person (or agent) can repeat the work on the bottom panel, on a new
+panel batch, or on another console with the same tools.
+
+Everything here was measured on one console (adb serial `6d86ffd`), top panel, warm.
+
+## Contents of this folder
+
+| Path | What |
+|---|---|
+| `README.md` | this guide |
+| `bfi/` | backlight strobe: kernel module `rgdds_bfi.c`, vblank daemon `bfid.c`, start/stop/set scripts, build script, its own README with the timing measurements |
+| `cam/` | the camera measurement tools (capture, box tracking, ghost metrics, sweeps, register writes, retention) |
+| `dtbo/patch_top_panel.py` | bakes a page 01 register value into the top panel's power-on table in a dtbo image |
+| `notes/OVERDRIVE.md` | the overdrive rule, every knob and prop, the test pattern, the bring-up order |
+| `notes/CALIBRATION_1221.md` | the full calibration log: every sweep table, the A/B runs, the register experiments |
+| `notes/PANEL_LEVERS.md` | read-only survey of the panel ICs and what each register could do, plus the live write results |
+| `notes/panel_init_decoded.txt` | both panels' decoded power-on and power-off command tables (stock) |
+| `notes/crops_off_kpa_fin.png` | before/after crops: rows off, KPA, final, off, final; boxes red, green, blue, yellow |
+| `notes/crops_bfi.png` | the same with BFI 0/25/50/75 |
+
+Related code outside this repo (all on the GSI tree's `develop`):
+
+| Where | What |
+|---|---|
+| `frameworks/native/services/surfaceflinger/GammaOverdrive.{h,cpp}`, `libs/renderengine/skia/SkiaRenderEngine.cpp` | overdrive for Android apps, per layer, in SurfaceFlinger (SkSL pass; HWC device composition kept) |
+| nano-common `src/NanoOverdrive.h`, `src/NanoMenuDrm.cpp` | shared conf loader, knobs, test pattern, panel selector and the rule; the nano home's GL pass |
+| `gammaos/emulators/retroarch-nano` `src/nano_overdrive.*`, `patches/0016-gammaos-overdrive-native-frame.patch` | overdrive on the game's native frame on the CPU, before scaling and shaders |
+| `frameworks/base/services/core/java/com/android/server/display/LocalDisplayAdapter.java` | the 0% brightness fix for the mirrored bottom backlight |
+| this repo `tools/overdrive_table.py`, `vendor/etc/gammaos/overdrive.conf`, `vendor/build.prop` | per panel overdrive profile and defaults |
+
+## Hardware facts that matter
+
+- Two NV3051F panels: top 720x1200 (DSI ctrl 0, `qcom,mdss_dsi_nv3051f_720p_video`), bottom
+  720x960 (DSI ctrl 1, `..._sec_720p_video`). Different glass: never copy top values to the bottom.
+- No overdrive register in the IC. Overdrive has to be done in software on the frame.
+- Backlights: PMIC LPG PWM, top `pwms@ea00`, bottom `pwms@eb00`, 9-bit duty.
+  `actual_brightness` always reads 0 on this kernel: it cannot tell you whether a panel is lit.
+- 60 Hz (period 16.644 ms bottom, 16.667 ms top, measured from vblank).
+- Input nodes: power key is `/dev/input/event1` (event2 is volume down). The pad is event10.
+
+## The camera rig
+
+A DJI Osmo Pocket 4 in webcam mode, on the Windows host, passed into WSL with usbipd:
+
+1. Windows, admin PowerShell, once: `usbipd bind --busid 4-3` (find the bus id with `usbipd list`).
+2. WSL: `usbipd.exe attach --wsl --busid 4-3` (run the .exe from a `/mnt/c` working directory),
+   then `sudo modprobe uvcvideo`. The camera shows as `/dev/video0`. `cam/shot.sh` does all of
+   this itself and reattaches after a host sleep.
+3. Framing with UVC controls: `v4l2-ctl -d /dev/video0 -c zoom_absolute=100` (100 to 400; 100 frames
+   the whole top screen), `pan_absolute`, `tilt_absolute`. There is no exposure control.
+
+Limits: webcam mode tops out at 30 fps at every size (MJPG or HEVC, 1080p, 4K, 1728x3072,
+1080x1920). The 60 fps modes of the camera are not offered over UVC. That turned out not to matter:
+
+**Why a 30 fps camera can measure a 60 Hz panel.** The camera's exposure is shorter than one panel
+frame (the leading edge of every box is one sharp step). Each captured frame therefore freezes the
+panel, and the trailing edge of a moving box shows the panel's own staircase of ghosts at the box's
+previous positions (8 px per frame). That staircase is the liquid crystal response, not camera
+smear. The rainbow ripples over the gray are moire between the camera sensor and the pixel grid;
+ignore them.
+
+Scripts (`cam/`, environment: `RGDDS_SERIAL` adb serial, `CAM_BUSID` usbipd bus id, `CAM_OUT`
+output folder, defaults are the values used here):
+
+| Script | Use |
+|---|---|
+| `shot.sh [WxH]` | one 4K still, prints the path |
+| `clip.sh <sec> [WxH] [fps]` | a clip plus a contact sheet `tile.jpg` |
+| `odmeasure.py` | per frame: finds the screen and the four boxes, the motion direction, a median profile across each box along the motion, projected on the box-minus-gray colour (1 = box colour, 0 = gray). Trail, halo, leading-edge deficit |
+| `chan.py` | per colour channel residual behind the box, split into rising channels (0 back to the field) and falling channels (255 back to the field). `r1/f1` one frame back (3..10 px), `r2/f2` two frames back. Positive = trail, negative = overshoot (halo) |
+| `ghost.py` | the box-colour projection per box: `g1` first-frame ghost, `g2` second |
+| `odrun.sh <label> <knobs> [sec]` | set live knobs, check the console is awake and lit, record, measure |
+| `sweep.sh <name> "<label> <knobs>" ...` | a list of `odrun` conditions into `cam/runs/<name>`, prints the ghost table (`vendor` as knobs = the baked profile) |
+| `regsweep.sh`, `nvreg.sh` | live panel register writes (see below), measure, write stock back |
+| `retention.sh`, `retcmp.py` | static UI for 60 s, then flat gray, difference images |
+| `flicker.py`, `flat.py`, `ratio.py`, `crops.py`, `plotcmp.py` | flicker band amplitude, gray level, visual crops, profile plots |
+| `keepawake.sh` | a pad press every 40 s so the home does not sleep during long runs |
+
+## Method
+
+The KPA method (GammaOS Pico), with a camera instead of the user's eyes:
+
+1. **Test pattern** in the very path being judged: `setprop sys.gammaos.overdrive.pattern
+   gray:128,m` (mid gray field, red/green/blue/yellow boxes sweeping side to side). Field 64 and
+   192 for level dependence. The pattern goes INTO the frame the overdrive corrects, so it gets
+   exactly the correction real content gets. `pattern 0` to end.
+2. **Live knobs** for every condition: `setprop sys.gammaos.overdrive.od
+   KUPHI,KUPLO,GAM,KDN,THR,CAPUP,CAPDN,HEAD`. "Off" is all gains 0: `0,0,16,0,2,3,2,0`. Never flip
+   the persisted user switch for a measurement. `od ""` returns to the vendor profile.
+3. **Baseline first**: off must show a trail, or overdrive is not needed.
+4. **One knob at a time**, about 120 frames x 4 boxes per condition, medians. Noise between
+   identical runs is about 0.02 on rises and 0.04 on falls, so every decision was repeated in
+   shuffled order (off, final, KPA, final, KPA, off ...) to rule out drift and placebo.
+5. **Rises first** (`capup`, then `kuphi`), then **falls** (`capdn`, `kdn`), then `thr`, `head`.
+6. **Look at the crops** after the numbers: trail, halo (bright or dark fringe, which edge), tint.
+7. **Bake** (below), reboot, check the log shows the numbers, measure once more.
+8. **Warm panel**: tune after the panel has run for a while. Cold right after boot the whole panel
+   is slower (off trail 0.22 against 0.18 warm).
+
+## Findings: overdrive
+
+| Setting (top, strength 100) | First-frame ghost `g1` | Second-frame `g2` |
+|---|---|---|
+| off `0,0,16,0,2,3,2,0` | 0.20 | 0.05 |
+| KPA `8,2,22,6,2,3,2,0` | 0.18 | 0.05 |
+| **final `6,2,22,20,2,6,16,0`** | **0.01 to 0.03** | **0** |
+
+- This glass is slow on **falls** to mid gray, the opposite of the Pico. The KPA profile's falling
+  side (kdn 6, capdn 2) does nothing here; a weak falling drive even reads worse than off, because
+  the box's other channels get corrected and the falling one is left behind.
+- Falls need the full swing: `kdn 20`, `capdn 16` (31 gives nothing more; kdn 24 overshoots small
+  falls).
+- Rises overshoot easily: `capup 6` (10 already draws a complementary halo), `kuphi 6` (8 overshoots
+  0 to 64).
+- `head 1` buys nothing on the trail and washes out games: stays 0.
+- **Strength 100** is the calibrated point. 200 doubles the gains and overshoots. 150 and up adds halos.
+- Not fixable by this single-frame rule: falls to a dark level (255 to 64; the target is near the
+  rail, overdrive cannot go below 0) and a thin wrong-shade line at the leading edge of saturated
+  colours. A per-origin falling gain or a two-frame rule would be the next step.
+
+## Findings: BFI
+
+- Levels are the dark fraction of each frame: 25 (12.5 ms lit), 50 (8.3 ms), 75 (6 ms floor).
+- **Minimum lit pulse 6 ms.** 4.2 ms left the top panel black, 5 ms flickered slightly, 6 ms is
+  steady and even on both panels (judged by eye on the console). So level 75 is really about 64%
+  dark.
+- **Brightness compensation** keeps both panels at the same brightness while strobing:
+  lit duty = driver duty x period / lit time, capped at 511, with a floor of 24 so a low brightness
+  never turns a backlight off.
+- Overdrive keeps working under BFI 25 and 50 (`g1` 0.04 against 0.20 without overdrive); at 75
+  it reads 0.10, but the camera's rolling shutter bands and tints the frame under a strobe, so the
+  BFI numbers are rough. The camera cannot show the hold blur BFI removes for the eye.
+- BFI 50 with the final profile is the recommended pairing. The profile does not change with BFI.
+- Use: `bfi/README.md`. `sh /data/local/tmp/bfi_start.sh 50`, `bfi_set.sh level=25`, `bfi_stop.sh`.
+  The daemon setting `*_offset_us` (1 ms) places the lit window after vblank; 0 is not usable.
+
+## Findings: panel registers and voltages
+
+Live writes work, on the top panel through `/sys/kernel/debug/dri/0/DSI-1/tx_cmd` (DSI-2 is the
+bottom). **Every byte needs a `0x` prefix** (the parser reads `21` as decimal 21). Layout: `type
+last vc flags wait len_hi len_lo payload`. Page unlock `FF 30`, `FF 52`, `FF <page>`; `cam/nvreg.sh
+<page> w <reg> <val>` wraps it. Manufacturer registers read back 0x00, so a write is confirmed only
+by its visible effect (prove the path first with DCS 0x21 inversion, 0x20 back). A screen off/on by
+power key replays the whole init table and restores stock.
+
+| Page 01 register | Stock | Result |
+|---|---|---|
+| 29, 2A (VCOM candidates) | C4, AF | no measurable change. The camera cannot resolve VCOM flicker, so the centre was not found; factory value kept |
+| 91, 92, A0, A1, A3, A4, 37, 38, 25, 30 | | no change at +-0x10 |
+| 91 = 87 | 77 | picture broken until stock written back |
+| 28 = 6F | 5F | black vertical band until stock written back |
+| **28 = 1F..4F** | 5F | **about 15% faster native falls, 8% faster rises**, shuffled repeats, no retention (60 s static UI then gray, nothing at +-1%), no flicker change. Adds nothing measurable once overdrive is on |
+
+**Baked:** top panel `28 = 3F`, in the dtbo (owner's call, for content where overdrive is off). The
+bottom panel is stock.
+
+### Baking a panel register into the dtbo
+
+Every power-on replays the panel's `qcom,mdss-dsi-on-command` from the device tree, so a live write
+is lost on the next screen-on. To keep a value, change the table in the dtbo partition:
+
+```
+adb root
+adb exec-out "cat /dev/block/by-name/dtbo_a" > dtbo_a.stock.img     # exec-out, NOT shell
+python3 dtbo/patch_top_panel.py dtbo_a.stock.img dtbo_a.new.img 0x3F
+cmp -l dtbo_a.stock.img dtbo_a.new.img | wc -l                      # 44: one byte per top table
+adb push dtbo_a.new.img /data/local/tmp/
+adb shell 'dd if=/data/local/tmp/dtbo_a.new.img of=/dev/block/by-name/dtbo_a bs=1M conv=fsync'
+adb reboot
+# check: the live tree, top 28 3F, bottom still 28 5F
+adb shell 'od -An -tx1 -v $(find /sys/firmware/devicetree/base -path "*nv3051f_720p_video/*timing@0/qcom,mdss-dsi-on-command") | tr -d "\n" | grep -o "15 01 00 00 00 00 02 28 .."'
+```
+
+Traps found doing it:
+
+- `adb shell cat` of a binary goes through a terminal and turns `\n` into `\r\n`; the image comes out
+  larger and every offset shifts. Always `adb exec-out`.
+- The 126 device trees in the image are not 4-byte aligned in the file; FDT alignment must be
+  counted from each tree's own start.
+- The on-command property is under `<panel node>/qcom,mdss-dsi-display-timings/timing@N`, not on
+  the panel node itself. Match the panel node anywhere in the path, and never the `_sec_` node.
+- Page 03 also has a `28` entry: the patcher tracks the `FF <page>` commands and only touches page 01.
+- The bootloader is unlocked (orange), so a changed dtbo boots without a vbmeta change.
+- Only the active slot was written; `dtbo_b` is stock. A slot switch loses the change.
+- Undo: write the stock dump back the same way, or `fastboot flash dtbo_a dtbo_a.stock.img`.
+
+## Fixes made along the way
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Panels dark after `bfi_stop` | rewriting the same brightness is a no-op in the LED core, and the module restored stale saved duty | restore from the driver's current state, nudge the brightness, verify the PWM registers before unloading |
+| Bottom backlight off at 0% while the top stayed lit | the GSI's mirror to the secondary backlight treated 0.0 as off | `LocalDisplayAdapter.gammaMirrorToSecondary`: only `BRIGHTNESS_OFF_FLOAT` (negative) turns a panel off, 0.0 maps to the lowest level 1 |
+| BFI 75 blanked the top panel | 4.2 ms lit pulse too short for the panel/LED | 6 ms minimum pulse (`MIN_LEVEL_LIT_NS` in `bfid.c`) |
+| Bottom much darker than top under BFI | no compensation per panel | duty x period / lit, both panels |
+| Overdrive forced CLIENT composition of the rotated top layer | the corrected buffer's usage did not allow HWC | buffer usage fixed, layer stays DEVICE |
+| retroarch-nano crash on the first frame | overdrive read a previous frame that did not exist yet | first frame is passed through and stored |
+| KPA profile did nothing | different glass, falls are the slow side here | camera calibration, final profile above |
+| `strength 200` overshoot | gains doubled | profile tuned at 100 |
+
+## Console handling rules learned the hard way
+
+- Wake the console only with a real power key press:
+  `sendevent /dev/input/event1 1 116 1; sendevent /dev/input/event1 0 0 0; sendevent /dev/input/event1 1 116 0; sendevent /dev/input/event1 0 0 0`.
+  `input keyevent KEYCODE_WAKEUP` leaves the nano home asleep in a split state (top backlight 0).
+- Never cycle the screen to recover a backlight: the home's render thread stalls, its watchdog kills
+  it, and the home service is oneshot, so it does not come back until a reboot.
+- Do not toggle persisted user settings for a measurement; use the `sys.` live props.
+- The home sleeps after 120 s: `cam/keepawake.sh` during long runs, stop it after.
+- Leave nothing running on the console after a session (BFI daemon is the exception if it was on).
+
+## State after this work
+
+- Overdrive on, top panel only (`ro.gammaos.overdrive.panels=top`), profile `6,2,22,20,2,6,16,0`,
+  strength 100; vendor default off (`ro.gammaos.overdrive.default=0`) until the user turns it on.
+- BFI: test tools only (`/data/local/tmp`), not yet a vendor service or a settings option.
+- Top panel `28 = 3F` in `dtbo_a` of the test console; not in a release package yet.
+
+## Next steps
+
+1. Bottom panel: point the camera at it, `setprop persist.gammaos.overdrive.panels bottom`, run the
+   method above, then `tools/overdrive_table.py --bottom ...`. Its own register sweep too
+   (it shares no values with the top: 29/2A/25 and the GIP differ).
+2. BFI as a vendor service with a settings option (levels 25/50/75), and decide whether overdrive
+   follows BFI.
+3. Ship the dtbo change in the release flash (both slots).
+4. Check real games in RetroArch by eye for halos with the final profile.

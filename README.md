@@ -58,6 +58,13 @@ regenerate all three files:
 
     sudo python3 -I tools/capture_metadata.py <mounted image> .
 
+## Display: overdrive, BFI, panel tuning
+
+`display/README.md` is the guide to the motion clarity work on this console: the camera rig and
+method, the calibrated overdrive profile (`tools/overdrive_table.py` writes
+`vendor/etc/gammaos/overdrive.conf`), the backlight strobe module, the panel register experiments
+and how to bake a register into the dtbo.
+
 ## GammaOS changes from stock
 
 - Removed `app/`, `priv-app/` and `overlay/`: Anbernic's bundled emulator and

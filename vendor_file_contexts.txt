@@ -777,6 +777,8 @@
 /vendor/etc/ftm_test_config_cliffs\-qrd\-snd\-card u:object_r:vendor_configs_file:s0
 /vendor/etc/ftm_test_config_pineapple\-qrd\-sku2\-snd\-card u:object_r:vendor_configs_file:s0
 /vendor/etc/ftm_test_config_pineapple\-qrd\-snd\-card u:object_r:vendor_configs_file:s0
+/vendor/etc/gammaos u:object_r:vendor_configs_file:s0
+/vendor/etc/gammaos/overdrive\.conf u:object_r:vendor_configs_file:s0
 /vendor/etc/gpfspath_oem_config\.xml u:object_r:vendor_configs_file:s0
 /vendor/etc/group u:object_r:vendor_configs_file:s0
 /vendor/etc/hostapd u:object_r:vendor_configs_file:s0

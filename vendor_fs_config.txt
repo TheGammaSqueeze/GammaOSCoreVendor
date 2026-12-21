@@ -723,6 +723,8 @@ vendor/etc/ftm_test_config_cliffs-mtp-wsa883x-snd-card 0 0 0644
 vendor/etc/ftm_test_config_cliffs-qrd-snd-card 0 0 0644
 vendor/etc/ftm_test_config_pineapple-qrd-sku2-snd-card 0 0 0644
 vendor/etc/ftm_test_config_pineapple-qrd-snd-card 0 0 0644
+vendor/etc/gammaos 0 2000 0755
+vendor/etc/gammaos/overdrive.conf 0 0 0644
 vendor/etc/gpfspath_oem_config.xml 0 0 0644
 vendor/etc/group 0 0 0644
 vendor/etc/hostapd 0 2000 0755
