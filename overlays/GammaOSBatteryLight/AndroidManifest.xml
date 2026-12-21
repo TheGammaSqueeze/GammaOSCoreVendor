@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GammaOS Anbernic RG DDS: Android's battery light drives the charger LED. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="net.gammaos.rgdds.overlay.batterylight">
+    <overlay android:targetPackage="android" android:isStatic="true" android:priority="1" />
+    <application android:hasCode="false" />
+</manifest>

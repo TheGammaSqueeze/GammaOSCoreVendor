@@ -159,3 +159,4 @@ mkdir -p vendor/rfs/msm/wpss/readonly/vendor
 mkdir -p vendor/soccp_firmware
 mkdir -p vendor/usr
 mkdir -p vendor/usr/idc
+mkdir -p vendor/overlay

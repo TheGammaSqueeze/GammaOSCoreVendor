@@ -1,0 +1,6 @@
+# GammaOS lights HAL: Android's battery light on the top (charger) LED (hal/lights).
+service vendor.gammaos.light /vendor/bin/hw/gammaos.lights-service
+    class hal
+    user system
+    group system
+    shutdown critical

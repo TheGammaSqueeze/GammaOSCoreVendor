@@ -1,0 +1,8 @@
+<manifest version="1.0" type="device">
+    <!-- GammaOS lights HAL (/vendor/bin/hw/gammaos.lights-service) -->
+    <hal format="aidl">
+        <name>android.hardware.light</name>
+        <version>2</version>
+        <fqname>ILights/default</fqname>
+    </hal>
+</manifest>

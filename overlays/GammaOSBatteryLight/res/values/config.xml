@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The lights HAL writes a light's colour straight onto the LED nodes: red and green are
+    the bottom LED, blue is the top LED (orange, on or off). The battery light is the charger
+    LED, the top one, so its colours are blue only and never touch the bottom (power) LED's
+    channels. Charging and charging while low light it; full switches it off (the battery
+    light's "off when fully charged", on by default). All three stay adjustable in Settings.
+-->
+<resources>
+    <integer name="config_notificationsBatteryLowARGB">0xff0000ff</integer>
+    <integer name="config_notificationsBatteryMediumARGB">0xff0000ff</integer>
+    <integer name="config_notificationsBatteryFullARGB">0xff0000ff</integer>
+</resources>

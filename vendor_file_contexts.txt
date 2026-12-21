@@ -210,7 +210,6 @@
 /vendor/bin/hw/vendor\.qti\.hardware\.factory\-service u:object_r:vendor_hal_factory_qti_default_exec:s0
 /vendor/bin/hw/vendor\.qti\.hardware\.factory@1\.0\-service u:object_r:vendor_hal_factory_qti_default_exec:s0
 /vendor/bin/hw/vendor\.qti\.hardware\.iop@2\.0\-service u:object_r:vendor_hal_iop_default_exec:s0
-/vendor/bin/hw/vendor\.qti\.hardware\.lights\.service u:object_r:hal_light_default_exec:s0
 /vendor/bin/hw/vendor\.qti\.hardware\.limits@1\.2\-service u:object_r:vendor_limits-hal_exec:s0
 /vendor/bin/hw/vendor\.qti\.hardware\.memtrack\-service u:object_r:hal_memtrack_default_exec:s0
 /vendor/bin/hw/vendor\.qti\.hardware\.perf2\-hal\-service u:object_r:vendor_hal_perf_default_exec:s0
@@ -884,7 +883,6 @@
 /vendor/etc/init/vendor\.qti\.hardware\.factory\-service\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/vendor\.qti\.hardware\.factory@1\.0\-service\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/vendor\.qti\.hardware\.iop@2\.0\-service\.rc u:object_r:vendor_configs_file:s0
-/vendor/etc/init/vendor\.qti\.hardware\.lights\.service\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/vendor\.qti\.hardware\.limits\-service\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/vendor\.qti\.hardware\.perf2\-hal\-service\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/vendor\.qti\.hardware\.qseecom@1\.0\-service\.rc u:object_r:vendor_configs_file:s0
@@ -1335,7 +1333,6 @@
 /vendor/etc/vintf/manifest/vendor\.qti\.hardware\.embmssl\.xml u:object_r:vendor_configs_file:s0
 /vendor/etc/vintf/manifest/vendor\.qti\.hardware\.factory\.ifactory\.xml u:object_r:vendor_configs_file:s0
 /vendor/etc/vintf/manifest/vendor\.qti\.hardware\.hexlp\-service\.xml u:object_r:vendor_configs_file:s0
-/vendor/etc/vintf/manifest/vendor\.qti\.hardware\.lights\.service\.xml u:object_r:vendor_configs_file:s0
 /vendor/etc/vintf/manifest/vendor\.qti\.hardware\.limits\-service\.xml u:object_r:vendor_configs_file:s0
 /vendor/etc/vintf/manifest/vendor\.qti\.hardware\.perf2\.xml u:object_r:vendor_configs_file:s0
 /vendor/etc/vintf/manifest/vendor\.qti\.hardware\.power\.powermodule\.xml u:object_r:vendor_configs_file:s0
@@ -2966,3 +2963,8 @@
 /vendor/etc/init/init\.gammaos_fan\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/init\.gammaos_led\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/init\.gammaos_power\.rc u:object_r:vendor_configs_file:s0
+/vendor/overlay u:object_r:vendor_overlay_file:s0
+/vendor/overlay/GammaOSBatteryLight\.apk u:object_r:vendor_overlay_file:s0
+/vendor/bin/hw/gammaos\.lights-service u:object_r:hal_light_default_exec:s0
+/vendor/etc/init/gammaos\.lights-service\.rc u:object_r:vendor_configs_file:s0
+/vendor/etc/vintf/manifest/gammaos\.lights-service\.xml u:object_r:vendor_configs_file:s0
