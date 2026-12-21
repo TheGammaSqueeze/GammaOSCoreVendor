@@ -732,7 +732,6 @@ vendor/etc/hostapd/hostapd_default.conf 0 0 0644
 vendor/etc/init 0 2000 0755
 vendor/etc/init.qti.fm.sh 0 0 0644
 vendor/etc/init/android.hardware.audio.service_64.rc 0 0 0644
-vendor/etc/init/android.hardware.biometrics.face@1.0-service.face.rc 0 0 0644
 vendor/etc/init/android.hardware.bluetooth@1.1-service-qti.rc 0 0 0644
 vendor/etc/init/android.hardware.boot-service.qti.rc 0 0 0644
 vendor/etc/init/android.hardware.drm-service.clearkey.rc 0 0 0644
@@ -2610,3 +2609,7 @@ vendor/overlay/GammaOSBatteryLight.apk 0 0 0644
 vendor/bin/hw/gammaos.lights-service 0 2000 0755
 vendor/etc/init/gammaos.lights-service.rc 0 0 0644
 vendor/etc/vintf/manifest/gammaos.lights-service.xml 0 0 0644
+vendor/etc/init/init.gammaos-boot.rc 0 0 0644
+vendor/etc/selinux/precompiled_sepolicy 0 0 0644
+vendor/etc/selinux/precompiled_sepolicy.plat_sepolicy_and_mapping.sha256 0 0 0644
+vendor/etc/selinux/precompiled_sepolicy.system_ext_sepolicy_and_mapping.sha256 0 0 0644

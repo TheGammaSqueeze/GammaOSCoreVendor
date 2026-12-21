@@ -402,3 +402,4 @@ persist.vendor.vibrator.led_envelope         u:object_r:vendor_vibrator_level_pr
 # customizations.
 #line 1 "out/soong/.intermediates/system/sepolicy/contexts/vendor_property_contexts/android_common/gen/newline"
 
+vendor.gammaos.joypad.ready u:object_r:vendor_modprobe_prop:s0

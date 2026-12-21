@@ -49,7 +49,13 @@ do
 	fi
 
 	# Filter out modules in blocklist - we would see unnecessary errors otherwise
-	load_modules=$(sed = ${dir}/modules.load | sed 'N;s/\n/\t/' | sort -uk2 | sort -nk1 | cut -f2- | grep -w -v ${blocklist_expr} | grep -w -v ${audio_blocklist_expr})
+	# GammaOS: modules loaded after vendor.all.modules.ready, which post-fs (and with it every
+	# HAL, the display allocator and the audio HAL) waits for. single_mcu_joy probes the
+	# controls' MCU for about 1.6 s; goodix_ts probes a touch controller this console does not
+	# have. Their probes run in the background once the rest are in.
+	deferred="single_mcu_joy.ko goodix_ts.ko"
+	deferred_expr="$(for m in ${deferred}; do printf -- '-e %s ' ${m}; done)"
+	load_modules=$(sed = ${dir}/modules.load | sed 'N;s/\n/\t/' | sort -uk2 | sort -nk1 | cut -f2- | grep -w -v ${blocklist_expr} | grep -w -v ${audio_blocklist_expr} | grep -w -v ${deferred_expr})
 	first_module=$(echo ${load_modules} | cut -d " " -f1)
 	other_modules=$(echo ${load_modules} | cut -d " " -f2-)
 	if ! ${MODPROBE} -b -s -d ${dir} -a ${first_module} > /dev/null ; then
@@ -63,6 +69,13 @@ do
 	wait
 
 	setprop vendor.all.modules.ready 1
+	for module in ${deferred}; do
+		if grep -qx "${module}" ${dir}/modules.load; then
+			( ${MODPROBE} -b -d ${dir} -a ${module} > /dev/null ) &
+		fi
+	done
+	wait
+	setprop vendor.gammaos.joypad.ready 1
 	exit 0
 done
 

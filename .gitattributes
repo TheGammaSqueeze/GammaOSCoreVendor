@@ -19,3 +19,4 @@ vendor/**/*.ini !filter !diff !merge -text
 vendor/**/*_contexts !filter !diff !merge -text
 vendor/build.prop !filter !diff !merge -text
 
+odm/odm_stock.img filter=lfs diff=lfs merge=lfs -text

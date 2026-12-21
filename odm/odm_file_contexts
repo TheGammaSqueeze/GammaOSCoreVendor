@@ -1,0 +1,10 @@
+/odm u:object_r:vendor_file:s0
+/odm/lost\+found u:object_r:vendor_file:s0
+/odm/etc u:object_r:vendor_configs_file:s0
+/odm/etc/NOTICE\.xml\.gz u:object_r:vendor_configs_file:s0
+/odm/etc/build\.prop u:object_r:vendor_configs_file:s0
+/odm/etc/fs_config_dirs u:object_r:vendor_configs_file:s0
+/odm/etc/fs_config_files u:object_r:vendor_configs_file:s0
+/odm/etc/group u:object_r:vendor_configs_file:s0
+/odm/etc/passwd u:object_r:vendor_configs_file:s0
+/odm/etc/ueventd\.rc u:object_r:vendor_configs_file:s0

@@ -10,8 +10,8 @@
 #   jokstick_cal_scale 1500        stick calibration scale (driver default 1000)
 #   remapkey_xbox_switch_bt_tr 2   Xbox layout with analog L2/R2 (ABS_Z/ABS_RZ)
 #
-# The joypad is enabled as early as its sysfs node exists, so the nano home
-# (started about 2 s into boot) reads input from its first frame. It is turned
+# The joypad is enabled as soon as its module has probed, so the nano home reads input from
+# its first frames. It is turned
 # off while the screen is off and set up again when the screen comes back.
 
 on post-fs
@@ -19,8 +19,14 @@ on post-fs
     write /sys/devices/platform/soc/soc:singleadc_joypad/remapkey_xbox_switch_bt_tr 2
     write /sys/devices/platform/soc/soc:singleadc_joypad/enable 1
 
-# again once the vendor modules are surely loaded (a write to a missing node is
-# logged and skipped)
+# The driver (single_mcu_joy) is loaded after the other vendor modules, so the boot does not
+# wait for its MCU probe (vendor_modprobe.sh): set up as soon as it is in, and again on boot
+# (a write to a missing node is logged and skipped).
+on property:vendor.gammaos.joypad.ready=1
+    write /sys/devices/platform/soc/soc:singleadc_joypad/jokstick_cal_scale 1500
+    write /sys/devices/platform/soc/soc:singleadc_joypad/remapkey_xbox_switch_bt_tr 2
+    write /sys/devices/platform/soc/soc:singleadc_joypad/enable 1
+
 on boot
     write /sys/devices/platform/soc/soc:singleadc_joypad/jokstick_cal_scale 1500
     write /sys/devices/platform/soc/soc:singleadc_joypad/remapkey_xbox_switch_bt_tr 2

@@ -1,0 +1,18 @@
+# GammaOS: the pieces the nano home needs for its first frame and its boot chime, started as
+# early as they can run instead of with the rest of class hal (which waits for the system's
+# /data setup: apexd, odsign, bpfloader).
+#
+# post-fs waits for vendor.all.modules.ready, so the kernel's graphics and audio drivers are in
+# and the firmware partitions are mounted (mount_all --early, in fs):
+#   the display allocator   the home allocates its first buffers from it
+#   the ADSP                booted here instead of at early-boot (the vendor already does the
+#                           same at init in charger mode); the audio HAL needs its audio domain
+on post-fs
+    start vendor.qti.hardware.display.allocator
+    start vendor.pd_mapper
+    write /sys/kernel/boot_adsp/boot 1
+
+# The audio HAL keeps its calibration deltas in /data/vendor/audio, made by its own rc at
+# post-fs-data (read before this file), so it starts right after.
+on post-fs-data
+    start vendor.audio-hal

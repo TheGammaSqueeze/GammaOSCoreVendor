@@ -786,7 +786,6 @@
 /vendor/etc/init u:object_r:vendor_configs_file:s0
 /vendor/etc/init\.qti\.fm\.sh u:object_r:vendor_configs_file:s0
 /vendor/etc/init/android\.hardware\.audio\.service_64\.rc u:object_r:vendor_configs_file:s0
-/vendor/etc/init/android\.hardware\.biometrics\.face@1\.0\-service\.face\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/android\.hardware\.bluetooth@1\.1\-service\-qti\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/android\.hardware\.boot\-service\.qti\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/init/android\.hardware\.drm\-service\.clearkey\.rc u:object_r:vendor_configs_file:s0
@@ -2968,3 +2967,7 @@
 /vendor/bin/hw/gammaos\.lights-service u:object_r:hal_light_default_exec:s0
 /vendor/etc/init/gammaos\.lights-service\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/vintf/manifest/gammaos\.lights-service\.xml u:object_r:vendor_configs_file:s0
+/vendor/etc/init/init\.gammaos-boot\.rc u:object_r:vendor_configs_file:s0
+/vendor/etc/selinux/precompiled_sepolicy u:object_r:sepolicy_file:s0
+/vendor/etc/selinux/precompiled_sepolicy\.plat_sepolicy_and_mapping\.sha256 u:object_r:vendor_configs_file:s0
+/vendor/etc/selinux/precompiled_sepolicy\.system_ext_sepolicy_and_mapping\.sha256 u:object_r:vendor_configs_file:s0
