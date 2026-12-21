@@ -2587,6 +2587,7 @@ vendor/lib64/libgammaos_drmmaster.so 0 0 0644
 vendor/etc/init/init.gammaos-joypad.rc 0 0 0644
 vendor/bin/esde_fix.sh 0 2000 0755
 vendor/bin/force_sleep.sh 0 2000 0755
+vendor/bin/gammaos_gpu_ready 0 2000 0755
 vendor/bin/gammaos_led.sh 0 2000 0755
 vendor/bin/setclock_common.sh 0 2000 0755
 vendor/bin/setclock_max.sh 0 2000 0755

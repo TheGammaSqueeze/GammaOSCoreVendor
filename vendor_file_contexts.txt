@@ -2945,6 +2945,7 @@
 /vendor/etc/init/init\.gammaos\-joypad\.rc u:object_r:vendor_configs_file:s0
 /vendor/bin/esde_fix\.sh u:object_r:vendor_file:s0
 /vendor/bin/force_sleep\.sh u:object_r:vendor_file:s0
+/vendor/bin/gammaos_gpu_ready u:object_r:vendor_file:s0
 /vendor/bin/gammaos_led\.sh u:object_r:vendor_file:s0
 /vendor/bin/setclock_common\.sh u:object_r:vendor_file:s0
 /vendor/bin/setclock_max\.sh u:object_r:vendor_file:s0

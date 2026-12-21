@@ -7,7 +7,14 @@
 #   the display allocator   the home allocates its first buffers from it
 #   the ADSP                booted here instead of at early-boot (the vendor already does the
 #                           same at init in charger mode); the audio HAL needs its audio domain
+#
+# The allocator reads the GPU's chip ID on its first buffer, which is the home's, made while the
+# home opens the GPU for the first time. A query inside that first open finds no chip ID and the
+# allocator sizes every buffer of the boot wrongly (SurfaceFlinger refuses them: the first app
+# launch shows nothing). gammaos_gpu_ready finishes the GPU's first open before the allocator
+# starts (a few ms; see hal/gpuready/gpu_ready.c).
 on post-fs
+    exec - system graphics -- /vendor/bin/gammaos_gpu_ready
     start vendor.qti.hardware.display.allocator
     start vendor.pd_mapper
     write /sys/kernel/boot_adsp/boot 1

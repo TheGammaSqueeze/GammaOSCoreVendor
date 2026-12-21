@@ -40,7 +40,8 @@ Related code outside this repo (all on the GSI tree's `develop`):
 - Backlights: PMIC LPG PWM, top `pwms@ea00`, bottom `pwms@eb00`, 9-bit duty.
   `actual_brightness` always reads 0 on this kernel: it cannot tell you whether a panel is lit.
 - 60 Hz (period 16.644 ms bottom, 16.667 ms top, measured from vblank).
-- Input nodes: power key is `/dev/input/event1` (event2 is volume down). The pad is event10.
+- Input node numbers change between boots: find the power key by name (`pmic_pwrkey` in
+  `/sys/class/input/event*/device/name`), never by a fixed eventN.
 
 ## The camera rig
 
@@ -155,8 +156,11 @@ power key replays the whole init table and restores stock.
 | 28 = 6F | 5F | black vertical band until stock written back |
 | **28 = 1F..4F** | 5F | **about 15% faster native falls, 8% faster rises**, shuffled repeats, no retention (60 s static UI then gray, nothing at +-1%), no flicker change. Adds nothing measurable once overdrive is on |
 
-**Baked:** top panel `28 = 3F`, in the dtbo (owner's call, for content where overdrive is off). The
-bottom panel is stock.
+**Baked, then reverted:** top panel `28 = 3F` was baked into the dtbo on the owner's request, and
+reverted the same evening: the owner saw the picture distort slightly with it (the top row of
+pixels misplaced). The live write tests had not shown this. The dtbo is stock; the root cause is
+open (see Next steps). Do not bake a panel register again without checking the edges of the
+picture after a full power-on, at full size.
 
 ### Baking a panel register into the dtbo
 
@@ -201,10 +205,41 @@ Traps found doing it:
 | KPA profile did nothing | different glass, falls are the slow side here | camera calibration, final profile above |
 | `strength 200` overshoot | gains doubled | profile tuned at 100 |
 
+## First app launch after a boot showed nothing (vendor allocator race)
+
+Seen while testing this work, not caused by it. On 8 of 10 boots the first SurfaceFlinger app
+launch from the nano home showed nothing, and the screens stayed that way until a reboot. The
+signature in logcat, in this order:
+
+1. `qdgralloc: AlignUnCompressedRGB: Warning!! Symbols compute_surface_padding ... not found`
+2. SurfaceFlinger `GraphicBufferMapper: validateBufferSize failed: 3` / `registerBuffer failed`
+3. kgsl `GPU PAGE FAULT` (write, CCU) in the `gammaos-nano` overlay process
+
+Cause: the display allocator is started early (`init.gammaos-boot.rc`, post-fs, for boot speed),
+so its first buffer is the home's, made while the home opens the GPU for the very first time.
+`libgrallocutils` reads the GPU chip ID through `libadreno_utils` on that first buffer; a read
+inside the GPU's first open fails, and the allocator falls back for the whole boot to layout
+functions this GPU's `libadreno_utils` does not export (it has `a6x_`/`a7x_` names only). Buffers
+are then sized wrongly and SurfaceFlinger refuses them. The warning was in every failing cycle and
+in no good one (20 of 20); restarting only the allocator after boot fixed that boot.
+
+Fix: `vendor/bin/gammaos_gpu_ready` (source `hal/gpuready/`) opens the GPU and reads its device
+info once, run by `exec` just before the allocator starts. 10 of 10 boots good after it.
+
+Ruled out on the way, each by test: the dtbo register change, overdrive, the overlay's
+`MADV_PAGEOUT` of its own memory, and a `glFinish` before it.
+
+Tools: `cam/bootsoak.sh [cycles]` (reboot, screen off/on, launch, judged without the camera by
+Android's Displayed line, SurfaceFlinger's composed layers and GPU faults) and `cam/soak.sh [runs]`
+(also 5 minute sleeps from the home and inside the app, and the camera when attached).
+`cam/key.sh <input device name> <key code>` presses a key on the node with that name (the event
+numbers change between boots); push it to `/data/local/tmp`.
+
 ## Console handling rules learned the hard way
 
-- Wake the console only with a real power key press:
-  `sendevent /dev/input/event1 1 116 1; sendevent /dev/input/event1 0 0 0; sendevent /dev/input/event1 1 116 0; sendevent /dev/input/event1 0 0 0`.
+- Wake the console only with a real power key press, on the node named `pmic_pwrkey`:
+  `P=$(for e in /sys/class/input/event*; do [ "$(cat $e/device/name)" = pmic_pwrkey ] && basename $e; done)`
+  then `sendevent /dev/input/$P 1 116 1; sendevent /dev/input/$P 0 0 0; sendevent /dev/input/$P 1 116 0; sendevent /dev/input/$P 0 0 0`.
   `input keyevent KEYCODE_WAKEUP` leaves the nano home asleep in a split state (top backlight 0).
 - Never cycle the screen to recover a backlight: the home's render thread stalls, its watchdog kills
   it, and the home service is oneshot, so it does not come back until a reboot.
@@ -217,7 +252,7 @@ Traps found doing it:
 - Overdrive on, top panel only (`ro.gammaos.overdrive.panels=top`), profile `6,2,22,20,2,6,16,0`,
   strength 100; vendor default off (`ro.gammaos.overdrive.default=0`) until the user turns it on.
 - BFI: test tools only (`/data/local/tmp`), not yet a vendor service or a settings option.
-- Top panel `28 = 3F` in `dtbo_a` of the test console; not in a release package yet.
+- dtbo stock (the `28 = 3F` change was reverted).
 
 ## Next steps
 
@@ -226,5 +261,5 @@ Traps found doing it:
    (it shares no values with the top: 29/2A/25 and the GIP differ).
 2. BFI as a vendor service with a settings option (levels 25/50/75), and decide whether overdrive
    follows BFI.
-3. Ship the dtbo change in the release flash (both slots).
+3. Root cause the top row distortion of `28 = 3F` before any panel register is baked again.
 4. Check real games in RetroArch by eye for halos with the final profile.
