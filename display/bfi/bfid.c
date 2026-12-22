@@ -300,7 +300,13 @@ int main(int argc, char **argv)
    pthread_t th[2];
    int i, started[2] = {0, 0};
    struct stat st;
-   time_t mtime = 0;
+   /* the settings file as last read: its writer replaces it (a new file moved over it), so the
+    * inode tells two versions apart even when both were written within one second, which the
+    * modification time in seconds did not (a second change of the level within a second was
+    * missed, the strobe staying on the level before) */
+   struct timespec mtime = { 0, 0 };
+   ino_t ino = 0;
+   off_t size = 0;
    struct drm_get_cap cap = { DRM_CAP_TIMESTAMP_MONOTONIC, 0 };
 
    if (argc > 1)
@@ -322,7 +328,11 @@ int main(int argc, char **argv)
    signal(SIGINT, on_sig);
    load_conf();
    if (stat(CONF, &st) == 0)
-      mtime = st.st_mtime;
+   {
+      mtime = st.st_mtim;
+      ino = st.st_ino;
+      size = st.st_size;
+   }
    {
       char lv[4];
       snprintf(lv, sizeof(lv), "%d", g_level);
@@ -347,9 +357,12 @@ int main(int argc, char **argv)
    while (!g_stop)
    {
       usleep(300000);
-      if (stat(CONF, &st) == 0 && st.st_mtime != mtime)
+      if (stat(CONF, &st) == 0 && (st.st_mtim.tv_sec != mtime.tv_sec || st.st_mtim.tv_nsec != mtime.tv_nsec
+               || st.st_ino != ino || st.st_size != size))
       {
-         mtime = st.st_mtime;
+         mtime = st.st_mtim;
+         ino = st.st_ino;
+         size = st.st_size;
          load_conf();
          {
             char lv[4];
