@@ -20,7 +20,10 @@ def screen_geo(files):
     for f in files[:24]:
         g = cv2.cvtColor(cv2.imread(f), cv2.COLOR_BGR2GRAY)
         acc = g if acc is None else np.maximum(acc, g)
-    m = (acc > 60).astype(np.uint8)
+    # The lit screen fills most of the picture, so the median is the field's level: the cut sits at
+    # half of it (a dim exposure with a dark field stays above the black surround), 60 at most.
+    cut = min(60.0, max(12.0, 0.5 * float(np.median(acc))))
+    m = (acc > cut).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(m)
     i = 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])
     return st[i, :4]

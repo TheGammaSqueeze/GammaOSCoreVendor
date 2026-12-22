@@ -30,7 +30,7 @@ for c in "$@"; do
   setpath $P
   $A setprop sys.gammaos.overdrive.od "$K"; sleep 3
   [ "$($A 'dumpsys power | grep -c mWakefulness=Awake' | tr -d '\r')" = 1 ] || { echo "asleep, stopping"; exit 1; }
-  C=$(bash $CAM/clip.sh ${SEC:-30} ${CAMSIZE:-1920x1080} 25 2>/dev/null | head -1)
+  C=$(bash $CAM/clip.sh ${SEC:-30} ${CAMSIZE:-1920x1080} ${CAMFPS:-25} 2>/dev/null | head -1)
   python3 $CAM/odstrobe.py "${C%.mkv}" --label "$L" --json $OUT/$(printf %02d $i)_$L.json
   rm -rf "${C%.mkv}" "$C"
 done

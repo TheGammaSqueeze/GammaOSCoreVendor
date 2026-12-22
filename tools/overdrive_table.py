@@ -8,11 +8,15 @@
 #   kuphi, kuplo  rising gain in sixteenths, from a black origin and from a white origin
 #   gam           shape of the rising curve between them (16 = straight, higher = the boost
 #                 collapses toward the darkest origins faster)
-#   kdn           falling gain in sixteenths (flat)
+#   kdn           falling gain in sixteenths
+#   updst, dndst  sixteenths of the rising / the falling gain taken away at a white target:
+#                 gain * (1 - dst/16 * target). A step to a dim level needs far more push than
+#                 one to a bright level whatever its origin (0 = the gain ignores the target)
 #   thr           changes of this many 5-bit levels or less pass through (x8 in 8-bit values)
 #   capup, capdn  largest rising / falling overshoot, 5-bit levels
-#   head          rail headroom, 5-bit levels: the picture is mapped into [head, max-head] while
-#                 overdrive is on, leaving room to overshoot at black and full colour (0 = off)
+#   headhi, headlo  rail headroom, 5-bit levels: the picture is mapped into [headlo, max-headhi]
+#                 while overdrive is on, leaving room to overshoot at black and full colour. It
+#                 washes the picture out (gray blacks, dim whites): 0 on every shipped profile
 #   min_area      SurfaceFlinger only: fraction of the display a layer must cover to be corrected
 #
 # panels = top | bottom | both | none (before the blocks): the panels corrected by default; a
@@ -26,18 +30,24 @@
 #   persist.gammaos.overdrive.enable     1 / 0 (unset: ro.gammaos.overdrive.default)
 #   persist.gammaos.overdrive.panels     top / bottom / both / none (unset: ro.gammaos.overdrive.panels)
 #   persist.gammaos.overdrive.strength   percent on the three gains, 0..200, default 100
-#   sys.gammaos.overdrive.od             KUPHI,KUPLO,GAM,KDN,THR,CAPUP,CAPDN[,HEAD] live, not saved
+#   sys.gammaos.overdrive.od             KUPHI,KUPLO,GAM,KDN,THR,CAPUP,CAPDN[,HEADHI,HEADLO[,UPDST,DNDST]]
+#                                        live, not saved
 #   sys.gammaos.overdrive.pattern        gray:128,m  /  gray:128  /  rgb,RRGGBB[,m]  /  0
+#                                        ;boxes=RRGGBB,RRGGBB,RRGGBB,RRGGBB at the end: the four
+#                                        boxes in those colours (gray boxes on a gray field)
 
 import argparse
 import sys
 
 # The KPA shipping profile (2026-11-02), the starting point for a new panel (still the bottom panel's).
-KPA = dict(kuphi=8, kuplo=2, gam=22, kdn=6, thr=2, capup=3, capdn=2, head=0)
-# RG DDS top panel, measured by camera on the four box pattern (2026-12-21, /work/rgdds/CALIBRATION_1221.md):
-# the NV3051F glass needs much larger caps than the KPA, and its falls back to a mid level are the slow side.
-TOP = dict(kuphi=6, kuplo=2, gam=22, kdn=20, thr=2, capup=6, capdn=16, head=0)
-KEYS = ["kuphi", "kuplo", "gam", "kdn", "thr", "capup", "capdn", "head"]
+KPA = dict(kuphi=8, kuplo=2, gam=22, kdn=6, thr=2, capup=3, capdn=2, headhi=0, headlo=0, updst=0, dndst=0)
+# RG DDS top panel, measured by camera gray to gray (2026-12-22): forty steps between ten gray
+# levels, 1/8000 s frames of gray boxes on a gray field. On this NV3051F glass the push a step
+# needs follows its target: about half the step to a dim level, a quarter to a bright one, from
+# any origin, falls like rises; steps that end at black or white make it alone. With the gain
+# following the target every step lands within about a tenth of a refresh, with no headroom.
+TOP = dict(kuphi=9, kuplo=12, gam=16, kdn=18, thr=2, capup=31, capdn=31, headhi=0, headlo=0, updst=14, dndst=12)
+KEYS = ["kuphi", "kuplo", "gam", "kdn", "thr", "capup", "capdn", "headhi", "headlo", "updst", "dndst"]
 
 
 def block(title, keys, role, knobs, min_area):
@@ -51,15 +61,17 @@ def block(title, keys, role, knobs, min_area):
 def parse_knobs(text):
     vals = [float(v) for v in text.split(",")]
     if len(vals) < 7:
-        sys.exit("knobs: KUPHI,KUPLO,GAM,KDN,THR,CAPUP,CAPDN[,HEAD]")
-    knobs = dict(zip(KEYS, vals + [0.0] * (8 - len(vals))))
+        sys.exit("knobs: KUPHI,KUPLO,GAM,KDN,THR,CAPUP,CAPDN[,HEADHI,HEADLO[,UPDST,DNDST]]")
+    if len(vals) == 8:
+        vals.append(vals[7])   # one headroom number alone is both ends
+    knobs = dict(zip(KEYS, vals + [0.0] * (len(KEYS) - len(vals))))
     return knobs
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default="vendor/etc/gammaos/overdrive.conf")
-    ap.add_argument("--top", help="top panel knobs KUPHI,KUPLO,GAM,KDN,THR,CAPUP,CAPDN[,HEAD]")
+    ap.add_argument("--top", help="top panel knobs KUPHI,KUPLO,GAM,KDN,THR,CAPUP,CAPDN[,HEADHI,HEADLO[,UPDST,DNDST]]")
     ap.add_argument("--bottom", help="bottom panel knobs (default: the KPA profile)")
     ap.add_argument("--min-area", type=float, default=0.25)
     ap.add_argument("--panels", default="top", choices=["top", "bottom", "both", "none"])
@@ -71,14 +83,18 @@ def main():
         "# Generated by GammaOSCoreVendor tools/overdrive_table.py; edit there, not here.",
         "#",
         "# Per channel, c the new level, p the uncorrected previous one, d = c - p:",
-        "#   |d| <= thr: unchanged; else k = d > 0 ? up(p) : kdn, out = c + clamp(k*d/16, -capdn, capup)",
+        "#   |d| <= thr: unchanged; else k = d > 0 ? up(p) * (1 - updst/16 * c) : kdn * (1 - dndst/16 * c),",
+        "#   out = c + clamp(k*d/16, -capdn, capup)",
         "#   up(p) runs from kuphi at a black origin to kuplo at a white one, curve shape gam.",
-        "# kuphi/kuplo/kdn in sixteenths; thr/capup/capdn/head in 5-bit levels (x8 in 8-bit values).",
-        "# Live override: setprop sys.gammaos.overdrive.od KUPHI,KUPLO,GAM,KDN,THR,CAPUP,CAPDN,HEAD",
+        "# Gains and updst/dndst in sixteenths; thr/capup/capdn/headhi/headlo in 5-bit levels (x8 in",
+        "# 8-bit values). A profile with updst/dndst needs a system that knows them (2026-12-22 on):",
+        "# an older one ignores the two keys and applies the gains in full.",
+        "# Live override: setprop sys.gammaos.overdrive.od",
+        "#   KUPHI,KUPLO,GAM,KDN,THR,CAPUP,CAPDN[,HEADHI,HEADLO[,UPDST,DNDST]]",
         "# Panels corrected (persist.gammaos.overdrive.panels / ro.gammaos.overdrive.panels first):",
         "panels = " + a.panels,
         "",
-        block("top panel (camera calibrated 2026-12-21, strength 100)",
+        block("top panel (camera calibrated gray to gray 2026-12-22, strength 100)",
               ["mode=720x1200", "port=131"], "top", top, a.min_area),
         block("bottom panel (the KPA shipping profile, not tuned on this glass yet)", ["mode=720x960", "port=132"], "bottom", bottom, a.min_area),
     ]

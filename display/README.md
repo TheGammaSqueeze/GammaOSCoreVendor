@@ -341,6 +341,90 @@ work: check a saturated field as well as the home screen (the home is mostly whi
 and flicker faults), and turn the screen off and on after every value, because writing the stock
 byte back does not always restore the panel.
 
+## Gray to gray: the gain follows the target, no headroom (2026-12-22)
+
+Headroom (mapping the picture into less than 0..255 so the rails can be overshot) removes trails
+on the coloured four box pattern, and it washes the picture out: at 9 levels on top and 6 below,
+black is level 48 and white 183. That is not acceptable on a shipped console, so every shipped
+profile keeps `headhi` and `headlo` at 0.
+
+The coloured boxes on a saturated field are the wrong test for the rule: every channel there sits
+at 0 or 255, the one case only headroom can reach. Most of a game's picture is steps between
+middle levels, so the pattern takes box colours now:
+
+    setprop sys.gammaos.overdrive.pattern 'gray:128,m;boxes=000000,404040,C0C0C0,FFFFFF'
+
+(four boxes in those colours, top to bottom, without the black outline; home, SurfaceFlinger and
+retroarch-nano alike).
+
+### Measuring
+
+Camera at 1/8000 s, ISO 12800, 1080p at 25 fps, BFI off, brightness 150 (at 255 white clips in
+the camera). A frame that short freezes the panel: behind a box lies one band per refresh the box
+has moved on, each a pixel that many refreshes into its change back to the field. 25 fps against
+60 Hz lands on five moments within the refresh; 30 fps locks to the panel and every frame of a
+run shows the same moment, which drifts between runs (the same setting read 0.5 and 1.9).
+
+- `cam/g2gmatrix.sh <name> <knobs>`: five captures, each of five gray levels as the field with the
+  other four as boxes (`G2G_LEVELS` picks the levels), then `cam/g2gall.py`.
+- `cam/g2gboth.sh "<name> <knobs>" ...`: both level sets, about 4.5 minutes a setting.
+- `cam/quick.sh <label> <knobs>` (with `CAMFPS=25 SEC=3.4`): 20 seconds on the coloured pattern,
+  per channel.
+
+What to read: the TRAIL line, the error left after the first refresh, in refreshes. The first
+refresh itself (about 0.4 here) is the panel moving at all and no drive value changes it without
+headroom; what the eye takes for a trail is what is left after it. Three things the analysis has
+to get right, each of which gave wrong numbers first:
+
+- the screen reads a third darker toward its ends in the camera, so every level is taken per
+  place along the row (the median over the clip is the bare field there), not as one number;
+- a slow step's first band is too faint to see, which puts that box's edge a refresh late; the
+  four boxes share one position, so the outermost edge of the four is the edge of all;
+- the trail side settles on the field of its own frame; the lead side settles on a box level read
+  in another capture and carries the camera's flare, so it is printed but not judged.
+
+A score that projects all three channels on one axis hides overshoot: blue a quarter too high
+behind every box cancelled against leftover red and read as a good result. Judge per channel.
+
+### What the glass does
+
+Overdrive off, error after the first refresh, a few of the forty steps:
+
+| step | 0 to 64 | 0 to 128 | 0 to 192 | 0 to 255 | 255 to 128 | 255 to 0 | 128 to 0 |
+|---|---|---|---|---|---|---|---|
+| refreshes | 0.61 | 0.37 | 0.35 | 0.02 | 0.43 | 0.02 | 0.00 |
+
+Steps that end at black or white make it alone. The slow ones all end at a middle level, where
+there is room to overshoot inside 0..255. With one gain for every step (the matrix at gains of 4
+to 48 sixteenths), the gain at which each step lands follows its TARGET, from any origin:
+
+| target | 64 | 128 | 192 | 255 |
+|---|---|---|---|---|
+| rising gain that lands | 0.50 | 0.34 to 0.40 | 0.19 to 0.26 | none |
+
+The old rule set the rising gain from the origin alone and kept one falling gain, so it left
+rises to dim levels short and overshot falls to bright ones (the dark halo: 224 to 160 at -0.60).
+
+### The rule and the profile
+
+    k = rising ? up(origin) * (1 - updst/16 * target) : kdn * (1 - dndst/16 * target)
+
+`updst` and `dndst` are the tenth and eleventh numbers of the knob string and keys of the vendor
+file; 0 is the rule as it was. Top panel: `9,12,16,18,2,31,31,0,0,14,12`.
+
+| setting | mean error A / B | worst left | worst overshoot |
+|---|---|---|---|
+| off | 0.19 / 0.30 | +0.70 | none |
+| 6,2,22,20,2,6,16 (before) | 0.106 / 0.132 | +0.29 | -0.60 |
+| 9,12,16,18,2,31,31,0,0,14,12 | 0.051 / 0.061 | +0.13 | -0.07 |
+| the same through SurfaceFlinger | 0.057 / 0.080 | +0.22 | -0.12 |
+
+Set B (16 48 96 160 224) was not used to pick the numbers. retroarch-nano runs the rule on the
+game's own frames, where the pattern has another geometry: checked by its log and by eye only.
+
+A vendor file with `updst` / `dndst` needs a system that knows them: an older one ignores the two
+keys and applies the gains in full. Ship the two together.
+
 ## Console handling rules learned the hard way
 
 - Wake the console only with a real power key press, on the node named `pmic_pwrkey`:
