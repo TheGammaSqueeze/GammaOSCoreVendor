@@ -15,6 +15,7 @@ Everything here was measured on one console (adb serial `6d86ffd`), top panel, w
 | `bfi/` | backlight strobe: kernel module `rgdds_bfi.c`, vblank daemon `bfid.c`, start/stop/set scripts, build script, its own README with the timing measurements |
 | `cam/` | the camera measurement tools (capture, box tracking, ghost metrics, sweeps, register writes, retention) |
 | `dtbo/patch_top_panel.py` | bakes a page 01 register value into the top panel's power-on table in a dtbo image |
+| `dtbo/patch_top_rate.py`, `dtbo/rate_run.sh` | sets the top panel's refresh rate in a dtbo image; flashes a rate, reboots and measures it |
 | `notes/OVERDRIVE.md` | the overdrive rule, every knob and prop, the test pattern, the bring-up order |
 | `notes/CALIBRATION_1221.md` | the full calibration log: every sweep table, the A/B runs, the register experiments |
 | `notes/PANEL_LEVERS.md` | read-only survey of the panel ICs and what each register could do, plus the live write results |
@@ -269,6 +270,77 @@ Android's Displayed line, SurfaceFlinger's composed layers and GPU faults) and `
 `cam/key.sh <input device name> <key code>` presses a key on the node with that name (the event
 numbers change between boots); push it to `/data/local/tmp`.
 
+## Refresh rate, compositor path and the full register walk (2026-12-22)
+
+Tools: `cam/pathab.sh` (same pattern through DRM direct or SurfaceFlinger), `cam/lab.py` (colour
+error of the trailing and leading edge per box, Lab delta E normalised by the box to field
+distance, summed over 40 px), `cam/vtest.py` with `cam/live.sh` (one second health check per
+register value on a live camera feed), `cam/regresp.sh` (response per register value),
+`dtbo/patch_top_rate.py` and `dtbo/rate_run.sh`. The camera's 4K stream over usbip can return
+squeezed half width frames after a 1080p session, so everything here runs at 1080p25 and `clip.sh`
+refuses a clip of the wrong size.
+
+### DRM direct against SurfaceFlinger
+
+The nano home drew the same four box pattern, composed by itself (`sys.gammaos.nano.force_drm=1`)
+or through SurfaceFlinger, each condition twice in shuffled order, BFI off, about 430 records per
+box. Rise and fall residuals (r1/f1): DRM 0.189/0.321 and SurfaceFlinger 0.194/0.327 with overdrive
+off, 0.064/0.320 and 0.059/0.313 with it on. No difference: the response belongs to the panel.
+
+This run found a SurfaceFlinger abort: the overdrive output pool copied the layer's format, and the
+home's RGBX buffers cannot be drawn into by Skia. The pool is now always RGBA and the render engine
+refuses an output it cannot draw into (GSI `develop`). The test pattern also follows the panel's 90
+degree mounting now, in SurfaceFlinger and in the home.
+
+### Overdrive profile check with the colour metric
+
+Totals (lower is better): off 19.7, rise drive only 19.4, fall drive only 16.8, shipped profile 16.8.
+Six variants of the fall side, a half strength rise side and a lower threshold all land at 16.5 to
+16.9. The rise drive speeds the rising channels but slows the falling channel of the same pixel (red
+box, red channel residual 0.46 to 0.66). The leading edge stays near 10.4 under every setting: those
+edges are at 0 or 255 and cannot be driven further. The shipped profile stays.
+
+### Top panel refresh rate
+
+`patch_top_rate.py <in> <out> <fps>` sets `qcom,mdss-dsi-panel-framerate`, scales
+`qcom,mdss-dsi-panel-clockrate` from the stock 741176289 and replaces the precomputed
+`qcom,mdss-dsi-panel-phy-timings` with NOP tokens so the kernel calculates them. After the boot the
+screen must be turned off and on once for the panel to take the new timings.
+
+| Rate | Link per lane | Picture | Score, overdrive off / on |
+|---|---|---|---|
+| 60 (stock) | 741 Mbps | clean | 19.7 / 16.3 |
+| 72 | 889 Mbps | clean | 19.5 / 16.8 |
+| 80 | 988 Mbps | clean | 19.3 / 16.8 |
+| 85 | 1050 Mbps | clean on camera | 19.4 / 16.1 |
+| 90 | 1112 Mbps | glitches | not measured |
+| 100 | 1235 Mbps | no picture | not measured |
+
+The score does not move: the liquid crystal settles in the same time at every rate, and the short
+exposure does not see the hold blur that a shorter frame removes. The owner stayed at 60 Hz. BFI
+timing and the overdrive profile are tuned for 60 Hz and would need a retune at another rate.
+
+### Every page 01 voltage register, whole range
+
+Health first (`vtest.py`, home screen, stock written back within a second on a fault), then the
+response with overdrive off (`regresp.sh`, stock 19.0 to 19.8), then stills of a plain blue field.
+
+| Register (stock) | Result |
+|---|---|
+| 91 (77) | 47: 19.2, no change. 87 and 0F: no picture under the pattern (0F passed on the home). 97, 0B: black. 07: 24% darker. Low digit: no effect |
+| 92 (77), A0 (55), A1 (50), A4 (9C), 25 (0A), 30 (58) | both ends of the range 18.9 to 19.8, no change |
+| 28 (5F) | 43: 19.8, no change. 63: 25.0, worse. 67: picture disturbed. 3F: shifts the whole picture on some writes |
+| 37 (9C), 38 (A7) | 00: darker field with horizontal bands (flicker); 00 and FF both score about 17, a changed picture and not a faster one |
+| 39 (1F) | 00 and 9F: washed out with rainbow bands |
+| A3 (58) | 00: colours inverted |
+| 29 (C4), 2A (AF) | FF: flicker bands. 2A = 0F: the right edge goes black. 29 = 04, 2A = 2F: no change |
+
+Conclusions: no voltage register makes this panel faster. 37, 38, 29 and 2A behave like VCOM
+settings, 39 like a gamma reference, A3 like the source polarity. Two rules for any further register
+work: check a saturated field as well as the home screen (the home is mostly white and hides colour
+and flicker faults), and turn the screen off and on after every value, because writing the stock
+byte back does not always restore the panel.
+
 ## Console handling rules learned the hard way
 
 - Wake the console only with a real power key press, on the node named `pmic_pwrkey`:
@@ -285,7 +357,7 @@ numbers change between boots); push it to `/data/local/tmp`.
 
 - Overdrive on, top panel only (`ro.gammaos.overdrive.panels=top`), profile `6,2,22,20,2,6,16,0`,
   strength 100; vendor default off (`ro.gammaos.overdrive.default=0`) until the user turns it on.
-- BFI: test tools only (`/data/local/tmp`), not yet a vendor service or a settings option.
+- BFI: vendor service `vendor.gammaos_bfid` with the Toolbox and nano settings.
 - dtbo stock (the `28 = 3F` change was reverted).
 
 ## Next steps
@@ -295,5 +367,5 @@ numbers change between boots); push it to `/data/local/tmp`.
    (it shares no values with the top: 29/2A/25 and the GIP differ).
 2. BFI as a vendor service with a settings option (levels 25/50/75), and decide whether overdrive
    follows BFI.
-3. Panel registers: `28` is closed (above). Any other register needs the edge check first.
+3. Panel registers and refresh rate: closed for the top panel (2026-12-22 section).
 4. Check real games in RetroArch by eye for halos with the final profile.

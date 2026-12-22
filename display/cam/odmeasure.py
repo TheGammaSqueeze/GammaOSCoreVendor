@@ -140,7 +140,10 @@ def edge_metrics(prof, bx, bw, d, scale):
     lpos = (l50 if l50 is not None else l10) + d * xs / scale
     lp = np.interp(lpos, np.arange(W), s).tolist()
     ll = np.interp(lpos, np.arange(W), (lum - Lg) / Lg).tolist()
-    return dict(aprof=ap, aluma=al, argb=rgbp, lprof=lp, lluma=ll, trail_w=abs(t90 - t10) * scale, tail=tail, tail_far=tail_far,
+    # leading side in absolute camera RGB too (positive = ahead of the box, in the field)
+    lrgbp = [np.interp(lpos, np.arange(W), prof[:, k]).tolist() for k in range(3)]
+    return dict(aprof=ap, aluma=al, argb=rgbp, lprof=lp, lluma=ll, lrgb=lrgbp,
+                field_rgb=[float(v) for v in G], box_rgb=[float(v) for v in B], trail_w=abs(t90 - t10) * scale, tail=tail, tail_far=tail_far,
                 halo_hi=float(halo.max()), halo_lo=float(halo.min()),
                 lead_w=abs(l90 - l10) * scale, lead_def=lead_def,
                 dR=float(chan[0]), dG=float(chan[1]), dB=float(chan[2]))

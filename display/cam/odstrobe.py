@@ -25,17 +25,28 @@ def screen_geo(files):
     i = 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])
     return st[i, :4]
 
+# The box colours, in chan.py's order (red, green, blue, yellow).
+BOX_RGB = np.array([[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0]], np.float32)
+
 def boxes_by_slot(rgb):
-    mx = rgb.max(2); mn = rgb.min(2)
-    m = (((mx - mn) / (mx + 1) > 0.45) & (mx > 90)).astype(np.uint8)
+    # Box pixels: far from the field colour (the frame's median, the field covers most of it), so
+    # a saturated field such as the Green Hill sky is not taken for a box. Each blob is named by
+    # its own colour, not its position: the pattern's stacking order depends on the path drawing it.
+    field = np.median(rgb.reshape(-1, 3), 0)
+    d = np.abs(rgb - field).max(2)
+    m = ((d > 60) & (rgb.max(2) > 60)).astype(np.uint8)
     m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
     n, lab, st, cen = cv2.connectedComponentsWithStats(m)
-    H = rgb.shape[0]; out = {}
+    out = {}
     for i in range(1, n):
         if st[i, cv2.CC_STAT_AREA] < 0.004 * m.size: continue
-        slot = int(cen[i][1] / H * 4)
-        if 0 <= slot < 4 and (slot not in out or st[i, cv2.CC_STAT_AREA] > out[slot][0][4]):
-            out[slot] = (st[i], cen[i])
+        bx, by, bw, bh, _ = st[i]
+        if not 0.6 < bw / bh < 1.8: continue   # a box (stretched while moving), not a screen edge strip
+        core = rgb[by + bh // 4: by + 3 * bh // 4, bx + bw // 4: bx + 3 * bw // 4].reshape(-1, 3)
+        c = np.median(core, 0); c = c / (c.max() + 1) * 255
+        b = int(np.argmin(((BOX_RGB - c) ** 2).sum(1)))
+        if b not in out or st[i, cv2.CC_STAT_AREA] > out[b][0][4]:
+            out[b] = (st[i], cen[i])
     return out
 
 STACK_X = False
