@@ -14,12 +14,11 @@ MODE=${2:-0}; LIT=${3:-0}
 [ -d /sys/kernel/rgdds_bfi ] || insmod $D/rgdds_bfi.ko mode=$MODE level=$LV || exit 1
 echo $MODE > /sys/kernel/rgdds_bfi/mode || exit 1
 echo $LV > /sys/kernel/rgdds_bfi/level
-# The lit window ends just before the next vblank (an offset past the frame is clamped there by
-# bfid): the panel scans its rows out through the frame, and lighting them as late as possible
-# lights rows that have been written and have settled. Measured on the top panel, BFI 50, four
-# box pattern on the Green Hill sky colour: falling trail 0.29 with the window 1 ms after vblank,
-# 0.19 ending at the vblank (the yellow box's red channel 0.26 -> 0.09).
-printf "level=$LV\ntop=1\nbottom=1\ntop_lit_us=$LIT\nbottom_lit_us=$LIT\ntop_offset_us=16000\nbottom_offset_us=16000\nspin_us=600\n" > $D/rgdds_bfid.conf
+# Where the lit window starts after the vblank (see the guide, "Where the strobe lands on the
+# screen"): the top panel's clean part is in the middle of the screen with a start 14.5 ms after
+# the vblank, the window running across the next one. The bottom panel is not measured and keeps
+# a window that ends 1.2 ms before the vblank (7.1 ms at the 50% level).
+printf "level=$LV\ntop=1\nbottom=1\ntop_lit_us=$LIT\nbottom_lit_us=$LIT\ntop_offset_us=14500\nbottom_offset_us=7100\nspin_us=600\n" > $D/rgdds_bfid.conf
 nohup $D/bfid > $D/bfid.log 2>&1 &
 echo $! > $D/bfid.pid
 echo "started pid $(cat $D/bfid.pid), level $LV ($((LV * 25))% dark), mode $MODE$([ $LIT != 0 ] && echo ", lit override $LIT us")"

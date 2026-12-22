@@ -61,8 +61,15 @@ start_strobe() {
     [ -d $S ] || insmod $M mode=0 level=$lv || { say "cannot load $M"; return 1; }
     echo 0 > $S/mode
     echo $lv > $S/level
-    # offset 16000 us: bfid clamps the lit window to end 1.2 ms before the next vblank
-    printf "level=$lv\ntop=$top\nbottom=$bottom\ntop_lit_us=0\nbottom_lit_us=0\ntop_offset_us=16000\nbottom_offset_us=16000\nspin_us=600\n" > $C.new
+    # Where the lit window starts after the vblank. The panel writes its rows through the whole
+    # frame, across the screen's width, and the rows written around the window's start are lit
+    # half way through their change (the old and the new picture together, a double image that
+    # comes and goes as a thing moves across). Top panel, measured by camera 2026-12-22: a
+    # start 14.5 ms after the vblank, the window running across the next one, puts the clean
+    # part in the middle of the screen (0.3 of the old picture lit there, 0.76 with the window
+    # ending at the vblank). The bottom panel is not measured: its window still ends 1.2 ms
+    # before the vblank (7.1 ms at the 50% level).
+    printf "level=$lv\ntop=$top\nbottom=$bottom\ntop_lit_us=0\nbottom_lit_us=0\ntop_offset_us=14500\nbottom_offset_us=7100\nspin_us=600\n" > $C.new
     mv $C.new $C
     running || setprop ctl.start $SVC
     say "on: level $((lv * 25)), top $top bottom $bottom"

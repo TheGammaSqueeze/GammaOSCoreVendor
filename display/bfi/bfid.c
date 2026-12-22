@@ -10,7 +10,8 @@
  *   level=0..3                dark fraction of each frame: 0 off (panels lit), 1 = 25%, 2 = 50%,
  *                             3 = 75%; the lit time follows each panel's measured vblank period
  *   top_lit_us=N bottom_lit_us=N   absolute lit time override for testing (0 = use level)
- *   top_offset_us=N bottom_offset_us=N   start of the lit window after the vblank
+ *   top_offset_us=N bottom_offset_us=N   start of the lit window after the vblank; a window
+ *                             that runs past the next vblank stays lit across it
  *   top_crtc=ID bottom_crtc=ID     DRM CRTC object ids (default 180 / 245)
  *   spin_us=N                 how long before each gate the sleep ends and a spin begins
  * Every 5 s per panel: frames, vblank period, missed vblanks, wake lateness, gate write cost,
@@ -48,6 +49,7 @@ typedef struct {
 
 static volatile int g_stop;
 #define END_MARGIN_NS 1200000LL   /* lit window end to the next vblank, at the least */
+#define START_MARGIN_NS 400000LL  /* a gate write after a vblank: not before this */
 #define MIN_LEVEL_LIT_NS 6000000LL   /* shortest lit pulse both panels show (see lit time) */
 static volatile int g_level = 2;     /* conf level: dark quarters of the frame (0..3) */
 static volatile int g_spin_us = 150;   /* conf spin_us: how early a sleep ends to spin */
@@ -167,7 +169,7 @@ static void *panel_main(void *arg)
    int64_t lit_min = INT64_MAX, lit_max = 0, dmin = INT64_MAX, dmax = 0;
    long frames = 0, missed = 0, wn = 0;
    int lit = 1;
-   int64_t lit_ns;
+   int64_t lit_ns, on_at = 0;
 
    pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
    CPU_ZERO(&cs);
@@ -175,7 +177,7 @@ static void *panel_main(void *arg)
    sched_setaffinity(0, sizeof(cs), &cs);
    while (!g_stop)
    {
-      int64_t T = wait_vblank(p), a, w, on_at, l;
+      int64_t T = wait_vblank(p), a, e, w, l;
       if (!T)
       {
          usleep(5000);
@@ -205,27 +207,59 @@ static void *panel_main(void *arg)
        * panels, checked by eye on the console. Level lit times never go under that; the test override is left as given. */
       if (!p->lit_us && lit_ns < MIN_LEVEL_LIT_NS)
          lit_ns = MIN_LEVEL_LIT_NS;
-      /* lit window [offset, offset + lit) after this vblank, kept inside the frame and ending at
-       * least END_MARGIN_NS before the next vblank: the gate write takes up to ~0.3 ms, and a
-       * window ending later let the switch-off run past the vblank (missed frames, flicker). */
+      /* Lit window [offset, offset + lit) after this vblank. It may run across the next vblank:
+       * the panel writes its rows through the whole frame and the rows written around the
+       * window's start are lit half way through their change, so where that strip lies on the
+       * screen follows the offset, and a window that starts late in the frame puts the clean
+       * part in the middle. Only the two gate writes stay clear of the vblank itself: a write
+       * takes up to ~0.3 ms, and one that ran past the vblank left frames unstrobed (flicker). */
       a = p->offset_us * 1000LL;
-      if (a + lit_ns > per - END_MARGIN_NS)
-         a = per - END_MARGIN_NS - lit_ns;
-      if (a < 0)
-         a = 0;
-      l = sleep_until(T + a);
-      MAXI(late_max, l);
-      w = gate(p, 1);
-      on_at = now_ns();
-      wsum += w; wn++; MAXI(wmax, w);
-      MINI(on_min, on_at - T); MAXI(on_max, on_at - T);
-      lit = 1;
-      l = sleep_until(T + a + lit_ns);
-      MAXI(late_max, l);
-      w = gate(p, 0);
-      wsum += w; wn++; MAXI(wmax, w);
-      MINI(lit_min, now_ns() - on_at); MAXI(lit_max, now_ns() - on_at);
-      lit = 0;
+      if (a > per - END_MARGIN_NS)
+         a = per - END_MARGIN_NS;
+      e = a + lit_ns;                       /* the window's end, after this vblank */
+      if (e > per - END_MARGIN_NS && e < per + START_MARGIN_NS)
+         e = e - per < -END_MARGIN_NS / 2 ? per - END_MARGIN_NS : per + START_MARGIN_NS;
+      if (e > per)
+      {
+         /* the window opened in the frame before: close it first, then open this frame's */
+         if (lit)
+         {
+            l = sleep_until(T + e - per);
+            MAXI(late_max, l);
+            w = gate(p, 0);
+            wsum += w; wn++; MAXI(wmax, w);
+            if (on_at)
+            {
+               MINI(lit_min, now_ns() - on_at); MAXI(lit_max, now_ns() - on_at);
+            }
+            lit = 0;
+         }
+         l = sleep_until(T + a);
+         MAXI(late_max, l);
+         w = gate(p, 1);
+         on_at = now_ns();
+         wsum += w; wn++; MAXI(wmax, w);
+         MINI(on_min, on_at - T); MAXI(on_max, on_at - T);
+         lit = 1;
+      }
+      else
+      {
+         if (lit && on_at && now_ns() - on_at > lit_ns)
+            gate(p, 0), lit = 0;            /* left open by a window that ran across before */
+         l = sleep_until(T + a);
+         MAXI(late_max, l);
+         w = gate(p, 1);
+         on_at = now_ns();
+         wsum += w; wn++; MAXI(wmax, w);
+         MINI(on_min, on_at - T); MAXI(on_max, on_at - T);
+         lit = 1;
+         l = sleep_until(T + e);
+         MAXI(late_max, l);
+         w = gate(p, 0);
+         wsum += w; wn++; MAXI(wmax, w);
+         MINI(lit_min, now_ns() - on_at); MAXI(lit_max, now_ns() - on_at);
+         lit = 0;
+      }
       frames++;
       if (now_ns() - stat_t > 5000000000LL)
       {

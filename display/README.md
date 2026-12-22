@@ -425,6 +425,60 @@ game's own frames, where the pattern has another geometry: checked by its log an
 A vendor file with `updst` / `dndst` needs a system that knows them: an older one ignores the two
 keys and applies the gains in full. Ship the two together.
 
+## Where the strobe lands on the screen (2026-12-22)
+
+Under BFI a moving thing showed a second copy of itself that came and went as it crossed the
+screen. The top panel writes its rows one after the other through the whole 16.7 ms refresh, and
+on this console the rows run across the screen's width (left to right as the camera sees it).
+The backlight lights all rows at once for 8.3 ms at the 50% level. Rows written around the start
+of the lit window are lit half way through their change: the old and the new picture together.
+So the error depends on where on the screen the thing is, and the strobe's timing only decides
+where the bad strip lies.
+
+`cam/bfipos.sh <label> [field] [box] [seconds]` measures it: a flat field of the box level, then
+four boxes of it sweeping another level, camera at 1/8000 s and 25 fps (the rolling shutter meets
+the strobe, a band of rows is lit in each frame and drifts through the screen; a box is read in
+the frames where its rows are lit). `cam/bfipos.py` prints, per sixth of the width, the bands
+behind the box and inside its leading edge. `cam/bfisweep.sh` runs a list of timings.
+
+Share of the old picture lit in the first band behind a white box on gray 64 (0 = none, 1 = a
+whole second copy), top panel, 0x28 = 3F, per sixth of the width:
+
+| lit window starts | left | | centre | centre | | right |
+|---|---|---|---|---|---|---|
+| 1.0 ms after the vblank | 0.88 | 0.94 | 0.69 | 0.33 | 0.42 | 0.67 |
+| 4.5 ms | 0.86 | 0.86 | 0.86 | 0.67 | 0.44 | 0.31 |
+| 7.1 ms (ends at the vblank, as before) | 0.96 | 0.67 | 0.76 | 0.86 | 0.73 | 0.20 |
+| 11 ms | 0.43 | 0.34 | 0.50 | 0.67 | 0.82 | 0.80 |
+| 14.5 ms (now) | 0.98 | 0.48 | 0.33 | 0.50 | 0.62 | 0.67 |
+
+The window that ended at the vblank, picked earlier from one number for the whole sweep, was
+the worst there is for the middle of the screen. Putting the clean part in the middle needs a
+window that runs across the next vblank, which `bfid` did not allow: it does now (the two gate
+writes stay clear of the vblank itself, 1.2 ms before and 0.4 ms after), and the top panel's
+window starts 14.5 ms after the vblank. 1209 gate writes in 10 s: no refresh missed. The bottom
+panel is not measured and keeps its window; levels 25 and 75 are not measured either.
+
+With the new `bfid` an offset of 16000 no longer means "end at the vblank": it starts 15.5 ms
+after it and runs across.
+
+### A faster scan does not help
+
+`dtbo/patch_top_scan.py <in> <out> 4 3` writes the rows faster at the same 60 Hz: the 80 Hz link
+clock with the front porch lengthened from 26 to 447 lines, so the 1200 rows are written in
+11.9 ms and 4.8 ms of every refresh is a pause for the flash. The panel runs it, and the strobe
+is worse at every timing: best middle 0.58 against 0.41, mean over the width 0.63 to 0.75
+against 0.60. Not kept.
+
+### The register baked into the dtbo matters for the numbers
+
+The console carried a refresh rate test image (built from the stock dtbo, 0x28 = 5F) through
+most of the 2026-12-22 measurements. Back on 0x28 = 3F the panel is a little slower gray to gray
+(overdrive off 0.27 / 0.28 against 0.19 / 0.30), the top profile reads 0.070 / 0.067 with some
+rises to middle levels 0.15 to 0.22 short, and stronger gains only trade that for overshoot, so
+the profile stays. Check `head -c 37748736 /dev/block/by-name/dtbo_a | md5sum` against
+`dtbo.top28_3f.img` before a measurement.
+
 ## Console handling rules learned the hard way
 
 - Wake the console only with a real power key press, on the node named `pmic_pwrkey`:
