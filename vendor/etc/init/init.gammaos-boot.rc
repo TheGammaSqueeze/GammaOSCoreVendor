@@ -1,0 +1,32 @@
+# GammaOS: what the nano home's boot chime needs, started as early as it can run instead of
+# with the rest of the boot (the ADSP at early-boot, pd-mapper with class core, the audio
+# graph service and the audio HAL with class hal, all behind the system's /data setup).
+#
+# The home plays the chime straight on the audio HAL during its intro. The HAL can open its
+# device only once this chain is up: ADSP booted (about 1.3 s) -> sound card registered
+# (0.45 s more) -> audio graph service (AGM) sees the card online and registers -> HAL.
+# Measured before this file: ADSP powered at 6.7 s, sound card at 8.25 s.
+#
+# post-fs runs after vendor.all.modules.ready (the remoteproc and audio drivers are in) and
+# after mount_all --early (the firmware partitions are mounted), so the ADSP can boot here.
+# The write goes through the vendor's own background helper, as at early-boot, so init does
+# not wait for the firmware load.
+#
+# AGM waits for the sound card by itself (it looks about once a second), so it is started
+# here too and is already waiting when the card registers. The audio HAL's first device
+# open blocks until AGM has registered.
+#
+# gammaos_gpu_ready finishes the GPU's first open before the home allocates its first
+# buffers: the display allocator (early_hal, late-fs) reads the GPU's chip ID on its first
+# buffer, and a read inside the GPU's first open leaves it sizing buffers wrongly for the
+# whole boot (found on the Anbernic RG DDS, same allocator library; hal/gpuready).
+on post-fs
+    exec - system system graphics -- /vendor/bin/gammaos_gpu_ready
+    start vendor.pd_mapper
+    exec_background u:r:vendor_qti_init_shell_bg:s0 -- /vendor/bin/init.qti.write.sh /sys/kernel/boot_adsp/boot 1
+    start vendor.agm-1-0
+
+# The audio HAL keeps its calibration deltas in /data/vendor/audio, made by init.qcom.rc at
+# post-fs-data (read before this file), so it starts right after.
+on post-fs-data
+    start vendor.audio-hal

@@ -10,13 +10,10 @@
 # Measured in nano mode before this change (RSS): camera provider 49 MB, IMS
 # 28 MB, modem helpers 26 MB, Qualcomm diag 17 MB, QESDK and trusted UI 25 MB.
 
-# No camera on this console. The face unlock HAL also crash-looped every 5 s
-# without one.
+# No camera on this console. (The face unlock HAL, which aborted at every start
+# without one, is no longer installed as a service at all.)
 on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.camera-provider-2-7=running
     stop vendor.camera-provider-2-7
-
-on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.face-default=running
-    stop vendor.face-default
 
 
 # No modem (ro.boot.baseband=apq): IMS calling and the modem helpers.

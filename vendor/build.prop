@@ -28,12 +28,15 @@ ro.vendor.build.version.sdk=32
 ####################################
 ro.vndk.version=32
 ro.bionic.arch=arm64
-ro.bionic.cpu_variant=kryo300
+# GammaOS: the CPU variant the GSI's rw-system.sh settles on (it rewrites kryo300, which ART
+# does not know, to cortex-a75 once it runs). With kryo300 here odrefresh can see either
+# value depending on timing, and a change recompiles the boot classpath during the boot.
+ro.bionic.cpu_variant=cortex-a75
 ro.bionic.2nd_arch=arm
 ro.bionic.2nd_cpu_variant=cortex-a75
 persist.sys.dalvik.vm.lib.2=libart.so
-dalvik.vm.isa.arm64.variant=kryo300
-dalvik.vm.isa.arm64.features=default
+dalvik.vm.isa.arm64.variant=cortex-a75
+dalvik.vm.isa.arm64.features=runtime
 dalvik.vm.isa.arm.variant=cortex-a75
 dalvik.vm.isa.arm.features=default
 ro.minui.pixel_format=RGBX_8888
@@ -155,8 +158,13 @@ vendor.audio.safx.pbe.enabled=false
 vendor.audio.parser.ip.buffer.size=262144
 vendor.audio.flac.sw.decoder.24bit=true
 vendor.audio.hal.boot.timeout.ms=20000
-ro.bluetooth.a2dp_offload.supported=true
-persist.bluetooth.a2dp_offload.disabled=false
+# GammaOS: Bluetooth audio goes through the system's Bluetooth audio HAL, which needs A2DP
+# offload off. The GSI's property handler sets these at every boot and restarts audio when
+# they differ (audioserver and the audio HAL, about 12 s into the boot), so the vendor
+# declares them as they end up.
+ro.bluetooth.a2dp_offload.supported=false
+persist.bluetooth.bluetooth_audio_hal.disabled=false
+persist.bluetooth.a2dp_offload.disabled=true
 persist.bluetooth.a2dp_offload.cap=sbc-aac-aptx-aptxhd-ldac
 vendor.audio.use.sw.alac.decoder=true
 vendor.audio.use.sw.ape.decoder=true
@@ -401,6 +409,9 @@ persist.gammaos.gamepad.merge=1
 persist.gammaos.audio.multivolume=true
 persist.gammaos.privacy_indicators=0
 persist.gammaos.nano.cc.touchdev=fts_ts
+# Wi-Fi Direct under the nano home: local multiplayer in melonds-nano and azahar-nano with no
+# router (the system starts the service there unless this is 0).
+persist.gammaos.nano.wifi_direct=1
 persist.gammaos.nano.ps3xmb=1
 # home theme: 5 = GammaOS (0 GammaOS XMB, 1 DSi, 2 Minima, 3 ES-DE, 4 3DS)
 persist.gammaos.nano.ndstheme=5
@@ -420,8 +431,9 @@ persist.gammaos.drastic_nano.cpu_mask=f0
 
 # GammaOS: home defaults as the TrimUI Brick (12-hour clock, in-game overlay,
 # Wi-Fi, drastic-nano QR layout, boot animation, drastic-nano screen layout).
-# Not ultra_low_power_saving_mode: the Brick implements it with its own sleep
-# scripts, not ported to this console yet.
+# Not ultra_low_power_saving_mode: the forced sleep (/vendor/bin/sleep.sh) is
+# on this console but off until it has been proven on battery with no cable; the
+# user's Deep Sleep tile or the home's setting turns it on.
 persist.gammaos.nano.clock12=1
 persist.gammaos.nano.overlay=1
 persist.gammaos.nano.wifi=1
