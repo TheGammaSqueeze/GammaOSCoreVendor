@@ -1,0 +1,5 @@
+# GammaOS: gives the console a Wi-Fi address of its own, made from its serial number, the first
+# time it boots (see /vendor/bin/gammaos_wifi_mac.sh). Before the Wi-Fi driver starts: it reads
+# the file when its firmware comes up.
+on post-fs
+    exec - root root system -- /vendor/bin/gammaos_wifi_mac.sh

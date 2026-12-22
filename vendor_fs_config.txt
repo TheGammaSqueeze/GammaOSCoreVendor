@@ -2592,6 +2592,7 @@ vendor/bin/force_sleep.sh 0 2000 0755
 vendor/bin/gammaos_gpu_ready 0 2000 0755
 vendor/bin/gammaos_bfi.sh 0 2000 0755
 vendor/bin/gammaos_bfid 0 2000 0755
+vendor/bin/gammaos_wifi_mac.sh 0 2000 0755
 vendor/bin/gammaos_led.sh 0 2000 0755
 vendor/bin/setclock_common.sh 0 2000 0755
 vendor/bin/setclock_max.sh 0 2000 0755
@@ -2618,6 +2619,7 @@ vendor/etc/init/gammaos.lights-service.rc 0 0 0644
 vendor/etc/vintf/manifest/gammaos.lights-service.xml 0 0 0644
 vendor/etc/init/init.gammaos-boot.rc 0 0 0644
 vendor/etc/init/init.gammaos_bfi.rc 0 0 0644
+vendor/etc/init/init.gammaos_wifi_mac.rc 0 0 0644
 vendor/etc/selinux/precompiled_sepolicy 0 0 0644
 vendor/etc/selinux/precompiled_sepolicy.plat_sepolicy_and_mapping.sha256 0 0 0644
 vendor/etc/selinux/precompiled_sepolicy.system_ext_sepolicy_and_mapping.sha256 0 0 0644

@@ -2974,6 +2974,8 @@
 /vendor/etc/init/init\.gammaos_bfi\.rc u:object_r:vendor_configs_file:s0
 /vendor/bin/gammaos_bfi\.sh u:object_r:vendor_file:s0
 /vendor/bin/gammaos_bfid u:object_r:vendor_file:s0
+/vendor/etc/init/init\.gammaos_wifi_mac\.rc u:object_r:vendor_configs_file:s0
+/vendor/bin/gammaos_wifi_mac\.sh u:object_r:vendor_file:s0
 /vendor/lib/gammaos u:object_r:vendor_file:s0
 /vendor/lib/gammaos/rgdds_bfi\.ko u:object_r:vendor_file:s0
 /vendor/etc/selinux/precompiled_sepolicy u:object_r:sepolicy_file:s0
