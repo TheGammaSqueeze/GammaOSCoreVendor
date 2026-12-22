@@ -424,6 +424,14 @@ persist.vendor.usb.config=adb
 #   SECONDARY = bottom 720x960  (4:3), port 132, touch fts_ts_sec  (720x960)
 # Both panels are portrait and shown landscape.
 ro.surface_flinger.primary_display_orientation=ORIENTATION_90
+# The sensors sit as the panel does: the stock software runs the 720x1200 panel upright, here it
+# is the 1200x720 landscape (the line above), so the accelerometer and the gyroscope are turned
+# with it (x = -y, y = x; SensorService), as on the Retroid Pocket Duo Lite. Checked on a console
+# resting on its right side: x reads -g. The last line is the auto-rotate listener's own.
+ro.sensors.gyroscope_orientation=ORIENTATION_90
+ro.sensors.accelerometer_orientation=ORIENTATION_90
+ro.sensors.magnetometer_orientation=ORIENTATION_90
+ro.sensors.sysui_accelerometer_orientation=270
 # Pin the framework DEFAULT_DISPLAY to the top panel whatever the connector
 # enumeration order.
 persist.gammaos.primary_port=131
