@@ -524,14 +524,25 @@ clock with the front porch lengthened from 26 to 447 lines, so the 1200 rows are
 is worse at every timing: best middle 0.58 against 0.41, mean over the width 0.63 to 0.75
 against 0.60. Not kept.
 
-### The register baked into the dtbo matters for the numbers
+### Check which dtbo the console carries before measuring (and never leave 0x28 = 3F on it)
 
-The console carried a refresh rate test image (built from the stock dtbo, 0x28 = 5F) through
-most of the 2026-12-22 measurements. Back on 0x28 = 3F the panel is a little slower gray to gray
-(overdrive off 0.27 / 0.28 against 0.19 / 0.30), the top profile reads 0.070 / 0.067 with some
-rises to middle levels 0.15 to 0.22 short, and stronger gains only trade that for overshoot, so
-the profile stays. Check `head -c 37748736 /dev/block/by-name/dtbo_a | md5sum` against
-`dtbo.top28_3f.img` before a measurement.
+The top panel ships with the stock dtbo, 0x28 = 5F: the 3F bake was reverted on 2026-12-21
+because it misplaces the top row of pixels (above). `dtbo/` still holds the tools that write
+other values, and on 2026-12-22 the 3F image was written to the console by mistake while backing
+out the faster scan; the owner saw the misplaced top row again in an Android app and the stock
+image went back. Before a measurement, and after any dtbo experiment:
+
+    head -c 37748736 /dev/block/by-name/dtbo_a | md5sum     # stock: a88d1d45fa25cd2f3590270eba6a265d
+
+What was measured on which register that day:
+
+- on stock 5F (what ships): the gray to gray matrix and the top profile (0.051 / 0.061), the
+  strobe timing sweep (middle 0.76 at 7.1 ms, 0.33 at 14.5 ms);
+- on 3F by mistake: the faster scan comparison, the 10.5 to 15.4 ms fine sweep, the mid-tone
+  steps old against new timing, and the strobe scale (100 to 140%). On 3F the panel is a little
+  slower gray to gray with overdrive off (0.27 / 0.28 against 0.19 / 0.30) and the top profile
+  reads 0.070 / 0.067. The direction of those results matches the 5F ones where both exist, but
+  the strobe scale of 140 has no 5F measurement yet.
 
 ## Console handling rules learned the hard way
 
