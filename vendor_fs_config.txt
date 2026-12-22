@@ -1405,6 +1405,8 @@ vendor/gpu/kbc/unified_kbcs_32.bin 0 0 0644
 vendor/gpu/kbc/unified_kbcs_64.bin 0 0 0644
 vendor/gpu/kbc/unified_ksqs.bin 0 0 0644
 vendor/lib 0 2000 0755
+vendor/lib/gammaos 0 2000 0755
+vendor/lib/gammaos/rgdds_bfi.ko 0 0 0644
 vendor/lib/modules 0 0 0644
 vendor/lib/rfsa 0 2000 0755
 vendor/lib/rfsa/adsp 0 2000 0755
@@ -2588,6 +2590,8 @@ vendor/etc/init/init.gammaos-joypad.rc 0 0 0644
 vendor/bin/esde_fix.sh 0 2000 0755
 vendor/bin/force_sleep.sh 0 2000 0755
 vendor/bin/gammaos_gpu_ready 0 2000 0755
+vendor/bin/gammaos_bfi.sh 0 2000 0755
+vendor/bin/gammaos_bfid 0 2000 0755
 vendor/bin/gammaos_led.sh 0 2000 0755
 vendor/bin/setclock_common.sh 0 2000 0755
 vendor/bin/setclock_max.sh 0 2000 0755
@@ -2613,6 +2617,7 @@ vendor/bin/hw/gammaos.lights-service 0 2000 0755
 vendor/etc/init/gammaos.lights-service.rc 0 0 0644
 vendor/etc/vintf/manifest/gammaos.lights-service.xml 0 0 0644
 vendor/etc/init/init.gammaos-boot.rc 0 0 0644
+vendor/etc/init/init.gammaos_bfi.rc 0 0 0644
 vendor/etc/selinux/precompiled_sepolicy 0 0 0644
 vendor/etc/selinux/precompiled_sepolicy.plat_sepolicy_and_mapping.sha256 0 0 0644
 vendor/etc/selinux/precompiled_sepolicy.system_ext_sepolicy_and_mapping.sha256 0 0 0644

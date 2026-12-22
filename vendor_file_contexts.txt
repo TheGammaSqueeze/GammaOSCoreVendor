@@ -2971,6 +2971,11 @@
 /vendor/etc/init/gammaos\.lights-service\.rc u:object_r:vendor_configs_file:s0
 /vendor/etc/vintf/manifest/gammaos\.lights-service\.xml u:object_r:vendor_configs_file:s0
 /vendor/etc/init/init\.gammaos-boot\.rc u:object_r:vendor_configs_file:s0
+/vendor/etc/init/init\.gammaos_bfi\.rc u:object_r:vendor_configs_file:s0
+/vendor/bin/gammaos_bfi\.sh u:object_r:vendor_file:s0
+/vendor/bin/gammaos_bfid u:object_r:vendor_file:s0
+/vendor/lib/gammaos u:object_r:vendor_file:s0
+/vendor/lib/gammaos/rgdds_bfi\.ko u:object_r:vendor_file:s0
 /vendor/etc/selinux/precompiled_sepolicy u:object_r:sepolicy_file:s0
 /vendor/etc/selinux/precompiled_sepolicy\.plat_sepolicy_and_mapping\.sha256 u:object_r:vendor_configs_file:s0
 /vendor/etc/selinux/precompiled_sepolicy\.system_ext_sepolicy_and_mapping\.sha256 u:object_r:vendor_configs_file:s0

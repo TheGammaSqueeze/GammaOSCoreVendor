@@ -398,6 +398,9 @@ ro.vendor.gatekeeper.software=true
 ro.gammaos.device=anbernicrgdds
 ro.gammaos.overdrive.default=0
 ro.gammaos.overdrive.panels=top
+# Backlight strobe (BFI) by the vendor: persist.gammaos.bfi.enable starts gammaos_bfi.sh,
+# SurfaceFlinger keeps its own black frame insertion off.
+ro.gammaos.bfi.backend=vendor
 # GammaOS: permanent wireless adb (no pairing, legacy tcpip)
 persist.adb.tcp.port=5555
 # GammaOS: default USB composition = standard Google ADB (18D1), which the host

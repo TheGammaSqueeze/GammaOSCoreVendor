@@ -34,7 +34,9 @@
 #include <time.h>
 #include <unistd.h>
 
-#define CONF "/data/local/tmp/rgdds_bfid.conf"
+/* the config file: argv[1] (the vendor service passes /data/vendor/gammaos/bfid.conf), else the
+ * test tools' copy */
+static const char *CONF = "/data/local/tmp/rgdds_bfid.conf";
 #define KMOD "/sys/kernel/rgdds_bfi/"
 
 typedef struct {
@@ -259,13 +261,16 @@ static int write_node(const char *path, const char *v)
    return ok ? 0 : -1;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
    pthread_t th[2];
    int i, started[2] = {0, 0};
    struct stat st;
    time_t mtime = 0;
    struct drm_get_cap cap = { DRM_CAP_TIMESTAMP_MONOTONIC, 0 };
+
+   if (argc > 1)
+      CONF = argv[1];
 
    setvbuf(stdout, NULL, _IOLBF, 0);
    g_drm = open("/dev/dri/card0", O_RDWR | O_CLOEXEC);

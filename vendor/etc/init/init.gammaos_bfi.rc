@@ -1,0 +1,26 @@
+# GammaOS backlight strobe (BFI), see /vendor/bin/gammaos_bfi.sh. The user's switch is
+# persist.gammaos.bfi.enable (with .level and .panels); ro.gammaos.bfi.backend=vendor keeps
+# SurfaceFlinger's own black frame insertion off, so this is the only BFI on the console.
+
+on post-fs-data
+    mkdir /data/vendor/gammaos 0770 root system
+
+# Times the backlight gates to each panel's vblank. Started and stopped by gammaos_bfi.sh only;
+# oneshot, so a refused start (module not loaded) is not retried in a loop.
+service vendor.gammaos_bfid /vendor/bin/gammaos_bfid /data/vendor/gammaos/bfid.conf
+    user root
+    group root system graphics
+    disabled
+    oneshot
+
+on property:sys.boot_completed=1
+    exec_background - root root system -- /vendor/bin/gammaos_bfi.sh apply
+
+on property:persist.gammaos.bfi.enable=* && property:sys.boot_completed=1
+    exec_background - root root system -- /vendor/bin/gammaos_bfi.sh apply
+
+on property:persist.gammaos.bfi.level=* && property:sys.boot_completed=1
+    exec_background - root root system -- /vendor/bin/gammaos_bfi.sh apply
+
+on property:persist.gammaos.bfi.panels=* && property:sys.boot_completed=1
+    exec_background - root root system -- /vendor/bin/gammaos_bfi.sh apply
