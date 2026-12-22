@@ -8,7 +8,8 @@
  * Config /data/local/tmp/rgdds_bfid.conf (key=value, re-read when it changes):
  *   top=0|1 bottom=0|1        which panels strobe
  *   level=0..3                dark fraction of each frame: 0 off (panels lit), 1 = 25%, 2 = 50%,
- *                             3 = 75%; the lit time follows each panel's measured vblank period
+ *                             3 = "75%" in the settings, 60% dark in fact (see the lit time);
+ *                             the lit time follows each panel's measured vblank period
  *   top_lit_us=N bottom_lit_us=N   absolute lit time override for testing (0 = use level)
  *   top_offset_us=N bottom_offset_us=N   start of the lit window after the vblank; a window
  *                             that runs past the next vblank stays lit across it
@@ -200,8 +201,14 @@ static void *panel_main(void *arg)
             gate(p, 1), lit = 1;
          continue;
       }
-      /* lit time: the override, else (4 - level) quarters of this panel's measured period */
-      lit_ns = p->lit_us ? p->lit_us * 1000LL : per * (4 - g_level) / 4;
+      /* Lit time: the override, else the level's share of this panel's measured period: three
+       * quarters at level 1, half at level 2, two fifths at level 3. The settings call level 3
+       * "75%", and a quarter of the frame lit is what it stood for; that pulse is too short for
+       * the backlight (below), so it ran at the 6 ms floor, 64% dark, which the owner found too
+       * strong on the console. Two fifths (6.67 ms at 60 Hz, 60% dark) is the strongest step he
+       * was content with, against 6.32 ms and 6.0 ms tried beside it. */
+      lit_ns = p->lit_us ? p->lit_us * 1000LL
+             : g_level >= 3 ? per * 2 / 5 : per * (4 - g_level) / 4;
       /* The panels' LED drivers give no light at all on short pulses: 4.2 ms (75% of a 16.7 ms
        * frame) left the top panel black and 5 ms flickered a little, while 6 ms is steady and even on both
        * panels, checked by eye on the console. Level lit times never go under that; the test override is left as given. */

@@ -126,10 +126,11 @@ The KPA method (GammaOS Pico), with a camera instead of the user's eyes:
 
 ## Findings: BFI
 
-- Levels are the dark fraction of each frame: 25 (12.5 ms lit), 50 (8.3 ms), 75 (6 ms floor).
+- Levels are the dark fraction of each frame: 25 (12.5 ms lit), 50 (8.3 ms, the default), and
+  the step the settings call 75, which is 60% dark (6.67 ms lit) since 2026-12-22: at the 6 ms
+  floor (64% dark) the owner found it too strong on the console, 6.32 ms (62%) too, 6.67 ms fine.
 - **Minimum lit pulse 6 ms.** 4.2 ms left the top panel black, 5 ms flickered slightly, 6 ms is
-  steady and even on both panels (judged by eye on the console). So level 75 is really about 64%
-  dark.
+  steady and even on both panels (judged by eye on the console). No level goes under it.
 - **Brightness compensation** keeps both panels at the same brightness while strobing:
   lit duty = driver duty x period / lit time, capped at 511, with a floor of 24 so a low brightness
   never turns a backlight off.

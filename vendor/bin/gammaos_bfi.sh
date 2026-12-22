@@ -1,7 +1,9 @@
 #!/vendor/bin/sh
 # GammaOS backlight strobe (BFI) on the RG DDS, from the user's settings (GammaOS Toolbox, nano):
 #   persist.gammaos.bfi.enable   true / 1 = on, anything else = off
-#   persist.gammaos.bfi.level    25 | 50 | 75: dark share of each frame (default 50)
+#   persist.gammaos.bfi.level    25 | 50 | 75: dark share of each frame (default 50). The
+#                                step the settings call 75 is 60% dark: a shorter flash is at
+#                                the backlight's limit and was too strong for the eye.
 #   persist.gammaos.bfi.panels   both | top | bottom (default both)
 # ro.gammaos.bfi.backend=vendor tells SurfaceFlinger to leave its own black frame insertion off.
 # init.gammaos_bfi.rc runs "gammaos_bfi.sh apply" after boot and on every change of these.
