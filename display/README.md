@@ -485,6 +485,37 @@ panel's block scales the gains only while that panel's backlight strobes (the ve
 the panel among `persist.gammaos.bfi.panels`). Checked on the shipped path, no live override:
 `strobe = 1` reads 0.59 / 0.69 (as off), `strobe = 140` reads 0.05 / 0.20.
 
+The scale between 100 and 140, 40 s clips, the two middle strips:
+
+| scale | palm on sky, trail | a refresh later | gray 192 on 64, trail | its leading edge |
+|---|---|---|---|---|
+| 100% | 0.11 / 0.28 | 0.00 | 0.09 / 0.18 | 0.14 / 0.22 |
+| 110% | 0.07 / 0.22 | -0.03 | 0.09 / 0.17 | 0.09 / 0.15 |
+| 120% | 0.05 / 0.18 | -0.02 | 0.10 / 0.18 | 0.07 / 0.13 |
+| 130% | 0.06 / 0.20 | -0.03 | 0.10 / 0.19 | 0.08 / 0.15 |
+| 140% | 0.06 / 0.21 | -0.03 | 0.09 / 0.17 | 0.01 / 0.08 |
+
+120% is no cleaner than 140% (the same slight overshoot from 110% up) and 140% gains on the
+gray step's leading edge, so 140 stays. The gray step's trailing edge does not answer to the
+scale at all: that fall is the panel's own limit.
+
+### Refresh rate and pacing, measured on the console
+
+`cam/vbrate.c` (NDK build, run as root on the console) counts each pipe's vblanks against their
+timestamps: the top panel runs at 59.998 Hz (2999 vblanks in 49.98 s), 600 consecutive gaps
+16.6672 ms with a spread of 0.0004 ms, none missed.
+
+retroarch-nano's own trace (`setprop sys.gammaos.retroarch_nano.trace 1` before a launch, one
+line a flip in /data/local/tmp/ranano_trace.txt) in the 240p Test Suite's scroll test, 49 s
+each: with threaded video on and off alike, every refresh got one new frame (2956 flips, none
+repeated, none skipped) and the picture's statistics were the same; RetroArch's present times
+spread 0.74 ms threaded, 0.41 ms not. `sys.gammaos.retroarch_nano.cfg_test=video_threaded=false`
+turns it off for one run.
+
+The camera cannot judge pacing: over USB/IP its 30 fps stream carries about 9% frames that are
+bit for bit the frame before (the capture fills the slots), which read as a picture that stops
+every 0.36 s. Compare two frames exactly before reading any frame to frame timing from it.
+
 ### A faster scan does not help
 
 `dtbo/patch_top_scan.py <in> <out> 4 3` writes the rows faster at the same 60 Hz: the 80 Hz link
