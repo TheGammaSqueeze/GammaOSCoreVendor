@@ -40,10 +40,12 @@
 typedef struct {
    const char *name, *node;
    volatile int enabled, lit_us, offset_us, crtc;
+   unsigned int seq;   /* last vblank sequence handled (0: none yet) */
    int cpu, pipe, gate_fd;
 } panel_t;
 
 static volatile int g_stop;
+#define END_MARGIN_NS 1200000LL   /* lit window end to the next vblank, at the least */
 #define MIN_LEVEL_LIT_NS 6000000LL   /* shortest lit pulse both panels show (see lit time) */
 static volatile int g_level = 2;     /* conf level: dark quarters of the frame (0..3) */
 static volatile int g_spin_us = 150;   /* conf spin_us: how early a sleep ends to spin */
@@ -127,11 +129,19 @@ static int64_t wait_vblank(panel_t *p)
 {
    union drm_wait_vblank v;
    memset(&v, 0, sizeof(v));
-   v.request.type = _DRM_VBLANK_RELATIVE |
-         ((p->pipe << _DRM_VBLANK_HIGH_CRTC_SHIFT) & _DRM_VBLANK_HIGH_CRTC_MASK);
-   v.request.sequence = 1;
+   /* The vblank after the last one handled, by its number: the lit window can end a fraction of a
+    * millisecond before the next vblank (bfi_start.sh puts it last in the frame), and a waiter that
+    * wakes just after that vblank must still get it (DRM answers at once with its time) instead of
+    * the one after, which would leave a frame unstrobed. */
+   const unsigned int hi = (p->pipe << _DRM_VBLANK_HIGH_CRTC_SHIFT) & _DRM_VBLANK_HIGH_CRTC_MASK;
+   v.request.type = p->seq ? (_DRM_VBLANK_ABSOLUTE | hi) : (_DRM_VBLANK_RELATIVE | hi);
+   v.request.sequence = p->seq ? p->seq + 1 : 1;
    if (ioctl(g_drm, DRM_IOCTL_WAIT_VBLANK, &v) != 0)
+   {
+      p->seq = 0;
       return 0;
+   }
+   p->seq = v.reply.sequence;
    return (int64_t)v.reply.tval_sec * 1000000000LL + (int64_t)v.reply.tval_usec * 1000LL;
 }
 
@@ -193,10 +203,12 @@ static void *panel_main(void *arg)
        * panels, checked by eye on the console. Level lit times never go under that; the test override is left as given. */
       if (!p->lit_us && lit_ns < MIN_LEVEL_LIT_NS)
          lit_ns = MIN_LEVEL_LIT_NS;
-      /* lit window [offset, offset + lit) after this vblank, kept inside the frame */
+      /* lit window [offset, offset + lit) after this vblank, kept inside the frame and ending at
+       * least END_MARGIN_NS before the next vblank: the gate write takes up to ~0.3 ms, and a
+       * window ending later let the switch-off run past the vblank (missed frames, flicker). */
       a = p->offset_us * 1000LL;
-      if (a + lit_ns > per - 300000)
-         a = per - 300000 - lit_ns;
+      if (a + lit_ns > per - END_MARGIN_NS)
+         a = per - END_MARGIN_NS - lit_ns;
       if (a < 0)
          a = 0;
       l = sleep_until(T + a);

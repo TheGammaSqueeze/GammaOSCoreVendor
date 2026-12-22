@@ -19,6 +19,8 @@ Same register layout as the Duo Lite pm6125 channel.
   DRM_IOCTL_WAIT_VBLANK on card0 (no master; CRTC 180 = pipe 0 top, CRTC 245 = pipe 1 bottom),
   sleep then spin to the offset and offset+lit, writes the gate nodes. Conf /data/local/tmp/rgdds_bfid.conf
   (top, bottom, *_lit_us, *_offset_us, *_crtc, spin_us), re-read live. Prints timing every 5 s.
+  bfi_start.sh sets *_offset_us=16000: the window is clamped to end 0.3 ms before the next vblank,
+  so each level lights the rows last (the scanned-out, settled picture; see bfi_start.sh).
   Userspace was chosen because it is the proven Duo Lite path, msm_drm vblank internals are not
   reachable from an unsigned module (protected exports), and tuning is a conf edit, no rebuild.
 

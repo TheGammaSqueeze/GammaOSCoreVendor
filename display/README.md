@@ -214,6 +214,31 @@ Traps found doing it:
 | KPA profile did nothing | different glass, falls are the slow side here | camera calibration, final profile above |
 | `strength 200` overshoot | gains doubled | profile tuned at 100 |
 
+## Motion under BFI (2026-12-22)
+
+With BFI on, trails show as distinct stepped copies, so this is the case to tune for. Measured
+on the four box pattern with the field set to the Green Hill sky (`rgb,0866E6,m`, so the yellow
+box is the hill column case), BFI 50, camera at 25 fps (the rolling shutter's dark band then
+drifts through the screen) with a 1/250 s manual shutter set on the camera, 30 s clips:
+`cam/strobesweep.sh` (profiles), `cam/offsetsweep.sh` (BFI timing), `cam/odstrobe.py` (keeps only
+the captures where each box is lit), `cam/chan.py` (per channel residual).
+
+- **BFI timing was the biggest lever.** The panel writes its rows through the frame while the
+  strobe lights all of them at once: with the lit window 1 ms after vblank, rows not yet written
+  or still settling were lit, a whole copy of the previous frame. Ending the window at the next
+  vblank cut the falling trail from 0.24 to 0.15 (repeated twice). `bfi_start.sh` now sets
+  `*_offset_us=16000`, which `bfid` clamps to end 1.2 ms before the vblank: the gate write takes up
+  to 0.3 ms, and a 0.3 ms margin missed vblanks (a frame left unstrobed, visible flicker).
+  `bfid` also waits for vblanks by absolute sequence number.
+- **Overdrive under BFI: the calibrated profile stays.** `kdn` 28 tied; larger `capdn`, the falling
+  side at maximum, a stronger rising side and `head 2` were worse (head 2 put a blue halo on green
+  and overshot the rises). The trail left is the pixel's own limit on big falls (red to black, the
+  yellow box's green to the sky level): the drive is already 0 for that frame.
+- **Panel tracking (keep driving on the next frames until the pixel arrives) gave nothing** in four
+  long A/Bs and made the yellow green slightly worse; not kept.
+- Panel registers: `0x20` and `0x80` (charge pump / power) glitched the top panel until a reboot.
+  Together with the earlier results, no panel register is a usable lever.
+
 ## First app launch after a boot showed nothing (vendor allocator race)
 
 Seen while testing this work, not caused by it. On 8 of 10 boots the first SurfaceFlinger app
