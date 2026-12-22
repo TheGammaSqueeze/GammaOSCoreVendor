@@ -462,6 +462,29 @@ panel is not measured and keeps its window; levels 25 and 75 are not measured ei
 With the new `bfid` an offset of 16000 no longer means "end at the vblank": it starts 15.5 ms
 after it and runs across.
 
+### Overdrive under the strobe: a stronger push
+
+Under a strobe the eye sees the panel only while it is lit, so arriving early counts for more
+than what follows the flash. `cam/bfiod.sh <field> <box> "<label> <knobs>" ...` measures overdrive
+settings under the running BFI. Palm green (20E020) on the Green Hill sky (0866E6), the scroll
+test's after image, BFI 50 at 14.5 ms; share of the old picture lit in the two middle strips,
+and one refresh later:
+
+| gains | middle strips | a refresh later |
+|---|---|---|
+| off | 0.59 / 0.66 | 0.22 |
+| the profile (100%) | 0.13 / 0.27 | 0.01 |
+| 140% | 0.06 / 0.20 | -0.03 |
+| 180% | 0.05 / 0.20 | -0.02 |
+| 240% | 0.05 / 0.19 | -0.01 |
+
+140% buys a little for a slight overshoot and nothing lies beyond it: the drive is at the rail.
+Away from the middle the share stays 0.35 to 0.5 whatever the gain (the strobe's geometry). On
+a steady backlight 140% overshoots, so it is a number of its own: `strobe = 140` in the top
+panel's block scales the gains only while that panel's backlight strobes (the vendor's BFI on,
+the panel among `persist.gammaos.bfi.panels`). Checked on the shipped path, no live override:
+`strobe = 1` reads 0.59 / 0.69 (as off), `strobe = 140` reads 0.05 / 0.20.
+
 ### A faster scan does not help
 
 `dtbo/patch_top_scan.py <in> <out> 4 3` writes the rows faster at the same 60 Hz: the 80 Hz link

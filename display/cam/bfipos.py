@@ -58,6 +58,13 @@ def run(flat, moving):
     m = (acc > 0.4 * np.median(acc)).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(m)
     geo = [int(v) for v in st[1 + np.argmax(st[1:, cv2.CC_STAT_AREA]), :4]]
+    # A short flash against 25 fps leaves rows that are never lit in a clip, and the screen is not
+    # found whole: then the place found in an earlier capture is used ($BFIPOS_GEO keeps it).
+    gf = os.environ.get("BFIPOS_GEO", "/dev/shm/bfipos_geo.json")
+    whole = 0.25 * acc.size < geo[2] * geo[3] < 0.9 * acc.size and 1.4 < geo[2] / max(1, geo[3]) < 1.9
+    if whole: json.dump(geo, open(gf, "w"))
+    elif os.path.exists(gf): geo = json.load(open(gf))
+    else: sys.exit("screen not found and no earlier place kept: capture once at the 50% level first")
     k = geo[2] / PW; bw = int(SIDE * k)
     pf = profiles(ff, geo); pm = profiles(mf, geo)
     res = {}; lit_share = []
