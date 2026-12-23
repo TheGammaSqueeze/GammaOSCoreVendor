@@ -54,8 +54,13 @@ TOP = dict(kuphi=9, kuplo=12, gam=16, kdn=18, thr=2, capup=31, capdn=31, headhi=
 KEYS = ["kuphi", "kuplo", "gam", "kdn", "thr", "capup", "capdn", "headhi", "headlo", "updst", "dndst"]
 # Top panel under BFI 50 (measured 2026-12-22, palm green on the Green Hill sky, share of the old
 # picture lit behind the box in the middle of the screen): 0.13 / 0.27 at 100, 0.06 / 0.20 at 140,
-# no better at 180 or 240 (the drive is at the rail by then).
-TOP_STROBE, BOTTOM_STROBE = 140, 100
+# no better at 180 or 240 (the drive is at the rail by then). That was on the 3F panel setting by
+# mistake. On the stock one that ships (2026-12-23, BFI 50, the two middle strips): 140 overshoots
+# where a pixel rises from black to a mid level (-0.11 / -0.09 behind a black box on grass green)
+# and where it falls to mid gray (-0.08 / -0.05 behind light gray on gray 128), a trail two to
+# three refreshes long; 120 does neither (-0.03, 0.00) and still beats 100 behind white on grass
+# green (0.24 to 0.34 against 0.36 to 0.41 of the old picture lit in the first refresh).
+TOP_STROBE, BOTTOM_STROBE = 120, 100
 
 
 def block(title, keys, role, knobs, min_area, strobe):

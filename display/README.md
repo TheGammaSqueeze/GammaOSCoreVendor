@@ -481,10 +481,18 @@ and one refresh later:
 
 140% buys a little for a slight overshoot and nothing lies beyond it: the drive is at the rail.
 Away from the middle the share stays 0.35 to 0.5 whatever the gain (the strobe's geometry). On
-a steady backlight 140% overshoots, so it is a number of its own: `strobe = 140` in the top
+a steady backlight 140% overshoots, so it is a number of its own: `strobe = PERCENT` in the top
 panel's block scales the gains only while that panel's backlight strobes (the vendor's BFI on,
 the panel among `persist.gammaos.bfi.panels`). Checked on the shipped path, no live override:
 `strobe = 1` reads 0.59 / 0.69 (as off), `strobe = 140` reads 0.05 / 0.20.
+
+Those readings were taken on the 3F panel setting. On the stock one that ships, 140 overshoots
+in play (2026-12-23, BFI 50, moving boxes in a game's colours, the two middle strips, share of
+the box level left behind it in the second refresh): behind a black box on grass green -0.09
+(the pixel rising to a mid level goes past it, a bright trail), behind light gray on gray 128
+-0.08 / -0.05 (a dark trail), each two to three refreshes long. At 120 both are gone (-0.03,
+0.00) and the first refresh behind white on grass green still reads 0.24 to 0.34 against 0.36
+to 0.41 at 100. The top panel ships `strobe = 120`.
 
 The scale between 100 and 140, 40 s clips, the two middle strips:
 
@@ -543,7 +551,7 @@ What was measured on which register that day:
   steps old against new timing, and the strobe scale (100 to 140%). On 3F the panel is a little
   slower gray to gray with overdrive off (0.27 / 0.28 against 0.19 / 0.30) and the top profile
   reads 0.070 / 0.067. The direction of those results matches the 5F ones where both exist, but
-  the strobe scale of 140 has no 5F measurement yet.
+  the strobe scale was measured again on 5F on 2026-12-23 and set to 120 (above).
 
 ## Console handling rules learned the hard way
 
