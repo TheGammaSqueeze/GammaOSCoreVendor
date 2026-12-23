@@ -580,6 +580,12 @@ persist.gammaos.nano.ps3xmb=1
 persist.gammaos.nano.azahar_nano=1
 persist.gammaos.nano.retroarch_nano=1
 persist.gammaos.nano.xmb_mode=1
+# The home and drastic-nano as set up on the console (2026-12-23): the 12 hour clock, the 3DS
+# home's zoom, and drastic-nano's PiP Small layout with its small screen a little see-through.
+persist.gammaos.nano.clock12=1
+persist.gammaos.nano.ctr.zoom=3
+persist.gammaos.drastic_nano.layout_preset=2
+persist.gammaos.drastic_nano.pip_alpha=80
 persist.gammaos.privacy_indicators=0
 persist.gammaos.qs.blacklist_0=dcdimmingemulation,477v,usbcontrollerswitch,gammargb
 persist.gammaos.qs.blacklist_1=gammarefresh
