@@ -500,6 +500,9 @@ persist.gammaos.multidisplay.split_brightness.d1.min=1
 # they belong to the Duo Lite hardware: drm_flip_h (the DDS top uses drm_flip_v),
 # the bottom panel colour calibration, the Adreno 610 Turnip driver, same_panel, the
 # CPU masks, drastic-nano top scale and microphone tuning.
+# azahar-nano as set up on the RG DDS (2026-12-23): the Turnip driver bundled with it for this
+# Adreno, the LCD3x screen shader on both screens, dynamic resolution off, 3DS games opened in
+# azahar-nano.
 persist.gammaos.audio.multivolume=true
 persist.gammaos.azahar_nano.backend=drm
 persist.gammaos.azahar_nano.build_order=lifo
@@ -512,15 +515,16 @@ persist.gammaos.azahar_nano.drm_nofence=0
 persist.gammaos.azahar_nano.drm_postflip_us=0
 persist.gammaos.azahar_nano.drm_upright=1
 persist.gammaos.azahar_nano.drm_waitfence=1
-persist.gammaos.azahar_nano.dynres=1
+persist.gammaos.azahar_nano.dynres=0
 persist.gammaos.azahar_nano.fps_counter=0
 persist.gammaos.azahar_nano.fs_mediump=1
+persist.gammaos.azahar_nano.gpu_driver=turnip-a22-26.3.1
 persist.gammaos.azahar_nano.hold_incomplete=6
 persist.gammaos.azahar_nano.hybrid=1
 persist.gammaos.azahar_nano.jit_save_bg=1
 persist.gammaos.azahar_nano.jit_unsafe=0
-persist.gammaos.azahar_nano.lcd_bottom=4
-persist.gammaos.azahar_nano.lcd_top=4
+persist.gammaos.azahar_nano.lcd_bottom=2
+persist.gammaos.azahar_nano.lcd_top=2
 persist.gammaos.azahar_nano.lut_ssbo=0
 persist.gammaos.azahar_nano.pace_offset=1
 persist.gammaos.azahar_nano.pipe_noopt=0
@@ -573,6 +577,7 @@ persist.gammaos.nano.drm_indep_flip=1
 persist.gammaos.nano.ndstheme=4
 persist.gammaos.nano.osk_touch_flipx=0
 persist.gammaos.nano.ps3xmb=1
+persist.gammaos.nano.azahar_nano=1
 persist.gammaos.nano.retroarch_nano=1
 persist.gammaos.nano.xmb_mode=1
 persist.gammaos.privacy_indicators=0
@@ -586,7 +591,10 @@ persist.gammaos.qs.override_default_tiles_3=analogsensitivity,dpadAnalogToggle,a
 persist.gammaos.qs.override_default_tiles_4=analogaxis,rightanalogaxis,mappingeditor,deepsleepmode
 persist.gammaos.sf.follower_backpressure=0
 ro.gammaos.azahar_nano.default.frameskip=0
+# DS games open in melonds-nano (the player's own choice in Game Systems still wins), at 4x the
+# DS resolution.
 ro.gammaos.nano.ds_default=melonds
+persist.gammaos.melonds_nano.scale=4
 # The built-in pad, by its input name.
 persist.gammaos.gamepad.devices=retrogame_joypad
 
