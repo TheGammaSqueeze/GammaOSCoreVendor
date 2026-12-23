@@ -1,0 +1,21 @@
+# GammaOS: the pieces the nano home needs for its first frame and its boot chime, started as
+# early as they can run instead of with the rest of class core and class hal (which wait for the
+# system's /data setup: apexd, odsign, bpfloader).
+#
+#   post-fs    the display allocator, which the home allocates its first buffers from. The
+#              kernel modules are still loading here; the allocator's own process waits for the
+#              GPU (gammaos_gpu_ready), init goes on.
+#   late-fs    pd-mapper, after the firmware partitions and /data are mounted and the modules
+#              are in: the ADSP is up by then, and its audio domain (the sound card) waits for it.
+#   post-fs-data  the audio HAL, once its own rc has made /data/vendor/audio (read before this
+#              file).
+#
+# SurfaceFlinger is not started early: ro.vendor.gammaos.sf_wait_for_composer in build.prop.
+on post-fs
+    start vendor.qti.hardware.display.allocator
+
+on late-fs
+    start vendor.pd_mapper
+
+on post-fs-data
+    start vendor.audio-hal-aidl

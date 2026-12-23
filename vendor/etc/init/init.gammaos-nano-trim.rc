@@ -1,0 +1,85 @@
+# GammaOS Nano: stop vendor services this console has no use for, so they do not hold memory or
+# compete with the home and zygote during boot. Only in nano mode (sys.gammaos.minimal_boot=1);
+# full Android keeps the stock set.
+#
+# Each rule fires when the service is running in nano mode, whenever that is: a stop issued
+# before a service starts does not keep it from starting.
+
+# No camera on this console (56 MB).
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.camera-provider=running
+    stop vendor.camera-provider
+
+# No modem (ro.boot.baseband=apq): the modem helpers.
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.qmipriod=running
+    stop vendor.qmipriod
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.ipacm-diag=running
+    stop vendor.ipacm-diag
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.dlsc=running
+    stop vendor.dlsc
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.nicmd=running
+    stop vendor.nicmd
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.tlpd=running
+    stop vendor.tlpd
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.shsusrd=running
+    stop vendor.shsusrd
+
+# Qualcomm diagnostics logging.
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.diag-router=running
+    stop vendor.diag-router
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.cnss_diag=running
+    stop vendor.cnss_diag
+
+# Wi-Fi Display source and its HDCP: needs Qualcomm's own framework, which GammaOS does not have.
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.wifidisplayhalservice=running
+    stop wifidisplayhalservice
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.wfdhdcphalservice=running
+    stop wfdhdcphalservice
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.wfdvndservice=running
+    stop wfdvndservice
+
+# Qualcomm SDK, licence and content signing services, trusted UI: used by no GammaOS program.
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.qesdk-mgr=running
+    stop vendor.qesdk-mgr
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.qesdk-securitymgr=running
+    stop vendor.qesdk-securitymgr
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.qwesd=running
+    stop vendor.qwesd
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.c2pa=running
+    stop vendor.c2pa
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.qsap.qapeservice=running
+    stop vendor.qsap.qapeservice
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.qsap.sensors=running
+    stop vendor.qsap.sensors
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.qsap.location=running
+    stop vendor.qsap.location
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.qsap.dcfd=running
+    stop vendor.qsap.dcfd
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.trustedui=running
+    stop vendor.trustedui
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.trusteduilistener=running
+    stop vendor.trusteduilistener
+
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.secureprocessor=running
+    stop vendor.secureprocessor
+
+# Memory rank power off manager: its app is not installed.
+on property:sys.gammaos.minimal_boot=1 && property:init.svc.pasr-hal=running
+    stop pasr-hal
+

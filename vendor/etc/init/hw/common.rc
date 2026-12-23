@@ -17,7 +17,6 @@ on boot
     chmod 666 /dev/rsgpio
     chmod 640 /sys/fs/selinux/enforce
     chmod 440 /sys/fs/selinux/policy
-    setprop persist.vendor.app.version ""
 
 service pservice /system/bin/pservice
     class core

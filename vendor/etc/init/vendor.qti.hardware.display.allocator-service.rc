@@ -1,4 +1,6 @@
-service vendor.qti.hardware.display.allocator /vendor/bin/hw/vendor.qti.hardware.display.allocator-service
+# GammaOS: started on post-fs (init.gammaos-boot.rc) through gammaos_gpu_ready, which waits for
+# the GPU, finishes its first open and then becomes the allocator (hal/gpuready/gpu_ready.c).
+service vendor.qti.hardware.display.allocator /vendor/bin/gammaos_gpu_ready /vendor/bin/hw/vendor.qti.hardware.display.allocator-service
     class hal animation
     user system
     group graphics drmrpc

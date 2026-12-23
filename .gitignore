@@ -1,2 +1,4 @@
 # Build artifacts produced by build.sh
 /vendor.img
+/odm/odm.img
+/.build.*/
