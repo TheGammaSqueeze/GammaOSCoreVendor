@@ -448,9 +448,25 @@ persist.gammaos.drastic_nano.pip_alpha=80
 # identity than the allocator stamps into buffers (RP Duo Lite).
 ro.vendor.gammaos.sf_wait_for_composer=true
 
-# GammaOS: DS games run in drastic-nano by default (with
-# persist.gammaos.nano.drastic_nano=1 above; "melonds" here would pick melonds-nano)
-ro.gammaos.nano.ds_default=drastic
+# GammaOS: DS games open in melonds-nano by default (the player's own choice in Game Systems
+# still wins; "drastic" here would pick drastic-nano, with persist.gammaos.nano.drastic_nano=1
+# above), as set up on the console (2026-12-23): 4x the DS resolution, no screen shader, the
+# PiP Small layout (preset 2) with its small screen a little see-through, fast forward uncapped.
+ro.gammaos.nano.ds_default=melonds
+persist.gammaos.melonds_nano.scale=4
+persist.gammaos.melonds_nano.shader=None
+persist.gammaos.melonds_nano.layout_preset=2
+persist.gammaos.melonds_nano.pip_alpha=80
+persist.gammaos.melonds_nano.ff_limit=0
+# azahar-nano as set up on the console (2026-12-23): 3DS games open in it, the Turnip driver
+# bundled with it that this Adreno runs, no screen shader on either screen, dynamic resolution
+# off, its layout preset.
+persist.gammaos.nano.azahar_nano=1
+persist.gammaos.azahar_nano.gpu_driver=turnip_mrpurple_T31v2-toasted
+persist.gammaos.azahar_nano.lcd_top=0
+persist.gammaos.azahar_nano.lcd_bottom=0
+persist.gammaos.azahar_nano.dynres=0
+persist.gammaos.azahar_nano.layout_preset=10
 # drastic-nano renders through SurfaceFlinger (hosted by the DrasticSf activity),
 # so its display settings (sf_half_res, sf_16bit, shader) apply, as on the TrimUI
 # Brick. "auto" would take the DRM-direct path, which this console has and which
