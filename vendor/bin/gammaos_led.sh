@@ -1,40 +1,49 @@
 #!/system/bin/sh
 # GammaOS RP Duo Lite battery LED (the PMIC's red / green / blue LED under the hinge).
-# Android's battery service drives it through the lights HAL, but it only sends changes:
-# an LED that something else lit (the boot, the PMIC around sleep) stays lit until the
-# next change of the charging state, which is how the LED was found shining with the
-# charger unplugged. This puts it where it belongs, from init (see init.gammaos_led.rc)
-# at boot, at every screen on and off and when the setting changes:
-#   persist.gammaos.led_mode = charging   lit only while a charger is connected (default;
-#                                         Android picks the colour by the charge level)
+# The LED is lit only while a charger is connected: orange while charging, green once the
+# battery is full, off on battery. Nothing else lights it: the vendor sets
+# ro.vendor.gammaos.status_led_owned, so the framework never sends its battery, notification
+# or attention lights to the lights HAL.
+# init runs this (init.gammaos_led.rc) at boot, when the charger is plugged or unplugged,
+# when the charge state changes, at every screen on and off and when the setting changes:
+#   persist.gammaos.led_mode = charging   lit while plugged in (default)
 #                            = off        never lit
-# Off is also handed to Android as its own battery light switch, so it does not relight
-# the LED at the next plug.
 MODE="$(getprop persist.gammaos.led_mode 2>/dev/null)"
 case "$MODE" in off) ;; *) MODE=charging ;; esac
-LEDS="/sys/class/leds/red /sys/class/leds/green /sys/class/leds/blue"
 
-leds_off() {
-  for l in $LEDS; do
-    [ -w "$l/brightness" ] && echo 0 > "$l/brightness"
+# Colour levels out of 255. Orange is red with a little green.
+ORANGE_R=255; ORANGE_G=40
+FULL_G=255
+
+led_write() {
+  [ -w "/sys/class/leds/$1/brightness" ] && echo "$2" > "/sys/class/leds/$1/brightness"
+}
+
+set_leds() {
+  led_write red "$1"; led_write green "$2"; led_write blue 0
+}
+
+# A charger is connected when any external supply reports online (USB, USB PD, mains).
+plugged() {
+  for p in /sys/class/power_supply/*; do
+    [ "$(cat "$p/type" 2>/dev/null)" = "Battery" ] && continue
+    [ -r "$p/online" ] || continue
+    IFS= read -r on < "$p/online" || continue
+    [ "$on" = "1" ] && return 0
   done
+  return 1
 }
 
 enforce() {
-  if [ "$MODE" = "off" ]; then leds_off; return; fi
-  IFS= read -r st < /sys/class/power_supply/battery/status 2>/dev/null || st=""
-  case "$st" in Charging|Full) ;; *) leds_off ;; esac
+  if [ "$MODE" = "off" ] || ! plugged; then set_leds 0 0; return; fi
+  st=""; [ -r /sys/class/power_supply/battery/status ] &&
+    IFS= read -r st < /sys/class/power_supply/battery/status
+  if [ "$st" = "Full" ]; then set_leds 0 "$FULL_G"
+  else set_leds "$ORANGE_R" "$ORANGE_G"
+  fi
 }
 
-# Android's own switch follows the mode (only written when it differs).
-if [ "$(getprop sys.boot_completed)" = "1" ]; then
-  want=1; [ "$MODE" = "off" ] && want=0
-  cur="$(settings --lineage get system battery_light_enabled 2>/dev/null)"
-  case "$cur" in 0|1) ;; *) cur=1 ;; esac
-  [ "$cur" = "$want" ] || settings --lineage put system battery_light_enabled "$want" >/dev/null 2>&1
-fi
-
 enforce
-# Once more a moment later: the screen-off path and a resume write the LED after us.
+# Once more a moment later: the supply's online and status flags settle after a plug event.
 sleep 2
 enforce

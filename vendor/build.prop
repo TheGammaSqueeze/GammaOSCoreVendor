@@ -110,6 +110,9 @@ persist.gammaos.sf.follower_backpressure=0
 # so the first SurfaceFlinger aborted on the allocator's buffers (Metadata device version
 # mismatch, RenderEngine "Failed to create a valid texture") and restarted on every boot.
 ro.vendor.gammaos.sf_wait_for_composer=true
+# The battery / notification LED is driven by gammaos_led.sh alone: the framework never
+# sends those lights to the HAL (LightsService).
+ro.vendor.gammaos.status_led_owned=true
 ####################################
 # from variable PRODUCT_PROPERTY_OVERRIDES
 ####################################
@@ -563,6 +566,9 @@ persist.gammaos.gamepad.merge=1
 persist.gammaos.gamepad.hide_source=1
 persist.gammaos.gamepad.full_reload=1
 persist.gammaos.gamepad.devices=Retroid Pocket Controller
+# The digital L2 / R2 also drive the Brake / Gas trigger axes (keeping the buttons), so apps
+# that read analog triggers (game streaming, Android games) see them.
+persist.gammaos.gamepad.btn_axis=312:10:32767:1,313:9:32767:1
 persist.gammaos.nano.cc.touchdev=fts_ts
 # The pad's mode button (BTN_MODE, 316) shows the Control Center over the app on the bottom
 # screen and hides it again, like the Anbernic button on the RG DS; nano reads it from the

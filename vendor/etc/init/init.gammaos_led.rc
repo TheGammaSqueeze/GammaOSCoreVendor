@@ -1,5 +1,5 @@
-# GammaOS RP Duo Lite battery LED: lit only while charging, or never
-# (persist.gammaos.led_mode, see gammaos_led.sh).
+# GammaOS RP Duo Lite battery LED: lit only while a charger is connected (orange charging,
+# green full), never otherwise (persist.gammaos.led_mode, see gammaos_led.sh).
 service gammaos_led /vendor/bin/gammaos_led.sh
     class main
     user root
@@ -17,4 +17,11 @@ on property:sys.screen.state=off
     start gammaos_led
 
 on property:persist.gammaos.led_mode=*
+    start gammaos_led
+
+# The battery service publishes these on every plug, unplug and charge state change.
+on property:debug.tracing.plug_type=*
+    start gammaos_led
+
+on property:debug.tracing.battery_status=*
     start gammaos_led
