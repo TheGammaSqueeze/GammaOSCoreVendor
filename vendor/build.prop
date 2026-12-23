@@ -431,9 +431,12 @@ persist.gammaos.drastic_nano.cpu_mask=f0
 
 # GammaOS: home defaults as the TrimUI Brick (12-hour clock, in-game overlay,
 # Wi-Fi, drastic-nano QR layout, boot animation, drastic-nano screen layout).
-# Not ultra_low_power_saving_mode: the forced sleep (/vendor/bin/sleep.sh) is
-# on this console but off until it has been proven on battery with no cable; the
-# user's Deep Sleep tile or the home's setting turns it on.
+# Ultra low power sleep on by default, as on the RG DDS, the RP Duo Lite and the RG DS: with
+# the screen off and no cable the SoC is forced to suspend (see /vendor/bin/sleep.sh). The Deep
+# Sleep tile or the home's setting turns it off. (On by the owner's word of 2026-12-23; on this
+# console the forced sleep has not been run on battery yet: /data/vendor/gammaos/sleep.log
+# shows every sleep and what woke it.)
+persist.gammaos.ultra_low_power_saving_mode=1
 persist.gammaos.nano.clock12=1
 persist.gammaos.nano.overlay=1
 persist.gammaos.nano.wifi=1
