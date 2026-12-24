@@ -3575,3 +3575,11 @@
 /etc/init/init\.gammaos-nano-trim\.rc u:object_r:vendor_configs_file:s0
 /bin/gammaos_wifi_mac\.sh u:object_r:vendor_file:s0
 /etc/init/init\.gammaos_wifi_mac\.rc u:object_r:vendor_configs_file:s0
+/bin/gammaos_bfid u:object_r:vendor_file:s0
+/bin/gammaos_bfi\.sh u:object_r:vendor_file:s0
+/etc/init/init\.gammaos_bfi\.rc u:object_r:vendor_configs_file:s0
+/lib/gammaos/rpduo_bfi\.ko u:object_r:vendor_kernel_modules:s0
+/src/rpduo_bfi u:object_r:vendor_file:s0
+/src/rpduo_bfi/gammaos_bfid\.c u:object_r:vendor_file:s0
+/src/rpduo_bfi/build\.sh u:object_r:vendor_file:s0
+/src/rpduo_bfi/rpduo_bfi-source\.zip u:object_r:vendor_file:s0

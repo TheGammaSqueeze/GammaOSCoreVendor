@@ -377,6 +377,13 @@ persist.gammaos.azahar_nano.flip_grid=1
 persist.gammaos.nano.drm_flip_grid=2
 # panelsync locks the top panel's refresh to the bottom panel's (0 = off)
 persist.gammaos.panelsync=1
+# Strobe (BFI) by the vendor: persist.gammaos.bfi.enable starts gammaos_bfi.sh, SurfaceFlinger
+# keeps its own black frame insertion off. Off by default: it flickers for some eyes, so it is
+# the user's to turn on (Toolbox, the nano home, the quick settings tile).
+ro.gammaos.bfi.backend=vendor
+persist.gammaos.bfi.enable=false
+persist.gammaos.bfi.level=50
+persist.gammaos.bfi.panels=both
 # drastic-nano paces to the measured vblank rate: these command-mode panels run
 # at their own oscillator (59.89 Hz), not the mode's nominal 60.00
 persist.gammaos.drastic_nano.measure_refresh=1
@@ -508,13 +515,13 @@ persist.gammaos.multidisplay.secondary_display=1
 persist.gammaos.multidisplay.dual_focus=1
 
 # Quick settings tiles: default pages and the tiles hidden on this device
-persist.gammaos.qs.override_default_tiles_0=internet,bt,performance,fan,gammasplitbrightness
+persist.gammaos.qs.override_default_tiles_0=internet,bt,performance,fan,gammasplitbrightness,globalbfi
 persist.gammaos.qs.override_default_tiles_1=gammasecondarydisplay,gammashader,rotation,gammaeq,immersivemode
 persist.gammaos.qs.override_default_tiles_2=secondarydisplayapps,launchguard,gammadualfocus,abxy
 persist.gammaos.qs.override_default_tiles_3=analogsensitivity,dpadAnalogToggle,analogdeadzone,analogcalibration
 persist.gammaos.qs.override_default_tiles_4=analogaxis,rightanalogaxis,mappingeditor,deepsleepmode
 persist.gammaos.qs.blacklist_0=dcdimmingemulation,477v,usbcontrollerswitch,gammargb
-persist.gammaos.qs.blacklist_1=globalbfi,gammarefresh
+persist.gammaos.qs.blacklist_1=gammarefresh
 
 # end of file
 
