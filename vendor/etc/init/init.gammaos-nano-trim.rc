@@ -28,10 +28,8 @@ on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.tlpd=running
 on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.shsusrd=running
     stop vendor.shsusrd
 
-# Qualcomm diagnostics logging.
-on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.diag-router=running
-    stop vendor.diag-router
-
+# Wi-Fi firmware logging. vendor.diag-router stays: the USB gadget is "diag,adb" and binds only
+# with the router serving ffs.diag, and cnd and sensors.qti retry without a pause when it is gone.
 on property:sys.gammaos.minimal_boot=1 && property:init.svc.vendor.cnss_diag=running
     stop vendor.cnss_diag
 
