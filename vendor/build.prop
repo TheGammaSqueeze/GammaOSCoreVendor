@@ -402,6 +402,11 @@ ro.gammaos.device=anbernicrgdds
 ro.gammaos.overdrive.default=1
 ro.gammaos.overdrive.panels=top
 persist.gammaos.overdrive.enable=1
+# Tracking overdrive in azahar-nano: each frame is corrected from where the panel's pixels have
+# got to by the rule's own account, not from the last picture sent, and a step the first refresh
+# did not finish is driven once more (camera measured on the top panel under the strobe: the
+# trail two and three refreshes behind an edge is cut by about a third). 1 = on.
+persist.gammaos.overdrive.track=1
 # Backlight strobe (BFI) by the vendor: persist.gammaos.bfi.enable starts gammaos_bfi.sh,
 # SurfaceFlinger keeps its own black frame insertion off. Off by default: it dims the picture
 # and flickers for some eyes, so it is the user's to turn on (Toolbox, the nano home, the tile).
