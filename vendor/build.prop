@@ -396,11 +396,11 @@ vendor.gatekeeper.is_security_level_spu=0
 ro.vendor.gatekeeper.software=true
 # GammaOS
 ro.gammaos.device=anbernicrgdds
-# LCD overdrive: on by default on the top panel (the profile in /vendor/etc/gammaos/overdrive.conf,
-# camera calibrated). The persist line is the user's switch as GammaOS Toolbox, the nano home and
+# LCD overdrive: on by default on both panels (the profiles in /vendor/etc/gammaos/overdrive.conf:
+# the top one camera calibrated, the bottom one the top panel's until it is measured). The persist line is the user's switch as GammaOS Toolbox, the nano home and
 # the quick settings tile read it; a choice the user made is kept over it.
 ro.gammaos.overdrive.default=1
-ro.gammaos.overdrive.panels=top
+ro.gammaos.overdrive.panels=both
 persist.gammaos.overdrive.enable=1
 # Tracking overdrive in azahar-nano: each frame is corrected from where the panel's pixels have
 # got to by the rule's own account, not from the last picture sent, and a step the first refresh
