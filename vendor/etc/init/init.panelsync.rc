@@ -3,6 +3,13 @@
 # runs in the nano and the full Android boot alike; stays idle while
 # persist.gammaos.panelsync is 0.
 #
+# It steers only while a program drives the panels over DRM
+# (sys.gammaos.nano.drm_active=1: the home, the emulators). Under
+# SurfaceFlinger it puts the tuned frame timing in place once and then sends
+# the panel nothing. persist.gammaos.panelsync.step (1, or 2),
+# persist.gammaos.panelsync.always and persist.gammaos.panelsync.v1 (the daemon
+# as it was before, kept as /vendor/bin/panelsync_v1) are described in the source.
+#
 # dsi_dcs.ko gives panelsync a DCS path that does not hold the display
 # driver's global lock (source: /vendor/src/dsi_dcs/dsi_dcs-source.zip).
 # Without it panelsync falls back to the debugfs tx_cmd, which stalls both

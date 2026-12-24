@@ -381,8 +381,23 @@ persist.gammaos.azahar_nano.flip_grid=1
 # and the nano home: the XMB renders at about 60 fps on these panels, the grid
 # keeps every frame up exactly two refreshes
 persist.gammaos.nano.drm_flip_grid=2
-# panelsync locks the top panel's refresh to the bottom panel's (0 = off)
+# panelsync locks the top panel's refresh to the bottom panel's (0 = off). It steers only
+# while a program drives the panels over DRM; under SurfaceFlinger it sends the panel nothing.
 persist.gammaos.panelsync=1
+# The display driver switches a DSI link off after 58 ms without a frame and rebuilds it for the
+# next one. panelsync holds that off on a nano boot (1), so the links stay up between
+# SurfaceFlinger frames as they do under the home and the emulators; 0 leaves the driver alone,
+# 2 holds it off on a boot straight into Android as well. Costs power on a still Android screen.
+# sys.gammaos.panelsync.link_hold (same values) wins until the next boot, for trying it out.
+persist.gammaos.panelsync.link_hold=1
+# The home shown through SurfaceFlinger states 60 fps on its top layer (a hint for the frame
+# governors of other chips). On this console that vote made SurfaceFlinger ask for the 60 Hz
+# mode whenever that layer was the only one left, for example in the instant the home hands
+# the panels to an emulator: the top panel was switched to 60 Hz, the switch back came after
+# the emulator had taken the panels, and the top stayed at 60 Hz beside a bottom at 120 Hz
+# for the emulator and for the home after it (30 pictures a second, no lock between the
+# panels). Without the vote SurfaceFlinger stays in the 120 Hz mode after a nano boot.
+persist.gammaos.nano.perf.framerate=0
 # Strobe (BFI) by the vendor: persist.gammaos.bfi.enable starts gammaos_bfi.sh, SurfaceFlinger
 # keeps its own black frame insertion off. Off by default: it flickers for some eyes, so it is
 # the user's to turn on (Toolbox, the nano home, the quick settings tile).
@@ -561,3 +576,6 @@ persist.gammaos.fan_auto_max_temp=75
 
 # Ultra low power sleep with the screen off (sleep.sh), on until the user turns it off.
 persist.gammaos.ultra_low_power_saving_mode=1
+# 1.5.2 vendor update: one second after the 1.5.2 system, so the update is offered once and not again.
+# Remove this line for the next release: it hides the date of a newer system.
+ro.build.date.utc=1798105688
