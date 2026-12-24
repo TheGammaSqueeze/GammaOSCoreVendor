@@ -3563,6 +3563,7 @@ bin/sleep.sh 0 2000 0755 capabilities=0x0
 bin/wake.sh 0 2000 0755 capabilities=0x0
 bin/force_sleep.sh 0 2000 0755 capabilities=0x0
 bin/setfan_auto.sh 0 2000 0755 capabilities=0x0
+bin/setfan_charge.sh 0 2000 0755 capabilities=0x0
 bin/setclock_max.sh 0 2000 0755 capabilities=0x0
 bin/esde_fix.sh 0 2000 0755 capabilities=0x0
 bin/setclock_stock.sh 0 2000 0755 capabilities=0x0

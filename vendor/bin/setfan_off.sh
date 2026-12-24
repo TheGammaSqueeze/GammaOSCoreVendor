@@ -1,9 +1,10 @@
 #!/system/bin/sh
-# RP Duo fan off.
-C=/sys/class/gpio5_pwm2
+# RP Duo fan, Off profile. While plugged in the fan runs at the Cool speed instead (see
+# setfan_charge.sh).
+. /vendor/bin/setfan_common.sh
 i=0
 while [ $i -lt 10 ]; do
-    echo 0 > $C/state
+    fan_set 0
     i=$((i + 1))
     sleep 0.5
 done

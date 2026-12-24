@@ -3563,6 +3563,7 @@
 /bin/wake\.sh u:object_r:vendor_file:s0
 /bin/force_sleep\.sh u:object_r:vendor_shell_exec:s0
 /bin/setfan_auto\.sh u:object_r:vendor_file:s0
+/bin/setfan_charge\.sh u:object_r:vendor_file:s0
 /bin/setclock_max\.sh u:object_r:vendor_file:s0
 /bin/esde_fix\.sh u:object_r:vendor_file:s0
 /bin/setclock_stock\.sh u:object_r:vendor_file:s0
