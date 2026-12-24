@@ -486,9 +486,14 @@ persist.gammaos.nano.cc.bl_top=panel0-backlight
 persist.gammaos.nano.cc.bl_bottom=panel1-backlight
 persist.gammaos.nano.cc.d1_is_top=0
 # The console's Control Centre button: its Home key (gpio-keys, KEY_F11, evdev code 87). A press
-# shows the Control Centre and hides it again, a hold shows the nano menu (the player can choose
-# another button, and what its presses do, on the Control Centre's Buttons page).
+# shows the Control Centre and hides it again, a hold shows the nano menu, as a hold of the power
+# button does. Written out so a factory reset comes back to exactly this; the player can choose
+# another button, and what its presses do, in GammaOS Toolbox and on the Control Centre's Buttons
+# page.
 persist.gammaos.nano.cc.keycode=87
+persist.gammaos.cc.key.tap=cc
+persist.gammaos.cc.key.double=none
+persist.gammaos.cc.key.hold=menu
 # Dual screen, as on the RP Duo: the bottom-screen Control Centre while a
 # single-screen app runs on top (off by default in the home), the secondary
 # display features, controller focus that follows the active panel, and split
