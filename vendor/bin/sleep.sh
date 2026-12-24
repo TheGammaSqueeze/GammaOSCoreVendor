@@ -34,6 +34,7 @@ REASON=/sys/kernel/wakeup_reasons/last_resume_reason
 DBG=/sys/kernel/debug
 VMIN=$DBG/qcom_sleep_stats/vmin
 WS=$DBG/wakeup_sources
+FAN=/sys/class/gpio5_pwm2/state
 USB_PSY=/sys/class/power_supply/usb
 LOGDIR=/data/vendor/gammaos
 LOG=$LOGDIR/sleep.log
@@ -103,6 +104,11 @@ masters_delta() {   # $1 before, $2 after -> "APSS:+1/+39.8s ..."
 # debugfs wakeup_sources: fields split by runs of tabs, the name padded (and blank for some)
 active_ws() {
   awk -F '\t+' 'NR > 1 && $6 + 0 > 0 { n = $1; gsub(/ +$/, "", n); printf "%s ", (n == "" ? "(unnamed)" : n) }' "$WS" 2>/dev/null
+}
+
+# Nothing can stop the fan once the SoC sleeps, so it is off before every attempt.
+fan_off() {
+  [ "$(cat "$FAN" 2>/dev/null)" = 0 ] || echo 0 > "$FAN" 2>/dev/null
 }
 
 wake_polls=0
@@ -212,6 +218,7 @@ if nano_hold; then
   still_wanted || { log "not started after the nano hold ($(power_state))"; exit 0; }
 fi
 log "start ($(power_state))"
+fan_off
 setprop vendor.gammaos.sleep.session "1 $(cat $STATS/success) $(cat $STATS/fail)"
 setprop vendor.gammaos.sleep.stats "sleeps=0 aborts=0 streak=0 slept=0s vmin=0s"
 radios_off
@@ -227,6 +234,7 @@ while still_wanted; do
     radios_off
   fi
   trim_wakeups
+  fan_off
   s0=$(cat $STATS/success); t0=$(boottime); set -- $(vmin_read); vc0=$1; vs0=$2; m0="$(masters_read)"
   refused=0; suspend_now || refused=1
   s1=$(cat $STATS/success); t1=$(boottime); set -- $(vmin_read); vc1=$1; vs1=$2; m1="$(masters_read)"

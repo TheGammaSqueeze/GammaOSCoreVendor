@@ -14,7 +14,7 @@ while true; do
   esac
   # set on a change, and again about once a second in case something else wrote the fan
   if [ "$pct" != "$last" ] || [ "$n" -ge 8 ]; then
-    fan_set "$pct"
+    fan_write "$pct"
     last="$pct"
     n=0
   fi

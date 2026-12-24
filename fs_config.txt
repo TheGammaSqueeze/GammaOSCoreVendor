@@ -2631,6 +2631,7 @@ bin/setfan_max.sh 0 2000 0755 capabilities=0x0
 bin/setfan_cool.sh 0 2000 0755 capabilities=0x0
 bin/setfan_off.sh 0 2000 0755 capabilities=0x0
 bin/setfan_auto.sh 0 2000 0755 capabilities=0x0
+bin/setfan_charge.sh 0 2000 0755 capabilities=0x0
 bin/setfan_common.sh 0 2000 0755 capabilities=0x0
 bin/gammaos_led.sh 0 2000 0755 capabilities=0x0
 bin/esde_fix.sh 0 2000 0755 capabilities=0x0

@@ -17,6 +17,8 @@
 # thermal caps lifted the SoC sits at 55 to 62 C just navigating a menu (the GPU clocks
 # up for the UI) and 65 to 75 C in play, so with the defaults the fan stays off for
 # menus and climbs through play.
+# While the console is plugged in the speed is the Cool speed at least; the temperature still
+# raises it above that, and pulling the cable gives the fan back to the temperature alone.
 . /vendor/bin/setfan_common.sh
 HYST=${HYST:-5}
 # The two temperatures and the two speeds, read again on every tick so a change in the
@@ -94,16 +96,20 @@ target_pct() {
 }
 
 cur_pct=0
+hot=0          # 1 while the temperature by itself wants the fan
 prop_state=""
 samples=""
 nsamples=0
-set_duty_pct 0
+# Plugged in, the fan is or will be at the Cool speed: count it as running from the start, so
+# that pulling the cable at once still stops it.
+if fan_plugged; then cur_pct=$MIN_PCT; fi
+set_duty_pct "$cur_pct"
 
 while true; do
   if [ "$(getprop sys.screen.state 2>/dev/null)" = "off" ]; then
     if [ "$cur_pct" -ne 0 ]; then set_duty_pct 0; cur_pct=0; fi
     if [ "$prop_state" != "off" ]; then setprop "$PROP_NAME" off; prop_state=off; fi
-    samples=""; nsamples=0
+    samples=""; nsamples=0; hot=0
     sleep "$SLEEP_SECS"
     continue
   fi
@@ -118,8 +124,9 @@ while true; do
     sum=0
     for s in $samples; do sum=$((sum + s)); done
     avg=$(( (sum + nsamples / 2) / nsamples ))
-    running=0; [ "$cur_pct" -gt 0 ] && running=1
-    want="$(target_pct "$avg" "$running")"
+    want="$(target_pct "$avg" "$hot")"
+    hot=0; [ "$want" -gt 0 ] && hot=1
+    if [ "$want" -lt "$MIN_PCT" ] && fan_plugged; then want=$MIN_PCT; fi
     # Rate limit: at most STEP_PCT per tick, except the start (straight to the Cool
     # speed, or to the target when the Cool speed is 0) and the stop.
     if [ "$want" -eq 0 ]; then

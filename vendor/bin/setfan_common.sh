@@ -31,10 +31,28 @@ fan_period() {
   echo "$p"
 }
 
-# fan_set <percent>: 0 stops the fan. A stopped fan asked for a low speed is started at
-# 40 percent for a moment first: below about a quarter of the duty it keeps turning but
-# does not always start.
+# fan_plugged: a charger or a computer is on the USB port, straight from the kernel (online
+# reads 0 on a computer's port, present reads 1).
+fan_plugged() {
+  [ "$(cat /sys/class/power_supply/usb/present 2>/dev/null)" = 1 ] ||
+    [ "$(cat /sys/class/power_supply/usb/online 2>/dev/null)" = 1 ]
+}
+
+# fan_set <percent>: the speed a fan mode asks for. While the console is plugged in the fan
+# does not go below the Cool speed (see setfan_charge.sh).
 fan_set() {
+  ask="$1"
+  if fan_plugged; then
+    low="$(fan_cool_pct)"
+    [ "$ask" -ge "$low" ] || ask="$low"
+  fi
+  fan_write "$ask"
+}
+
+# fan_write <percent>: exactly this speed. 0 stops the fan. A stopped fan asked for a low
+# speed is started at 40 percent for a moment first: below about a quarter of the duty it
+# keeps turning but does not always start.
+fan_write() {
   pct="$1"
   period="$(fan_period)"
   if [ "$pct" -le 0 ]; then

@@ -2631,6 +2631,7 @@
 /bin/setfan_cool\.sh u:object_r:vendor_file:s0
 /bin/setfan_off\.sh u:object_r:vendor_file:s0
 /bin/setfan_auto\.sh u:object_r:vendor_file:s0
+/bin/setfan_charge\.sh u:object_r:vendor_file:s0
 /bin/setfan_common\.sh u:object_r:vendor_file:s0
 /bin/gammaos_led\.sh u:object_r:vendor_file:s0
 /bin/esde_fix\.sh u:object_r:vendor_file:s0
