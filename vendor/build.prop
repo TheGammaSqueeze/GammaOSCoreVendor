@@ -546,3 +546,6 @@ persist.gammaos.fan_auto_max_temp=75
 
 # Ultra low power sleep with the screen off (sleep.sh), on until the user turns it off.
 persist.gammaos.ultra_low_power_saving_mode=1
+# 1.5.2 vendor update: one second after the 1.5.2 system, so the update is offered once and not again.
+# Remove this line for the next release: it hides the date of a newer system.
+ro.build.date.utc=1798105686
