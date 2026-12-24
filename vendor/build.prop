@@ -356,9 +356,15 @@ persist.gammaos.nano.ps3xmb=1
 # CRTC) for an out-of-range value, so the port is right for both. 0 here put the
 # Control Centre over the app on the top panel.
 persist.gammaos.nano.primary_display=146
-# Route DS ROM launches to drastic-nano (both DS screens through nano's DRM
-# dual-panel path).
+# drastic-nano is the native DraStic (both DS screens through nano's DRM dual-panel
+# path), used when it is the emulator chosen for DS.
 persist.gammaos.nano.drastic_nano=1
+# DS games open in melonds-nano on a fresh install or after a reset of the DS system.
+# Game Systems > Nintendo DS > Emulator can switch to drastic-nano.
+ro.gammaos.nano.ds_default=melonds
+# Performance mode on a fresh install: max (every CPU cluster and the GPU at their top clock).
+# The Control Centre's Performance tile and Settings switch it.
+persist.gammaos.performance_mode=max
 # Present each CRTC on its own cadence instead of gating every frame on both
 # vblanks.
 persist.gammaos.nano.drm_indep_flip=1
