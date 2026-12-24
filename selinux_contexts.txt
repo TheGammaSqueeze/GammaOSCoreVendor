@@ -939,7 +939,6 @@
 /etc/init/qdcmss\.rc u:object_r:vendor_configs_file:s0
 /etc/init/qesdk-manager\.rc u:object_r:vendor_configs_file:s0
 /etc/init/qesdk-secmanager\.rc u:object_r:vendor_configs_file:s0
-/etc/init/qfp-daemon\.rc u:object_r:vendor_configs_file:s0
 /etc/init/qguard\.rc u:object_r:vendor_configs_file:s0
 /etc/init/qmipriod\.debug\.rc u:object_r:vendor_configs_file:s0
 /etc/init/qmipriod\.rc u:object_r:vendor_configs_file:s0
@@ -1529,7 +1528,6 @@
 /etc/vintf/manifest/qasr_vintf\.xml u:object_r:vendor_configs_file:s0
 /etc/vintf/manifest/qcrilhook-saidl\.xml u:object_r:vendor_configs_file:s0
 /etc/vintf/manifest/qesdk-manager\.xml u:object_r:vendor_configs_file:s0
-/etc/vintf/manifest/qfp-daemon\.xml u:object_r:vendor_configs_file:s0
 /etc/vintf/manifest/qms-saidl\.xml u:object_r:vendor_configs_file:s0
 /etc/vintf/manifest/qspa u:object_r:vendor_configs_file:s0
 /etc/vintf/manifest/qspa/qspa-modem\.xml u:object_r:vendor_configs_file:s0
