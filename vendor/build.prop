@@ -494,6 +494,8 @@ persist.gammaos.audio.multivolume=true
 # read from the panels at boot by gammaos_backlight_props.sh (the top panel's is
 # 8191, not 255).
 persist.gammaos.nano.cc.d1_is_top=0
+# The Duo has a fan: the control panel shows the Fan tile in place of the Mouse tile.
+persist.gammaos.nano.cc.fantile=1
 persist.gammaos.multidisplay.split_brightness.d0.path=/sys/class/backlight/panel0-backlight
 persist.gammaos.multidisplay.split_brightness.d1.path=/sys/class/backlight/panel1-backlight
 persist.gammaos.multidisplay.split_brightness.d0.min=1
