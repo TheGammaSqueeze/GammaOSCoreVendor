@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# GammaOS RP Duo fan, Auto profile: a continuous curve from the hottest CPU or GPU
+# GammaOS RP Duo Lite Plus fan, Auto profile: a continuous curve from the hottest CPU or GPU
 # zone to the fan speed, with hysteresis at the bottom and a rate limit so the fan never
 # jumps. See setfan_common.sh for the fan itself and the two speeds.
 #
@@ -13,7 +13,7 @@
 # The fan starts once the temperature reaches T_ON and stops only when it has fallen
 # HYST degrees below it (hysteresis). The temperature is a moving average over
 # AVG_SAMPLES ticks and the speed moves at most STEP_PCT per tick towards its target, so
-# a brief load spike raises the fan slowly and a drop lets it wind down slowly. The Duo
+# a brief load spike raises the fan slowly and a drop lets it wind down slowly. The RP Duo
 # runs about 10 C cooler than the Duo Lite: 43 to 46 C idle and 52 to 57 C in Super Mario
 # 3D Land at 6x in max mode after 90 s, so the Lite's 68 and 85 C never started the fan in
 # play; hence 55 and 75 C here.

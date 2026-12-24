@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# RP Duo fan, Max profile: the speed of persist.gammaos.fan_max_pct (0 to 100,
+# RP Duo Lite Plus fan, Max profile: the speed of persist.gammaos.fan_max_pct (0 to 100,
 # default 100; $1 overrides it), read again on every pass so a change made while this runs
 # is taken up. See setfan_common.sh.
 . /vendor/bin/setfan_common.sh

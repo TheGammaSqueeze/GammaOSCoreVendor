@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Retroid Pocket Duo (CQ7790S) vendor image, vendor.img: ext4, as small as the files
+# Build the Retroid Pocket Duo Lite Plus (CQ7790S) vendor image, vendor.img: ext4, as small as the files
 # allow. Its size follows vendor/ on every build: super has to hold it beside the GammaOS
 # system image, and every block it does not use is one the system can have.
 #
@@ -20,8 +20,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 LABEL=vendor
-UUID=c8ff3695-ec80-43ae-9115-59b48a663545
-HASH_SEED=67746273-3021-480e-bcec-e7db63df1775
+UUID=5de7746a-984f-5ea1-8b84-b1df5077c48b
+HASH_SEED=a057253a-a6f0-508f-bd13-eaa519369b9d
 TIMESTAMP=1230768000
 MARGIN="${MARGIN:-0}"
 export E2FSPROGS_FAKE_TIME=$TIMESTAMP

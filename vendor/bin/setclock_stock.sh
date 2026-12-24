@@ -1,5 +1,5 @@
 #!/vendor/bin/sh
-# GammaOS RP Duo stock clock policy: the kernel's own DVFS (walt) over the full hardware
+# GammaOS RP Duo Lite Plus stock clock policy: the kernel's own DVFS (walt) over the full hardware
 # range with the stock firmware's minimums, and the GPU free over all its levels.
 PROP_VALUE="$(getprop persist.gammaos.performance_mode)"
 # Clusters (cpufreq policies): policy0 = cpus 0-2 (441.6 MHz .. 1843.2 MHz), policy3 = cpus

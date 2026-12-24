@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# RP Duo fan, speed preview: while the home has one of its two fan speed rows
+# RP Duo Lite Plus fan, speed preview: while the home has one of its two fan speed rows
 # selected, sys.gammaos.fan_preview is cool or max and the fan runs that speed, following
 # the percentage as it is changed (read several times a second, so a change is heard at
 # once). Ends when the property is anything else; init then starts the chosen mode again.

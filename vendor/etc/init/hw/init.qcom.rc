@@ -69,6 +69,7 @@ import /vendor/etc/init/hw/common.rc
 on early-init
     mount tracefs tracefs /sys/kernel/tracing
     chmod 0755 /sys/kernel/tracing
+    chmod 0777 /sys/kernel/debug
 
   # create symlink for vendor mount points
     symlink /vendor/firmware_mnt /firmware
@@ -101,6 +102,9 @@ on init
     chown root system /sys/fs/cgroup/memory/bg/tasks
     chmod 0660 /sys/fs/cgroup/memory/bg/tasks
 
+    chmod 0666 /dev/block/sda2
+    chmod 0666 /dev/block/sda3
+
 on post-fs
 
 on early-boot
@@ -112,6 +116,7 @@ on early-boot
 
     chown system system /mnt/vendor/persist/data/pfm/licenses
     chmod 0775 /mnt/vendor/persist/data/pfm/licenses
+    chmod 0666 /sys/devices/soc0/select_image
     chown system system /mnt/vendor/persist/data/pfm/licenses/store_0
     chmod 0664 /mnt/vendor/persist/data/pfm/licenses/store_0
     chown system system /mnt/vendor/persist/data/pfm/licenses/store_1
@@ -148,6 +153,9 @@ on boot
     chown bluetooth bluetooth /sys/devices/platform/msm_serial_hs.0/clock
     chmod 0660 /sys/devices/platform/msm_serial_hs.0/clock
 
+    chmod 0666 /sys/class/power_supply/battery/input_suspend
+
+    chmod 0777 /dev/ttyHS1
     chmod 0660 /dev/ttyHS2
     chown bluetooth bluetooth /dev/ttyHS2
 
@@ -271,6 +279,10 @@ on boot
     chmod 0666 /sys/class/gpio5_pwm2/speed
     chmod 0666 /sys/class/typec_cc/typec_cc
     chmod 0666 /sys/devices/virtual/switch_legacy/hdmi_audio/state
+    mkdir /mnt/vendor/persist/FTM_AP/ 0777 system system
+	
+    chown  system system  /mnt/vendor/persist/FTM_AP/mmi.res
+    chmod 0644 /mnt/vendor/persist/FTM_AP/mmi.res
 
     # limit discard size to 128MB in order to avoid long IO latency
     write /sys/block/sda/queue/discard_max_bytes 134217728
@@ -324,6 +336,10 @@ on post-fs-data
 
     # Create the directories used by WiGig Sensing
     mkdir /data/vendor/sensing 0770 system wifi
+
+    #create port-bridge log dir
+    mkdir /data/vendor/port_bridge 0770 radio radio
+    chmod 0777 /data/vendor/port_bridge
 
     # Create the directories used by CnE subsystem
     mkdir /data/vendor/connectivity 0771 radio radio
@@ -696,8 +712,52 @@ service wifi_ftmd /system/vendor/bin/wifi_ftmd
     disabled
     oneshot
 
+on property:vendor.wifi.start=false
+    start vendor.wlan_config_down
+    stop vendor.wifi_ftmdaemon
+
+on property:vendor.wifi.start=true
+    start vendor.wlan_config_up
+    chmod 777 /sys/module/qca_cld3_wcn7750/parameters/con_mode
+    write /sys/module/qca_cld3_wcn7750/parameters/con_mode 5
+    start vendor.wifi_ftmdaemon
+
+on property:vendor.bt.start=false	
+    stop vendor.bt_ftmdaemon	
+
+on property:vendor.bt.start=true	
+    start vendor.bt_ftmdaemon	
+
+service vendor.wlan_config_down /vendor/bin/ftm_wlan_config 2
+    class main
+    user root
+    group root
+    disabled
+    oneshot
+
+service vendor.wlan_config_up /vendor/bin/ftm_wlan_config 1
+    class main
+    user root
+    group root
+    disabled
+    oneshot
+
+service vendor.wifi_ftmdaemon /vendor/bin/ftmdaemon -n	-dd
+    class main
+    user root
+    group root
+    disabled
+    oneshot
+
+service vendor.bt_ftmdaemon /vendor/bin/ftmdaemon -n	
+    class main	
+    user root	
+    group root	
+    disabled	
+    oneshot		
+
 on property:vendor.wifi.ftmd.load=true
-    insmod /system/lib/modules/pronto/pronto_wlan.ko con_mode=5
+    insmod /vendor/lib/modules/qca_cld3_wcn7750.ko con_mode=5
 
 service cnss-daemon /system/vendor/bin/cnss-daemon -n -l
     class late_start

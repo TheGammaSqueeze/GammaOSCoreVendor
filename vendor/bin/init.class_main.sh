@@ -37,9 +37,11 @@ baseband=`getprop ro.baseband`
 datamode=`getprop persist.vendor.data.mode`
 low_ram=`getprop ro.config.low_ram`
 
+echo lucky > /dev/kmsg
 case "$baseband" in
     "apq" | "sda" | "qcs" )
     setprop ro.vendor.radio.noril yes
+    start vendor.port-bridge
 esac
 
 case "$baseband" in

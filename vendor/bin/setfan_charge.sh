@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# GammaOS RP Duo fan while the console is plugged in: it runs at the Cool speed at least,
+# GammaOS RP Duo Lite Plus fan while the console is plugged in: it runs at the Cool speed at least,
 # with the screen on or off and whatever the fan mode is. init starts this whenever the plug
 # state or the screen changes; it stays for as long as the console is plugged in and ends by
 # itself when it is not.

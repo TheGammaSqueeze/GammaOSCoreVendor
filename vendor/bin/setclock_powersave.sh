@@ -1,5 +1,5 @@
 #!/vendor/bin/sh
-# GammaOS RP Duo power-save clock policy: walt under capped maximums (cpus 0-2 1.2288 GHz,
+# GammaOS RP Duo Lite Plus power-save clock policy: walt under capped maximums (cpus 0-2 1.2288 GHz,
 # 3-6 1.4016 GHz, 7 1.4592 GHz, about 60 percent of each cluster's top) and the GPU at
 # 724 MHz at most (power level 5). Screen off (init starts this on sys.screen.state=off
 # whatever the mode; the mode script restores on screen on): every cluster and the GPU at

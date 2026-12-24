@@ -1,7 +1,7 @@
 #!/vendor/bin/sh
 # GammaOS: a Wi-Fi address of the console's own.
 #
-# The Duo carries no Wi-Fi address: the driver's wlan_mac.bin points to
+# The console carries no Wi-Fi address: the driver's wlan_mac.bin points to
 # /mnt/vendor/persist/wlan_mac.bin, which is not there, and the driver then makes up a new
 # address (00:03:7f:12:xx:xx) at every boot, so a router gives the console another IP address
 # each time.

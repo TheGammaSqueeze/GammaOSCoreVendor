@@ -139,4 +139,4 @@ sns_transport_ppe.json
 sns_wrist_pedo.json
 qsh_ble.json
 nicobar_qmc6308_0.json
-nicobar_qmi8658_0.json
+nicobar_icm4x6xa_0.json

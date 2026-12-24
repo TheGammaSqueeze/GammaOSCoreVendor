@@ -311,7 +311,7 @@ subsystem mem_buf_vm
 /dev/msm_audio_ion_cma    0660   system     audio
 /dev/msm_audio_ion        0660   system     audio
 /dev/ttyHSL1              0660   system     system
-/dev/ttyHS1               0660   system     system
+/dev/ttyHS1               0777   system     system
 /dev/mdm                  0660   system     radio
 /sys/devices/virtual/smdpkt/smdcntl*       open_timeout   0664 radio radio
 /dev/sdio_tty_ciq_00      0660   system     system
@@ -444,6 +444,11 @@ subsystem mem_buf_vm
 /dev/block/platform/soc/4804000.ufshc/by-name/frp       0600   system     system
 /dev/block/platform/soc/1bf8000.pcie/by-name/frp        0600   system     system
 /dev/block/platform/soc/f44000.sdhci/by-name/frp        0600   system     system
+
+/dev/block/platform/soc/1d84000.ufshc/by-name/fsc       0666   root       root
+/dev/block/platform/soc/1d84000.ufshc/by-name/fsg       0666   root       root
+/dev/block/platform/soc/1d84000.ufshc/by-name/nvdata1   0666   root       root
+/dev/block/platform/soc/1d84000.ufshc/by-name/nvdata2   0666   root       root
 
 # This is temporary while using SD card for initial bring-up
 /dev/block/platform/soc/8804000.sdhci/by-name/frp       0600   system     system

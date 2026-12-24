@@ -1,6 +1,6 @@
 #!/vendor/bin/sh
-# GammaOS: publish each panel's backlight range for split brightness. The top
-# AMOLED's max_brightness is 8191, so a fixed 255 would cap it at 3 percent.
+# GammaOS: publish each panel's backlight range for split brightness. The
+# panels report their own max_brightness, so it is not assumed here.
 # The DSI backlights register with msm_drm, normally before post-fs; wait a
 # little in case a panel is slow.
 set_max() {

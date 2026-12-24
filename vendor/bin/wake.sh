@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# GammaOS RP Duo: undo sleep.sh. init runs this (force_wake) on screen on, on a USB data
+# GammaOS RP Duo Lite Plus: undo sleep.sh. init runs this (force_wake) on screen on, on a USB data
 # connection and on a charger (debug.tracing.plug_type), and sleep.sh runs it itself when it
 # sees a charger with the screen still off. Re-enables every wakeup source the forced sleep
 # disabled, so the framework's normal suspend keeps the stock wake behaviour (charger, USB,

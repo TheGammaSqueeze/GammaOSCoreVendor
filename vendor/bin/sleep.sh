@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# GammaOS RP Duo (CQ7790S) ultra low power sleep: forced suspend while the screen is off.
+# GammaOS RP Duo Lite Plus (CQ7790S) ultra low power sleep: forced suspend while the screen is off.
 # init starts this from init.gammaos_power.rc (force_sleep, 5 s after screen off) when
 # persist.gammaos.ultra_low_power_saving_mode=1, no USB data link and no charger
 # (debug.tracing.plug_type=0) and boot completed. Screen on, USB or a charger stop it and

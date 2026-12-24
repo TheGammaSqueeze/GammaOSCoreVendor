@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build odm.img for the Retroid Pocket Duo: Retroid's odm (files in odm/root, owners, modes and
+# Build odm.img for the Retroid Pocket Duo Lite Plus: Retroid's odm (files in odm/root, owners, modes and
 # labels in odm_fs_config and odm_file_contexts) with the SELinux policy compiled for the
 # GammaOS system (odm/selinux, made by update_sepolicy.sh).
 # Usage: odm/build_odm.sh      Flash: fastbootd, "fastboot flash odm odm/odm.img"
@@ -17,8 +17,8 @@ done
 # 2 MiB: room for a policy larger than this one without a resize of the partition.
 rm -f odm.img
 MKE2FS_CONFIG=../mke2fs.conf ../mke2fs -q -t ext4 -O ^has_journal -b 4096 -I 256 -N 32 -m 0 \
-    -L odm -M /odm -U abf8b39e-9bdf-533c-a2d3-f03e2e8a495d \
-    -E hash_seed=2460f5bd-b5af-51e2-9adb-5d597139cdbc odm.img 512
+    -L odm -M /odm -U 9fe2b787-4835-51ca-80e6-1cdc49c648be \
+    -E hash_seed=a08032c2-5c14-55f9-997d-d1cc98675604 odm.img 512
 ../e2fsdroid -e -s -T $E2FSPROGS_FAKE_TIME -C odm_fs_config -S odm_file_contexts \
     -f "$TREE" -a /odm odm.img
 e2fsck -fn odm.img > /dev/null

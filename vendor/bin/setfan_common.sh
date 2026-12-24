@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# GammaOS RP Duo fan, shared by the setfan_*.sh scripts (sourced, not run).
+# GammaOS RP Duo Lite Plus fan, shared by the setfan_*.sh scripts (sourced, not run).
 # The fan is the gpio5_pwm driver at /sys/class/gpio5_pwm2: state 0/1, duty and speed (the
 # tach in rpm). There is no period node; full speed is duty 30000, the stock firmware's
 # maximum (RPSettings, the Duo fan class: 15000 quiet, 30000 max).

@@ -1,4 +1,4 @@
-# GammaOS RP Duo clock policies (persist.gammaos.performance_mode: max, stock, powersave),
+# GammaOS RP Duo Lite Plus clock policies (persist.gammaos.performance_mode: max, stock, powersave),
 # re-applied on every screen on, and the screen-off floor.
 #
 # exec_background and not a service: every change runs a fresh copy of the script at once. The
@@ -7,6 +7,10 @@
 # (restart_period cannot shorten that after a kill). A mode change matches two of these rules,
 # so the new mode came in 5 s late. Copies do not fight: the newest claims
 # sys.gammaos.clock_owner and the older ones exit.
+# The sleep log and the state of the scripts below.
+on post-fs-data
+    mkdir /data/vendor/gammaos 0770 root system
+
 on property:persist.gammaos.performance_mode=max
     exec_background - root root system -- /vendor/bin/setclock_max.sh
 

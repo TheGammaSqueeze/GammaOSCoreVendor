@@ -24,7 +24,7 @@
     </Feature>
     <Feature>
         <Name>GamePowerOptFeature</Name>
-        <Enable>1</Enable>
+        <Enable>0</Enable>
     </Feature>
     <Feature>
         <Name>OffScreenPowerOptFeature</Name>

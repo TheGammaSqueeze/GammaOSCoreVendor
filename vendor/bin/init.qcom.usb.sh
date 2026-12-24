@@ -63,7 +63,7 @@ if [ "$(getprop ro.build.type)" != "user" ]; then
           *)
 	      case "$(getprop ro.baseband)" in
 	      "apq")
-	          setprop persist.vendor.usb.config diag,adb
+	          setprop persist.vendor.usb.config diag,adb,serial_cdev
 	      ;;
 	      *)
 	      case "$soc_hwplatform" in
@@ -115,7 +115,8 @@ if [ "$(getprop ro.build.type)" != "user" ]; then
 		      ;;
 	              "msmnile" | "sm6150" | "trinket" | "lito" | "atoll" | "bengal" | "lahaina" | "holi" | \
 				  "taro" | "kalama" | "pineapple" | "sun" | "parrot")
-			  setprop persist.vendor.usb.config diag,serial_cdev,rmnet,dpl,qdss,adb
+			  #setprop persist.vendor.usb.config diag,serial_cdev,rmnet,dpl,qdss,adb
+			  setprop persist.vendor.usb.config diag,adb,serial_cdev
 		      ;;
 	              *)
 		          setprop persist.vendor.usb.config diag,adb

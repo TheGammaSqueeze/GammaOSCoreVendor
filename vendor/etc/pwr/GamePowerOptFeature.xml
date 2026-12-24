@@ -233,6 +233,9 @@
     <App5>com.miHoYo.GenshinImpact</App5>
     <App6>com.miHoYo.Yuanshen</App6>
     <App7>com.pubg.imobile</App7>
+    <!-- Emulators self-limit to ~59.8fps, FPS-PID would starve them at 60Hz -->
+    <App8>com.dsemu.drastic</App8>
+    <App9>me.magnum.melonds</App9>
     </IgnoredApps>
 
     <IgnoredApps>
