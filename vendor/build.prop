@@ -508,7 +508,7 @@ persist.gammaos.multidisplay.secondary_display=1
 persist.gammaos.multidisplay.dual_focus=1
 
 # Quick settings tiles: default pages and the tiles hidden on this device
-persist.gammaos.qs.override_default_tiles_0=internet,bt,performance,gammasplitbrightness
+persist.gammaos.qs.override_default_tiles_0=internet,bt,performance,fan,gammasplitbrightness
 persist.gammaos.qs.override_default_tiles_1=gammasecondarydisplay,gammashader,rotation,gammaeq,immersivemode
 persist.gammaos.qs.override_default_tiles_2=secondarydisplayapps,launchguard,gammadualfocus,abxy
 persist.gammaos.qs.override_default_tiles_3=analogsensitivity,dpadAnalogToggle,analogdeadzone,analogcalibration
@@ -538,3 +538,13 @@ persist.bluetooth.bluetooth_audio_hal.disabled=false
 # GammaOS: writes of persist properties to /data happen on a thread of their own, so a slow
 # flush during the boot does not hold every other property change (init waited 1.6 s on one).
 ro.property_service.async_persist_writes=true
+
+# Fan: the Cool speed (percent) and the two Auto temperatures (degrees C) of this console;
+# the home shows and changes them (setfan_common.sh, setfan_auto.sh).
+persist.gammaos.fan_cool_pct=50
+persist.gammaos.fan_max_pct=100
+persist.gammaos.fan_auto_cool_temp=55
+persist.gammaos.fan_auto_max_temp=75
+
+# Ultra low power sleep with the screen off (sleep.sh), on until the user turns it off.
+persist.gammaos.ultra_low_power_saving_mode=1

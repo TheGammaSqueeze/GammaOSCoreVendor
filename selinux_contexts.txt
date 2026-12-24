@@ -3557,6 +3557,11 @@
 /bin/setfan_off\.sh u:object_r:vendor_file:s0
 /bin/setfan_max\.sh u:object_r:vendor_file:s0
 /bin/setfan_cool\.sh u:object_r:vendor_file:s0
+/bin/setfan_common\.sh u:object_r:vendor_file:s0
+/bin/setfan_preview\.sh u:object_r:vendor_file:s0
+/bin/sleep\.sh u:object_r:vendor_file:s0
+/bin/wake\.sh u:object_r:vendor_file:s0
+/bin/force_sleep\.sh u:object_r:vendor_shell_exec:s0
 /bin/setfan_auto\.sh u:object_r:vendor_file:s0
 /bin/setclock_max\.sh u:object_r:vendor_file:s0
 /bin/esde_fix\.sh u:object_r:vendor_file:s0
