@@ -3598,3 +3598,5 @@
 /bin/gammaos_gpu_ready u:object_r:hal_graphics_allocator_default_exec:s0
 /etc/init/init\.gammaos-boot\.rc u:object_r:vendor_configs_file:s0
 /etc/init/init\.gammaos-nano-trim\.rc u:object_r:vendor_configs_file:s0
+/bin/gammaos_wifi_mac\.sh u:object_r:vendor_file:s0
+/etc/init/init\.gammaos_wifi_mac\.rc u:object_r:vendor_configs_file:s0

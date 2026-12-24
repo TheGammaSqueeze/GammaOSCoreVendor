@@ -3598,3 +3598,5 @@ etc/init/init.gammaos_esdefix.rc 0 0 0644 capabilities=0x0
 bin/gammaos_gpu_ready 0 2000 0755 capabilities=0x0
 etc/init/init.gammaos-boot.rc 0 0 0644 capabilities=0x0
 etc/init/init.gammaos-nano-trim.rc 0 0 0644 capabilities=0x0
+bin/gammaos_wifi_mac.sh 0 2000 0755 capabilities=0x0
+etc/init/init.gammaos_wifi_mac.rc 0 0 0644 capabilities=0x0
