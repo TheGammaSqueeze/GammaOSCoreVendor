@@ -442,10 +442,15 @@ persist.gammaos.nano.overlay=1
 persist.gammaos.nano.wifi=1
 persist.gammaos.nano.drastic_qr_layout=1
 # The console's Control Centre button: the Home key of its side keys (gpio-keys, KEY_HOME, evdev
-# code 172). A press shows the Control Centre over the running app and hides it again, a hold
-# shows the nano menu (the player can choose another button, and what its presses do, on the
-# Control Centre's Buttons page). At the home menu, and in plain Android, it stays Home.
-persist.gammaos.nano.cc.keycode=172
+# code 102; Android has no use of its own for it, it reads it as the text cursor's Home). A press
+# shows the Control Centre over the running app and hides it again, a hold shows the nano menu,
+# as a hold of the power button does. Written out so a factory reset comes back to exactly this;
+# the player can choose another button, and what its presses do, in GammaOS Toolbox and on the
+# Control Centre's Buttons page.
+persist.gammaos.nano.cc.keycode=102
+persist.gammaos.cc.key.tap=cc
+persist.gammaos.cc.key.double=none
+persist.gammaos.cc.key.hold=menu
 persist.bootanim.skip_nano=0
 persist.gammaos.drastic_nano.layout_preset=2
 persist.gammaos.drastic_nano.orientation=auto
