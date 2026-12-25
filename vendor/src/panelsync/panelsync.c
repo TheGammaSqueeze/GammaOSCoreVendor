@@ -42,11 +42,12 @@
  *
  * Usage: panelsync [debug|trace]
  * Props: persist.gammaos.panelsync (default 1; 0 stops the loop)
- *        persist.gammaos.panelsync.step (default 1): lines per steering step.
- *        1 is what the lock has always run with. With 2 the number of lines
- *        in a frame never changes between even and odd while steering (120 Hz:
- *        even, as the stock 1920 + 20 + 28), and the two panels' vblanks
- *        wander twice as far around each other
+ *        (The porch moves in steps of 4 lines and the line stays 534 clocks long: this
+ *        panel shows its two halves in different tints on some consoles when a line has
+ *        an odd number of clocks or a frame a line count that is not a multiple of 4.
+ *        The panel maker's and Retroid's own tables keep to both, and so does Retroid's
+ *        factory tool when it trims the porch. With steps of 4 the two panels' vblanks
+ *        stay within about 150 us of each other, where single lines held 50.)
  *        persist.gammaos.panelsync.always (default 0): 1 steers whenever the
  *        panels are lit, whoever drives them (for tests)
  *        persist.gammaos.panelsync.v1 (default 0): 1 runs the daemon as it was
@@ -88,11 +89,14 @@
 #define HOLD_CHECK_NS 500000000LL   /* how often the driver's switch is read back */
 #define HOLD_LOST     20            /* unreadable this many times in a row: mount debugfs again */
 
-/* Tuned centres (measured 2026-11-02): oscillator about 125.53 MHz. */
-#define C120          533     /* clocks per line, 120 Hz group */
-#define VFP120        26      /* lines: 1920 + 20 + 26 = 1966 */
+/* Centres: the stock line length, and the porch that is a multiple of 4 nearest to where the
+ * console they were measured on (2026-11-02, oscillator about 125.53 MHz) runs at the bottom
+ * panel's rate. Oscillators differ by a percent and more between consoles (one measured at
+ * 126.79 MHz); the steering range below covers that. */
+#define C120          534     /* clocks per line, 120 Hz group: stock, never changed */
+#define VFP120        24      /* lines: 1920 + 20 + 24 = 1964, a multiple of 4 */
 #define C60           534
-#define VFP60         1985    /* lines: 1920 + 20 + 1985 = 3925 */
+#define VFP60         1984    /* lines: 1920 + 20 + 1984 = 3924, a multiple of 4 */
 #define VBP           20
 #define STEER_MAX     40      /* lines either side of the centre: a new phase is
                                * reached within about a second */
@@ -100,7 +104,7 @@
 #define GAIN          0.04    /* share of the phase error corrected per frame */
 #define MIN_WRITE_NS  50000000LL
 #define DCS_DEV       "/dev/dsi_dcs0"   /* dsi_dcs.ko: no global display lock */
-#define STEP          1       /* lines per steering step unless the property says 2 */
+#define STEP          4       /* lines per steering step: line counts stay multiples of 4 */
 #define OLD_DAEMON    "/vendor/bin/panelsync_v1"
 
 /* A vblank period counts for a refresh mode when it falls in that mode's window. The windows
@@ -594,7 +598,7 @@ int main(int argc, char **argv) {
         if (last_prop == 0 || now - last_prop > PROP_NS) {
             enabled = prop_enabled();
             always = prop_int("persist.gammaos.panelsync.always", 0) == 1;
-            step = prop_int("persist.gammaos.panelsync.step", STEP) == 2 ? 2 : 1;
+            step = STEP;
             offset_us = prop_int("sys.gammaos.panelsync.offset_us",
                                  prop_int("persist.gammaos.panelsync.offset_us", 0));
             last_prop = now;

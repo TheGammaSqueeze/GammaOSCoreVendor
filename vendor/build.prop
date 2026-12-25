@@ -383,6 +383,9 @@ persist.gammaos.azahar_nano.flip_grid=1
 persist.gammaos.nano.drm_flip_grid=2
 # panelsync locks the top panel's refresh to the bottom panel's (0 = off). It steers only
 # while a program drives the panels over DRM; under SurfaceFlinger it sends the panel nothing.
+# The top panel keeps its stock line length (534 clocks) and line counts that are multiples of 4,
+# in the device tree overlay and in panelsync (steps of 4 lines): with 533 clocks and 1966 lines
+# the panel's two halves showed different tints on some consoles.
 persist.gammaos.panelsync=1
 # The display driver switches a DSI link off after 58 ms without a frame and rebuilds it for the
 # next one. panelsync holds that off on a nano boot (1), so the links stay up between
@@ -578,4 +581,4 @@ persist.gammaos.fan_auto_max_temp=75
 persist.gammaos.ultra_low_power_saving_mode=1
 # 1.5.2 vendor update: one second after the 1.5.2 system, so the update is offered once and not again.
 # Remove this line for the next release: it hides the date of a newer system.
-ro.build.date.utc=1798105688
+ro.build.date.utc=1798105689
