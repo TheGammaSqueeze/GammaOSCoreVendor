@@ -396,6 +396,10 @@ vendor.gatekeeper.is_security_level_spu=0
 ro.vendor.gatekeeper.software=true
 # GammaOS
 ro.gammaos.device=anbernicrgdds
+# Battery LED switch (the home, Settings, Toolbox): charging = the charger LED follows Android's
+# battery light, off = it stays dark. The GammaOS lights HAL reads it (hal/lights).
+ro.gammaos.battery_led=1
+persist.gammaos.led_mode=charging
 # LCD overdrive: on by default on both panels (the profiles in /vendor/etc/gammaos/overdrive.conf:
 # the top one camera calibrated, the bottom one the top panel's until it is measured). The persist line is the user's switch as GammaOS Toolbox, the nano home and
 # the quick settings tile read it; a choice the user made is kept over it.

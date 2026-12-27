@@ -16,7 +16,8 @@
 #   charger LED  not this script: Android's battery light, through the GammaOS lights HAL
 #                (/vendor/bin/hw/gammaos.lights-service, source in hal/lights), which offers
 #                only the battery light and puts it on the top LED alone. On, off when full
-#                and the low battery pulse are in Settings (Battery light).
+#                and the low battery pulse are in Settings (Battery light). The Battery LED
+#                switch (persist.gammaos.led_mode, off) keeps it dark; that HAL reads it.
 #   the power LED at BRIGHT of 255 (5, about 2 percent: 26 was too bright on the
 #   console, and the driver limits the red channel to 5 whatever is written, so green
 #   and red match).
