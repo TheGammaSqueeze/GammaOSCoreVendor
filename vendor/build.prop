@@ -421,6 +421,10 @@ persist.gammaos.bfi.panels=both
 # Wi-Fi Direct under the nano home: local multiplayer in melonds-nano and azahar-nano with no
 # router (the system starts the service there unless this is 0).
 persist.gammaos.nano.wifi_direct=1
+# Performance mode on a fresh install: max (every CPU cluster and the GPU at their top clock),
+# as on the other dual screen consoles. The Control Centre's Performance tile and Settings
+# switch it, and a choice the user made is kept over it.
+persist.gammaos.performance_mode=max
 # GammaOS: permanent wireless adb (no pairing, legacy tcpip)
 persist.adb.tcp.port=5555
 # GammaOS: default USB composition = standard Google ADB (18D1), which the host
