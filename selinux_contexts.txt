@@ -2620,8 +2620,7 @@
 /lib64/libwfddisplayconfig_vendor\.so u:object_r:vendor_file:s0
 /etc/displayconfig u:object_r:vendor_configs_file:s0
 /etc/displayconfig/display_layout_configuration\.xml u:object_r:vendor_configs_file:s0
-/bin/gammaos-sechome\.sh u:object_r:vendor_file:s0
-/etc/init/gammaos-sechome\.rc u:object_r:vendor_configs_file:s0
+/etc/display_settings\.xml u:object_r:vendor_configs_file:s0
 /lib64/libgammaos_drmmaster\.so u:object_r:same_process_hal_file:s0
 /bin/setclock_max\.sh u:object_r:vendor_file:s0
 /bin/setclock_stock\.sh u:object_r:vendor_file:s0

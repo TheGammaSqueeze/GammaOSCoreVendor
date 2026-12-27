@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<display-settings>
+    <!-- Identify physical displays by port rather than unstable logical display IDs. -->
+    <config identifier="1" />
+
+    <!-- The bottom panel (port 4, behind the DisplayPort bridge) hosts SECONDARY_HOME and needs its
+         wallpaper layer. Without this entry WindowManager judges it by a copy of the display flags
+         taken before GammaOS marks it, never places a home there, and never puts one back after the
+         home process dies (a black bottom panel until the next boot). -->
+    <display name="port:4" shouldShowSystemDecors="true" />
+</display-settings>
