@@ -110,9 +110,14 @@ persist.gammaos.sf.follower_backpressure=0
 # so the first SurfaceFlinger aborted on the allocator's buffers (Metadata device version
 # mismatch, RenderEngine "Failed to create a valid texture") and restarted on every boot.
 ro.vendor.gammaos.sf_wait_for_composer=true
-# The battery / notification LED is driven by gammaos_led.sh alone: the framework never
-# sends those lights to the HAL (LightsService).
+# The one status LED (red / green / blue) is the battery LED, driven by gammaos_led.sh alone.
+# The lights HAL puts every light Android asks for on it, the button light at each press
+# included, so the framework sends it none of them (LightsService). The ro.gammaos flags tell
+# the settings apps, which may not read vendor properties: a Battery LED switch is offered, and
+# Android's own battery and notification light pages, which would do nothing, are not.
 ro.vendor.gammaos.status_led_owned=true
+ro.gammaos.status_led_owned=true
+ro.gammaos.battery_led=1
 ####################################
 # from variable PRODUCT_PROPERTY_OVERRIDES
 ####################################
