@@ -319,6 +319,15 @@ wifi.aware.interface=wifi-aware0
 # GammaOS device id (OTA endpoint, screen calibration profile)
 ro.gammaos.device=retroidpocketduoliteplus
 
+# The one status LED (red / green / blue) is the battery LED, driven by gammaos_led.sh alone.
+# The lights HAL puts every light Android asks for on it, the button light at each press
+# included, so the framework sends it none of them (LightsService). The ro.gammaos flags tell
+# the settings apps, which may not read vendor properties: a Battery LED switch is offered, and
+# Android's own battery and notification light pages, which would do nothing, are not.
+ro.vendor.gammaos.status_led_owned=true
+ro.gammaos.status_led_owned=true
+ro.gammaos.battery_led=1
+
 # Permanent wireless adb (no pairing, legacy tcpip)
 persist.adb.tcp.port=5555
 # Default USB composition = adb only. Stock asks for diag,adb, which sends the
@@ -549,6 +558,3 @@ persist.gammaos.fan_auto_max_temp=75
 
 # Ultra low power sleep with the screen off (sleep.sh), on until the user turns it off.
 persist.gammaos.ultra_low_power_saving_mode=1
-# 1.5.2 vendor update: one second after the 1.5.2 system, so the update is offered once and not again.
-# Remove this line for the next release: it hides the date of a newer system.
-ro.build.date.utc=1798105686

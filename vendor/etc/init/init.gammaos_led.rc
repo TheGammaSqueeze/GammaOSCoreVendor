@@ -1,0 +1,23 @@
+# GammaOS battery LED: lit only while a charger is connected (orange charging, green full),
+# never otherwise (persist.gammaos.led_mode, see /vendor/bin/gammaos_led.sh).
+# exec_background and not a service: a start is ignored while the service still runs, and the
+# change that came with it would be lost.
+
+on property:sys.boot_completed=1
+    exec_background - root root system -- /vendor/bin/gammaos_led.sh
+
+on property:sys.screen.state=on
+    exec_background - root root system -- /vendor/bin/gammaos_led.sh
+
+on property:sys.screen.state=off
+    exec_background - root root system -- /vendor/bin/gammaos_led.sh
+
+on property:persist.gammaos.led_mode=*
+    exec_background - root root system -- /vendor/bin/gammaos_led.sh
+
+# The battery service publishes these on every plug, unplug and charge state change.
+on property:debug.tracing.plug_type=*
+    exec_background - root root system -- /vendor/bin/gammaos_led.sh
+
+on property:debug.tracing.battery_status=*
+    exec_background - root root system -- /vendor/bin/gammaos_led.sh
