@@ -250,7 +250,10 @@ vendor.display.enable_rc_support=1
 vendor.display.disable_sdr_histogram=1
 vendor.display.enable_hdr10_gpu_target=1
 debug.sf.predict_hwc_composition_strategy=0
-debug.sf.vsync_reactor_ignore_present_fences=true
+# SurfaceFlinger takes its vsync samples from present fences too (false). With true it only had the
+# composer's vsync events, and those stop when the nano home hands the panels back to it: every
+# Android app opened from the home then drew at 30 to 40 pictures a second instead of 60.
+debug.sf.vsync_reactor_ignore_present_fences=false
 debug.sf.treat_170m_as_sRGB=1
 debug.graphics.game_default_frame_rate.disabled=1
 vendor.display.enable_display_extensions=1
