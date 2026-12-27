@@ -3560,6 +3560,7 @@
 /bin/setfan_max\.sh u:object_r:vendor_file:s0
 /bin/setfan_cool\.sh u:object_r:vendor_file:s0
 /bin/setfan_common\.sh u:object_r:vendor_file:s0
+/bin/gammaos_led\.sh u:object_r:vendor_file:s0
 /bin/setfan_preview\.sh u:object_r:vendor_file:s0
 /bin/sleep\.sh u:object_r:vendor_file:s0
 /bin/wake\.sh u:object_r:vendor_file:s0
@@ -3571,6 +3572,7 @@
 /bin/setclock_stock\.sh u:object_r:vendor_file:s0
 /bin/setclock_powersave\.sh u:object_r:vendor_file:s0
 /etc/init/init\.gammaos_fan\.rc u:object_r:vendor_configs_file:s0
+/etc/init/init\.gammaos_led\.rc u:object_r:vendor_configs_file:s0
 /etc/init/init\.gammaos_power\.rc u:object_r:vendor_configs_file:s0
 /etc/init/init\.gammaos_esdefix\.rc u:object_r:vendor_configs_file:s0
 /bin/gammaos_gpu_ready u:object_r:hal_graphics_allocator_default_exec:s0
