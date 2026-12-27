@@ -623,3 +623,6 @@ persist.gammaos.gamepad.devices=retrogame_joypad
 # Ultra low power sleep on by default, as on the RP Duo Lite and the RG DS: with the screen
 # off and no cable the SoC is forced to suspend (see /vendor/bin/sleep.sh).
 persist.gammaos.ultra_low_power_saving_mode=1
+# RG DDS vendor update Fix3 (BFI): after every 1.5.2 system of this console, so it is offered once.
+# Remove this line for the next release: it hides the date of a newer system.
+ro.build.date.utc=1798392922

@@ -1,7 +1,7 @@
 /* bfid: vblank-locked backlight strobe driver for the RG DDS (probe).
  *
  * One SCHED_FIFO thread per panel. Each waits for its panel's vblank (DRM_IOCTL_WAIT_VBLANK on
- * /dev/dri/card0, no master needed), sleeps to the lit window's start, writes "1" to the
+ * /dev/dri/card0, never as its DRM master), sleeps to the lit window's start, writes "1" to the
  * rgdds_bfi.ko gate node, sleeps lit_us more and writes "0". Sleeps end spin_us (default 150) early and spin
  * the rest, since the scheduler wake-up alone wanders by tens of microseconds.
  *
@@ -320,11 +320,23 @@ int main(int argc, char **argv)
       CONF = argv[1];
 
    setvbuf(stdout, NULL, _IOLBF, 0);
-   g_drm = open("/dev/dri/card0", O_RDWR | O_CLOEXEC);
-   if (g_drm < 0)
+   /* Opening card0 makes the opener DRM master whenever nobody is master. Under Android, and under
+    * an app opened from the nano home, the composer is master only for the length of each commit
+    * (libgammaos_drmmaster), so without the drop below every commit after this open was refused and
+    * both screens froze until a reboot. A vblank wait needs no master. The two calls run at
+    * real-time priority to keep that hold to microseconds, short enough for the composer's retry. */
    {
-      perror("card0");
-      return 1;
+      struct sched_param rt = { 90 }, normal = { 0 };
+      const int raised = sched_setscheduler(0, SCHED_FIFO, &rt) == 0;
+      g_drm = open("/dev/dri/card0", O_RDWR | O_CLOEXEC);
+      if (g_drm >= 0)
+         ioctl(g_drm, DRM_IOCTL_DROP_MASTER, 0);   /* EINVAL when it was not master: fine */
+      else
+         perror("card0");
+      if (raised)
+         sched_setscheduler(0, SCHED_OTHER, &normal);
+      if (g_drm < 0)
+         return 1;
    }
    if (ioctl(g_drm, DRM_IOCTL_GET_CAP, &cap) != 0 || !cap.value)
    {

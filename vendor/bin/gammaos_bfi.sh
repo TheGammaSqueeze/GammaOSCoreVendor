@@ -80,8 +80,11 @@ start_strobe() {
 case "$1" in
     apply)
         mkdir -p $D
+        # One run at a time: a tap in the control centre changes the level and the switch
+        # together, and each starts a run. The shell keeps the descriptors it opens to itself, so
+        # flock is handed a copy of 9 (the lock is on the open file, this shell keeps it).
         exec 9> $D/bfi.lock
-        flock 9
+        flock 9 9>&9 || say "no lock, going on without it"
         case "$(getprop persist.gammaos.bfi.enable)" in
             true|1) start_strobe ;;
             *) stop_strobe ;;
